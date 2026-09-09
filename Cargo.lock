@@ -2015,7 +2015,7 @@ dependencies = [
 
 [[package]]
 name = "ifengine"
-version = "0.0.6"
+version = "0.1.0"
 dependencies = [
  "ifengine_core",
  "ifengine_macros",
@@ -2023,7 +2023,7 @@ dependencies = [
 
 [[package]]
 name = "ifengine_core"
-version = "0.0.6"
+version = "0.1.0"
 dependencies = [
  "bitflags 2.10.0",
  "const-fnv1a-hash",
@@ -2075,7 +2075,7 @@ dependencies = [
 
 [[package]]
 name = "ifengine_macros"
-version = "0.0.6"
+version = "0.1.0"
 dependencies = [
  "ifengine_core",
  "proc-macro2",
