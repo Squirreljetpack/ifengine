@@ -204,13 +204,15 @@ impl TransitionManager {
         self.is_content_changed_delayed(id, hash, false)
     }
 
-    /// Checks whether an item's content changed, deferring marking it seen if `is_delayed` is true
-    /// and `ADD_DELAYED_TO_SEEN_ON_TRANSITION_START` is enabled.
+    /// Checks whether an item's content changed, deferring marking it seen when
+    /// `defer_seen` is true. Callers pass `true` only for an item that is entering
+    /// behind an authored delay and is kept out of the DOM until that delay elapses;
+    /// content rewritten on an already-visible item is recorded immediately.
     pub fn is_content_changed_delayed(
         &mut self,
         id: Option<PageKey>,
         hash: u64,
-        is_delayed: bool,
+        defer_seen: bool,
     ) -> bool {
         let Some(key) = id else {
             return false;
@@ -218,7 +220,7 @@ impl TransitionManager {
 
         let item_key = (self.current_page.clone(), key);
         let should_defer_seen =
-            crate::consts::ADD_DELAYED_TO_SEEN_ON_TRANSITION_START && is_delayed;
+            crate::consts::ADD_DELAYED_TO_SEEN_ON_TRANSITION_START && defer_seen;
 
         if let Some(&prev_hash) = self.seen_page_items.get(&item_key) {
             if prev_hash == hash {

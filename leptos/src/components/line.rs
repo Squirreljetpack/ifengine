@@ -15,7 +15,9 @@ use crate::transition::{
 pub fn LineView(
     line: Line,
     #[prop(optional_no_strip)] choice: Option<ActiveChoiceContext>,
-    #[prop(default = false)] is_changed: bool,
+    /// First sight of the enclosing block: line-level entrance and exit pacing only runs
+    /// when the line appears, never when its content is rewritten in place.
+    #[prop(default = false)] entering: bool,
     #[prop(optional_no_strip)] parent_id: Option<PageKey>,
     #[prop(default = 0)] waited_delay: u64,
 ) -> impl IntoView {
@@ -25,7 +27,7 @@ pub fn LineView(
     {
         config.in_delay = Some(d.saturating_sub(waited_delay));
     }
-    let should_animate = config.has_transition() && is_changed;
+    let should_animate = config.has_transition() && entering;
 
     let ctx = expect_context::<StoryContext>();
 
@@ -65,12 +67,11 @@ pub fn LineView(
         assign_auto_keys(&mut spans, parent);
     }
 
-    let line_cfg = if config.has_transition() {
-        Some(config.clone())
-    } else {
-        None
-    };
+    // The line's own tokens pace its entrance only; once it is on screen, rewritten
+    // content is handled by the change classification and must not hide the line.
+    let line_cfg = (entering && config.has_transition()).then(|| config.clone());
     let line_classes = line.classes.clone();
+    let inherited_classes = entering.then(|| line_classes.clone());
     let rendered_spans = spans
         .into_iter()
         .filter(|s| !s.content.is_empty() || s.active())
@@ -80,7 +81,7 @@ pub fn LineView(
                     span=span
                     choice=choice
                     inherited_config=line_cfg.clone()
-                    inherited_classes=Some(line_classes.clone())
+                    inherited_classes=inherited_classes.clone()
                     waited_delay=waited_delay
                 />
             }

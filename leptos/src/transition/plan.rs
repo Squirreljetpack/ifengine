@@ -2,8 +2,9 @@
 //!
 //! A plan is built once per rendered view, walking it in render order. For every
 //! element the frontend can name, the plan records identity, content hash, authored
-//! timing and a geometry kind. Its `changed` flag marks first sight only: backends
-//! never parse authored transition classes and never trust that flag, they compare
+//! timing and a geometry kind. `changed` reports new or rewritten content, while
+//! `entering` marks first sight only and gates authored entrance pacing. Backends
+//! never parse authored transition classes and never trust either flag, they compare
 //! the live DOM against their own pre-update snapshot using the plan's hash and
 //! pixel tolerance, so an entry that merely moved does not flash.
 
@@ -107,7 +108,11 @@ pub struct ItemPlan {
     /// Content hash; serialized as a string so JS never loses precision.
     #[serde(serialize_with = "serialize_hash")]
     pub hash: u64,
+    /// New or rewritten content since the item was last rendered on this page.
     pub changed: bool,
+    /// First sight of this item on its page. Authored entrance delays gate on this, so
+    /// rewriting the content of a visible item never re-runs its entrance pacing.
+    pub entering: bool,
     pub effect: Effect,
     pub kind: ItemKind,
     /// Authored `in-*` / `out-*` tokens (only carried by changed items in VT classes).
@@ -303,25 +308,29 @@ impl Builder<'_> {
             }
             _ => false,
         };
-        let is_new_block = self.page_seen_before && !self.manager.was_seen(stamped.id);
-        // Mirrors `ObjectView`'s initial content-change query for the object itself.
-        let changed = self
-            .manager
-            .is_content_changed_delayed(stamped.id, stamped.content_hash(), is_block_delayed);
+        // First sight decides whether authored entrance pacing runs at all; only a new
+        // delayed item defers being marked seen, because its gate keeps it out of the
+        // DOM until the delay elapses. Rewritten content on a visible item is immediate.
+        let entering = stamped.id.is_some_and(|id| !self.manager.was_seen(Some(id)));
+        let changed = self.manager.is_content_changed_delayed(
+            stamped.id,
+            stamped.content_hash(),
+            entering && is_block_delayed,
+        );
 
         match &stamped.object {
             Object::Paragraph(line, _) => {
-                self.track(stamped.id, stamped.content_hash(), changed);
-                self.line(line, stamped.id, is_new_block, is_block_delayed);
+                self.track(stamped.id, stamped.content_hash(), changed, entering);
+                self.line(line, stamped.id, entering, is_block_delayed);
             }
             Object::Choice(choices) => {
                 let key = stamped.id.unwrap_or(0);
-                self.track(stamped.id, 0, changed);
+                self.track(stamped.id, 0, changed, entering);
                 for (index, line) in choices {
                     self.line(
                         line,
                         Some(choice_item_parent_id(key, *index)),
-                        is_new_block,
+                        entering,
                         is_block_delayed,
                     );
                 }
@@ -331,29 +340,31 @@ impl Builder<'_> {
                     stamped.id,
                     stamped.content_hash(),
                     changed,
+                    entering,
                     ItemKind::Image,
                     vec![],
                 );
             }
             Object::Heading(span, _) => {
-                self.track(stamped.id, stamped.content_hash(), changed);
-                self.span(span, &[], is_new_block, is_block_delayed);
+                self.track(stamped.id, stamped.content_hash(), changed, entering);
+                self.span(span, &[], entering, is_block_delayed);
             }
             Object::Break | Object::Empty(_) => {
                 self.named(
                     stamped.id,
                     stamped.content_hash(),
                     changed,
+                    entering,
                     ItemKind::Spacer,
                     vec![],
                 );
             }
             Object::Note(line, _) => {
-                self.track(stamped.id, stamped.content_hash(), changed);
-                self.line(line, stamped.id, is_new_block, is_block_delayed);
+                self.track(stamped.id, stamped.content_hash(), changed, entering);
+                self.line(line, stamped.id, entering, is_block_delayed);
             }
             Object::Embed(view, _) => {
-                self.track(stamped.id, stamped.content_hash(), changed);
+                self.track(stamped.id, stamped.content_hash(), changed, entering);
                 self.view(view);
             }
         }
@@ -363,7 +374,7 @@ impl Builder<'_> {
         &mut self,
         line: &Line,
         parent_id: Option<PageKey>,
-        is_new_block: bool,
+        block_entering: bool,
         is_block_delayed: bool,
     ) {
         self.collect_classes(&line.classes);
@@ -376,7 +387,7 @@ impl Builder<'_> {
             if span.content.is_empty() && !span.active() {
                 continue;
             }
-            self.span(&span, &line.classes, is_new_block, is_block_delayed);
+            self.span(&span, &line.classes, block_entering, is_block_delayed);
         }
     }
 
@@ -384,19 +395,28 @@ impl Builder<'_> {
         &mut self,
         span: &Span,
         line_classes: &[String],
-        is_new_block: bool,
+        block_entering: bool,
         is_block_delayed: bool,
     ) {
         self.collect_classes(&span.classes);
         let Some(id) = span.id else { return };
         let hash = span.content_hash();
-        let tokens = effective_transition_classes(&span.classes, line_classes);
+        // Inherited line tokens pace the line's entrance only. On a rewrite of visible
+        // content the span keeps its own tokens, and the change classification drives it.
+        let inherited: &[String] = if block_entering { line_classes } else { &[] };
+        let tokens = effective_transition_classes(&span.classes, inherited);
         let config = parse_transition_classes(&tokens);
-        let is_delayed = is_block_delayed || config.in_delay.unwrap_or(0) > 0;
+        // Only an element that hides itself behind a delay may defer being marked seen:
+        // a delayed block (gated in `ObjectView`/`ChoiceView`) or a span entering with
+        // its own `in-*` token. Otherwise the new hash is recorded on this render.
+        let own_delay = parse_transition_classes(&span.classes).in_delay.unwrap_or(0) > 0;
+        let entering = !self.manager.was_seen(Some(id));
+        let defer_seen = (is_block_delayed && block_entering) || (own_delay && entering);
         let changed = self
             .manager
-            .is_content_changed_delayed(Some(id), hash, is_delayed);
+            .is_content_changed_delayed(Some(id), hash, defer_seen);
 
+        let is_new_block = self.page_seen_before && block_entering;
         let in_delay = match config.in_delay {
             Some(d) => d,
             None if is_new_block => self.defaults.primary_block_in_delay,
@@ -415,6 +435,7 @@ impl Builder<'_> {
             name: Some(format!("item-{id}")),
             hash,
             changed,
+            entering,
             effect: Effect::from_changed(changed),
             kind: ItemKind::Span,
             tokens,
@@ -430,6 +451,7 @@ impl Builder<'_> {
         id: Option<PageKey>,
         hash: u64,
         changed: bool,
+        entering: bool,
         kind: ItemKind,
         tokens: Vec<String>,
     ) {
@@ -439,6 +461,7 @@ impl Builder<'_> {
             name: Some(format!("item-{id}")),
             hash,
             changed,
+            entering,
             effect: Effect::from_changed(changed),
             kind,
             tokens,
@@ -449,13 +472,14 @@ impl Builder<'_> {
         });
     }
 
-    fn track(&mut self, id: Option<PageKey>, hash: u64, changed: bool) {
+    fn track(&mut self, id: Option<PageKey>, hash: u64, changed: bool, entering: bool) {
         let Some(id) = id else { return };
         self.push(ItemPlan {
             id,
             name: None,
             hash,
             changed,
+            entering,
             effect: Effect::from_changed(changed),
             kind: ItemKind::Block,
             tokens: vec![],
@@ -620,6 +644,39 @@ mod tests {
     }
 
     #[test]
+    fn rewriting_a_visible_delayed_block_does_not_re_enter() {
+        let mut manager = manager();
+        // Spans without an explicit id hash by content, so the block hash tracks a
+        // rewritten line (the auto-key path every `p!` line takes).
+        let block = |text: &str| {
+            view_of(vec![
+                StampedObject::new(Object::Paragraph(
+                    line_with(vec![Span::new(text)], &["in-1500"]),
+                    "",
+                ))
+                .with_id(5),
+            ])
+        };
+
+        // First sight: the block enters behind its authored delay and is not yet seen.
+        let first = block("alpha");
+        let plan = plan_of(&first, &mut manager);
+        let entry = plan.entry(5, first.inner[0].content_hash()).unwrap();
+        assert!(entry.entering && entry.changed);
+        assert!(!manager.was_seen(Some(5)));
+
+        // Once the gate fired the block is on screen; rewriting its content refreshes it
+        // in place instead of re-running the entrance delay.
+        manager.mark_seen(Some(5), entry.hash);
+        let second = block("beta");
+        let plan = plan_of(&second, &mut manager);
+        let entry = plan.entry(5, second.inner[0].content_hash()).unwrap();
+        assert!(!entry.entering, "rewritten content must not re-enter");
+        assert!(entry.changed, "the new content still classifies as a change");
+        assert!(manager.was_seen(Some(5)), "the new hash is recorded immediately");
+    }
+
+    #[test]
     fn choice_arm_parent_ids_match_choice_view() {
         let key: PageKey = 0x0000_0000_0000_0040;
         let view = view_of(vec![
@@ -656,10 +713,13 @@ mod tests {
 
     #[test]
     fn line_tokens_inherit_when_span_has_none() {
-        let view = view_of(vec![StampedObject::new(Object::Paragraph(
-            line_with(vec![Span::new("x").with_id(5)], &["in-200-100"]),
-            "",
-        ))]);
+        let view = view_of(vec![
+            StampedObject::new(Object::Paragraph(
+                line_with(vec![Span::new("x").with_id(5)], &["in-200-100"]),
+                "",
+            ))
+            .with_id(1),
+        ]);
         let plan = plan_of(&view, &mut manager());
         let entry = plan.entry(5, Span::new("x").content_hash()).unwrap();
         assert_eq!(entry.tokens, vec!["in-200-100".to_string()]);

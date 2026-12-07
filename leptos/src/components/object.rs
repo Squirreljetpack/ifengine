@@ -18,15 +18,21 @@ pub fn ObjectView(stamped: StampedObject) -> impl IntoView {
         Object::Break | Object::Empty(_) => ItemKind::Spacer,
         _ => ItemKind::Block,
     };
+    let attrs_hash = match &stamped.object {
+        // Choice containers are tracked by identity only; their arms carry the content.
+        Object::Choice(_) => 0,
+        _ => content_hash,
+    };
     let attrs = ctx.transitions.item_attrs(ItemKey {
         id,
-        hash: content_hash,
+        hash: attrs_hash,
         changed: false,
         kind,
         classes: &[],
         inherited_classes: None,
     });
     let is_changed = attrs.changed;
+    let entering = attrs.entering;
     let is_delayed = match &stamped.object {
         Object::Paragraph(line, _) | Object::Note(line, _) => is_line_delayed(line),
         _ => false,
@@ -39,7 +45,7 @@ pub fn ObjectView(stamped: StampedObject) -> impl IntoView {
 
     match stamped.object {
         Object::Paragraph(line, render_data) => {
-            let should_delay = is_delayed && is_changed;
+            let should_delay = is_delayed && entering;
             let delay = if should_delay {
                 line_in_delay(&line)
             } else {
@@ -64,7 +70,7 @@ pub fn ObjectView(stamped: StampedObject) -> impl IntoView {
                         <div class="passage-popup-backdrop" data-render=render_data>
                             <div class="passage-popup-dialog">
                                 <div class="passage-text" data-render=render_data>
-                                    <LineView line=line.clone() parent_id=id is_changed=is_changed waited_delay=delay />
+                                    <LineView line=line.clone() parent_id=id entering=entering waited_delay=delay />
                                 </div>
                             </div>
                         </div>
@@ -80,7 +86,7 @@ pub fn ObjectView(stamped: StampedObject) -> impl IntoView {
                                 inherited_classes=Some(line.classes.clone())
                                 waited_delay=delay
                             />
-                            <LineView line=line.clone() parent_id=id is_changed=is_changed waited_delay=delay />
+                            <LineView line=line.clone() parent_id=id entering=entering waited_delay=delay />
                         </p>
                     }.into_any())
                 } else {
@@ -106,13 +112,13 @@ pub fn ObjectView(stamped: StampedObject) -> impl IntoView {
                     if !render_data.is_empty() {
                         Some(view! {
                             <p class="passage-paragraph" data-render=render_data style=p_style>
-                                <LineView line=line.clone() parent_id=id is_changed=is_changed waited_delay=delay />
+                                <LineView line=line.clone() parent_id=id entering=entering waited_delay=delay />
                             </p>
                         }.into_any())
                     } else {
                         Some(view! {
                             <p class="passage-paragraph" style=p_style>
-                                <LineView line=line.clone() parent_id=id is_changed=is_changed waited_delay=delay />
+                                <LineView line=line.clone() parent_id=id entering=entering waited_delay=delay />
                             </p>
                         }.into_any())
                     }
@@ -128,7 +134,7 @@ pub fn ObjectView(stamped: StampedObject) -> impl IntoView {
         Object::Choice(choices) => {
             let key = id.unwrap_or(0);
             view! {
-                <ChoiceView key=key choices=choices />
+                <ChoiceView key=key choices=choices entering=entering />
             }
             .into_any()
         }
@@ -237,7 +243,7 @@ pub fn ObjectView(stamped: StampedObject) -> impl IntoView {
 
         Object::Note(line, _indices) => {
             let is_delayed = is_line_delayed(&line);
-            let should_delay = is_delayed && is_changed;
+            let should_delay = is_delayed && entering;
             let delay = if should_delay {
                 line_in_delay(&line)
             } else {
@@ -259,7 +265,7 @@ pub fn ObjectView(stamped: StampedObject) -> impl IntoView {
                 Some(
                     view! {
                         <aside class="passage-note">
-                            <LineView line=line.clone() parent_id=id is_changed=is_changed waited_delay=delay />
+                            <LineView line=line.clone() parent_id=id entering=entering waited_delay=delay />
                         </aside>
                     }
                     .into_any(),

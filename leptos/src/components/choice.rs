@@ -4,7 +4,7 @@ use leptos::prelude::*;
 
 use crate::components::line::LineView;
 use crate::context::StoryContext;
-use crate::transition::{ItemKey, ItemKind, choice_item_parent_id, is_line_delayed, line_in_delay};
+use crate::transition::{choice_item_parent_id, is_line_delayed, line_in_delay};
 
 /// Context provided to descendants within a choice item.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -20,7 +20,7 @@ fn ChoiceItemView(
     choice_idx: u8,
     line: Line,
     has_internal_actions: bool,
-    #[prop(default = false)] is_changed: bool,
+    #[prop(default = false)] entering: bool,
 ) -> impl IntoView {
     let ctx = expect_context::<StoryContext>();
     let choice_ctx = Some(ActiveChoiceContext {
@@ -41,7 +41,7 @@ fn ChoiceItemView(
                     ctx.dispatch_choice.run((key, choice_idx));
                 }
             >
-                <LineView line=line choice=choice_ctx is_changed=is_changed parent_id=Some(item_parent_id) />
+                <LineView line=line choice=choice_ctx entering=entering parent_id=Some(item_parent_id) />
             </div>
         }
         .into_any()
@@ -55,7 +55,7 @@ fn ChoiceItemView(
                     ctx.dispatch_choice.run((key, choice_idx));
                 }
             >
-                <LineView line=line choice=choice_ctx is_changed=is_changed parent_id=Some(item_parent_id) />
+                <LineView line=line choice=choice_ctx entering=entering parent_id=Some(item_parent_id) />
             </button>
         }
         .into_any()
@@ -65,21 +65,14 @@ fn ChoiceItemView(
 /// Renders an [`Object::Choice`](ifengine::view::Object::Choice) element containing
 /// a list of selectable story paths or options.
 #[component]
-pub fn ChoiceView(key: PageKey, choices: Vec<(u8, Line)>) -> impl IntoView {
+pub fn ChoiceView(key: PageKey, choices: Vec<(u8, Line)>, entering: bool) -> impl IntoView {
     let ctx = expect_context::<StoryContext>();
 
-    let attrs = ctx.transitions.item_attrs(ItemKey {
-        id: Some(key),
-        hash: 0,
-        changed: false,
-        kind: ItemKind::Block,
-        classes: &[],
-        inherited_classes: None,
-    });
-    let is_changed = attrs.changed;
     let all_delayed = !choices.is_empty() && choices.iter().all(|(_, l)| is_line_delayed(l));
 
-    let should_delay = all_delayed && is_changed;
+    // Authored delays pace a choice container's entrance; arms rewritten in place keep
+    // their layout box and let the surrounding view reflow instead.
+    let should_delay = all_delayed && entering;
     let min_delay = if should_delay {
         choices
             .iter()
@@ -114,7 +107,7 @@ pub fn ChoiceView(key: PageKey, choices: Vec<(u8, Line)>) -> impl IntoView {
                             choice_idx=idx
                             line=line
                             has_internal_actions=has_internal_actions
-                            is_changed=is_changed
+                            entering=entering
                         />
                     }
                 }).collect::<Vec<_>>() }

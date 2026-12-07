@@ -43,8 +43,8 @@ pub fn SpanView(
         classes: &span.classes,
         inherited_classes: inherited_classes.as_deref(),
     });
-    let is_changed = attrs.changed;
-    let should_animate = config.has_transition() && is_changed;
+    let entering = attrs.entering;
+    let should_animate = config.has_transition() && entering;
 
     let (phase, set_phase) = signal(compute_initial_phase(&config, should_animate));
     if should_animate {

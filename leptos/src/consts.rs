@@ -16,6 +16,8 @@ pub const REFLOW_TOLERANCE_PX: f64 = 2.5;
 pub const STRETCH_SECONDARY_TO_AUTHORED_FADE: bool = false;
 
 /// Whether to only add delayed elements to seen once their transitions have begun to run.
+/// Deferral applies to an item that has not appeared yet; content rewritten on a visible
+/// item is recorded immediately so it updates in place.
 pub const ADD_DELAYED_TO_SEEN_ON_TRANSITION_START: bool = true;
 
 /// Timing fallbacks for the transition plan.

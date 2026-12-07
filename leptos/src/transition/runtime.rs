@@ -36,6 +36,8 @@ pub struct ItemKey<'a> {
 pub struct ItemAttrs {
     /// Hash-based content change (before geometry).
     pub changed: bool,
+    /// First sight of this item on its page; authored entrance delays gate on it.
+    pub entering: bool,
     /// `view-transition-name` value, or an empty string for tracked containers.
     pub name: String,
     pub hash: u64,
@@ -86,17 +88,23 @@ impl TransitionRuntime {
             .as_ref()
             .and_then(|plan| key.id.and_then(|id| plan.entry(id, key.hash)));
 
-        let (changed, name, tokens, kind) = match entry {
+        let (changed, entering, name, tokens, kind) = match entry {
             Some(entry) => (
                 entry.changed,
+                entry.entering,
                 entry.name.clone(),
                 entry.tokens.clone(),
                 entry.kind,
             ),
             None => {
+                let entering = key.id.is_some_and(|id| !self.manager.was_seen(Some(id)));
                 let is_delayed = parse_transition_classes(key.classes).in_delay.unwrap_or(0) > 0;
                 let changed = match key.id {
-                    Some(id) => self.manager.is_content_changed_delayed(Some(id), key.hash, is_delayed),
+                    Some(id) => self.manager.is_content_changed_delayed(
+                        Some(id),
+                        key.hash,
+                        entering && is_delayed,
+                    ),
                     None => key.changed,
                 };
                 let tokens =
@@ -106,7 +114,7 @@ impl TransitionRuntime {
                 } else {
                     key.id.map(|id| format!("item-{id}"))
                 };
-                (changed, name, tokens, key.kind)
+                (changed, entering, name, tokens, key.kind)
             }
         };
 
@@ -128,6 +136,7 @@ impl TransitionRuntime {
 
         ItemAttrs {
             changed,
+            entering,
             name: name.unwrap_or_default(),
             hash: key.hash,
             effect,
