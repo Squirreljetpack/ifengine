@@ -7,7 +7,7 @@
 
 mod backend;
 mod css;
-mod plan;
+pub(crate) mod plan;
 mod runtime;
 mod scheduler;
 mod vt;
@@ -183,6 +183,15 @@ impl TransitionManager {
             return false;
         };
         self.seen_page_items.contains_key(&(self.current_page.clone(), key))
+    }
+
+    /// Returns true when an item recorded for the current page is absent from `present`,
+    /// i.e. the upcoming render removes something that is currently on screen.
+    pub fn has_seen_outside(&self, present: impl Fn(PageKey) -> bool) -> bool {
+        self.seen_page_items
+            .keys()
+            .filter(|(page, _)| page == &self.current_page)
+            .any(|(_, id)| !present(*id))
     }
 
     /// Checks whether an item's content changed or is newly seen on the current page based on its hash.

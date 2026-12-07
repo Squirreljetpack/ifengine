@@ -77,7 +77,7 @@ export function run_css_transition(planJson, isSecondary, updateFn, onFinished) 
             return;
         }
 
-        const primaryInDelay = plan.primaryInDelay != null ? plan.primaryInDelay : cssMs('--css-fade-in-delay', 400);
+        const primaryInDelay = plan.primaryInDelay != null ? plan.primaryInDelay : cssMs('--css-fade-in-delay', 500);
         const enterDelay = result.hasBlockIn
             ? (plan.primaryBlockInDelay != null ? plan.primaryBlockInDelay : cssMs('--primary-block-in-delay', 900))
             : primaryInDelay;
@@ -87,7 +87,7 @@ export function run_css_transition(planJson, isSecondary, updateFn, onFinished) 
         const totalMs = isSecondary
             ? Math.max(plan.secondaryReflowMs || 1300, maxAuthored)
             : Math.max(
-                result.hasEnters ? enterDelay + cssMs('--css-fade-in', 400) : 0,
+                result.hasEnters ? enterDelay + cssMs('--css-fade-in', 600) : 0,
                 result.hasLeaves ? cssMs('--css-fade-out', 300) : 0,
                 result.hasSlides || result.hasLayers ? (cssMs('--css-reflow-delay', 200) + cssMs('--css-reflow', 500)) : 0,
                 crossfadeMs,
@@ -152,7 +152,7 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
                 inDelay = 0;
             } else if (entry?.tokens && entry.tokens.some(t => t.startsWith('in'))) {
                 inDelay = entry.timing?.inDelay ?? null;
-                const enterMs = (inDelay || 0) + (fadeInMs || cssMs('--css-fade-in', 400));
+                const enterMs = (inDelay || 0) + (fadeInMs || cssMs('--css-fade-in', 600));
                 maxAuthored = Math.max(maxAuthored, enterMs);
             } else if (entry?.isNewBlock) {
                 isBlockIn = true;

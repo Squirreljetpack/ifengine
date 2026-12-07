@@ -1,5 +1,7 @@
 //! Configuration constants for the Leptos frontend.
 
+use crate::transition::plan::PlanDefaults;
+
 /// Whether to automatically generate IDs for spans without explicit IDs,
 /// enabling view transitions on all newly revealed inline spans.
 pub const AUTO_SPAN_TRANSITIONS: bool = true;
@@ -13,15 +15,26 @@ pub const REFLOW_TOLERANCE_PX: f64 = 2.5;
 /// the reflow duration, so a batch never outlives the length it declares.
 pub const STRETCH_SECONDARY_TO_AUTHORED_FADE: bool = false;
 
-/// Default transition-in delay in milliseconds for elements in primary transitions.
-pub const PRIMARY_IN_DELAY_MS: u64 = 400;
-
-/// Default transition-in delay in milliseconds for whole blocks that transition
-/// in during primary transitions on same-page interactions.
-pub const PRIMARY_BLOCK_IN_DELAY_MS: u64 = 400;
-
 /// Whether to only add delayed elements to seen once their transitions have begun to run.
 pub const ADD_DELAYED_TO_SEEN_ON_TRANSITION_START: bool = true;
+
+/// Timing fallbacks for the transition plan.
+///
+/// The browser always takes its schedule from the `:root` custom properties in
+/// `leptos/public/style.css`; these values stand in only where the stylesheet cannot be
+/// read — native builds, the unit tests, and dispatches that run before a plan exists.
+impl Default for PlanDefaults {
+    fn default() -> Self {
+        Self {
+            fade_in: 1500,               // --default-fade-in
+            fade_out: 1500,              // --default-fade-out
+            secondary_reflow_ms: 1500,   // --secondary-reflow-duration
+            reflow_offset_ms: 200,       // --primary-reflow-offset
+            primary_in_delay: 500,       // --primary-in-delay
+            primary_block_in_delay: 900, // --primary-block-in-delay
+        }
+    }
+}
 
 /// Whether a reflowed block cross-fades while it slides: the old clone copy does an
 /// inverse FLIP in lockstep with the live node and the two layers cross-fade over the

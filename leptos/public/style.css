@@ -29,14 +29,14 @@
        1. Fade-Out
        2. Reflow / Cross-Fade: Morphed, state-changed, or repositioned elements).
        3. Fade-In */
-    --primary-fade-out-duration: 0.3s;
-    --primary-fade-out-timing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --primary-fade-out-duration: 0.5s;
+    --primary-fade-out-timing: cubic-bezier(0.33, 0.15, 0.6, 0.9);
     --primary-reflow-offset: 0.2s; /* delay before reflow/crossfade begins */
     --primary-reflow-duration: 0.5s; /* duration of reflow/crossfade */
-    --primary-reflow-timing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    --primary-in-delay: 0.4s; /* delay after reflow starts before new content entrance begins */
-    --primary-block-in-delay: 0.9s;
-    --primary-fade-in-offset: var(--primary-in-delay, 0.4s);
+    --primary-reflow-timing: cubic-bezier(0.33, 0.15, 0.6, 0.9);
+    --primary-in-delay: var(--primary-fade-out-duration, 0.5s); /* entrance begins as the departing copy clears */
+    --primary-block-in-delay: 0.9s; /* whole blocks wait out the reflow before entering */
+    --primary-fade-in-offset: var(--primary-in-delay, 0.5s);
     --primary-fade-in-duration: 0.6s;
     --primary-fade-in-timing: linear;
 
@@ -868,19 +868,19 @@ html, :root {
 
 /* Items with .fade: stay at old position during fade-out, snap to new position before fade-in */
 ::view-transition-group(.fade) {
-    animation-delay: var(--primary-fade-out-duration, 0.4s) !important;
+    animation-delay: var(--primary-fade-out-duration, 0.5s) !important;
     animation-duration: 0.001s !important;
     animation-fill-mode: both !important;
 }
 
 /* Items with .fade: fade out in place */
 ::view-transition-old(.fade) {
-    animation: fade-out var(--primary-fade-out-duration, 0.4s) var(--primary-fade-out-timing, cubic-bezier(0.25, 0.46, 0.45, 0.94)) both !important;
+    animation: fade-out var(--primary-fade-out-duration, 0.5s) var(--primary-fade-out-timing, cubic-bezier(0.33, 0.15, 0.6, 0.9)) both !important;
 }
 
 /* Items with .fade: fade in at final destination */
 ::view-transition-new(.fade) {
-    animation: fade-in var(--primary-fade-in-duration, 0.4s) var(--primary-fade-in-timing, linear) var(--primary-fade-in-offset, 0.4s) both !important;
+    animation: fade-in var(--primary-fade-in-duration, 0.6s) var(--primary-fade-in-timing, linear) var(--primary-fade-in-offset, 0.5s) both !important;
 }
 
 ::view-transition-new(.fade.block-in),
@@ -891,18 +891,18 @@ html, :root {
 /* Items with .reflow: repositioning starts after reflow-offset */
 ::view-transition-group(*) {
     animation-delay: var(--primary-reflow-offset, 0.2s) !important;
-    animation-duration: var(--primary-reflow-duration, 0.6s) !important;
-    animation-timing-function: var(--primary-reflow-timing, cubic-bezier(0.25, 0.46, 0.45, 0.94)) !important;
+    animation-duration: var(--primary-reflow-duration, 0.5s) !important;
+    animation-timing-function: var(--primary-reflow-timing, cubic-bezier(0.33, 0.15, 0.6, 0.9)) !important;
     animation-fill-mode: both !important;
 }
 
 /* Items with .reflow: simultaneous linear cross-fade that keeps opacity at 1 + slide to final position */
 ::view-transition-old(.reflow) {
-    animation: fade-out var(--primary-reflow-duration, 0.6s) linear var(--primary-reflow-offset, 0.2s) both !important;
+    animation: fade-out var(--primary-reflow-duration, 0.5s) linear var(--primary-reflow-offset, 0.2s) both !important;
 }
 
 ::view-transition-new(.reflow) {
-    animation: fade-in var(--primary-reflow-duration, 0.6s) linear var(--primary-reflow-offset, 0.2s) both !important;
+    animation: fade-in var(--primary-reflow-duration, 0.5s) linear var(--primary-reflow-offset, 0.2s) both !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -962,16 +962,16 @@ html.secondary-transition::view-transition-old(.fade) {
 
 html[data-vt-backend="css"] {
     --css-fade-out-delay: 0s;
-    --css-fade-out: var(--primary-fade-out-duration, 0.3s);
-    --css-fade-out-timing: var(--primary-fade-out-timing, cubic-bezier(0.25, 0.46, 0.45, 0.94));
+    --css-fade-out: var(--primary-fade-out-duration, 0.5s);
+    --css-fade-out-timing: var(--primary-fade-out-timing, cubic-bezier(0.33, 0.15, 0.6, 0.9));
     --css-crossfade-delay: var(--primary-reflow-offset, 0.2s);
     --css-crossfade-duration: var(--primary-reflow-duration, 0.5s);
-    --css-fade-in-delay: var(--primary-fade-in-offset, var(--primary-in-delay, 0.4s));
-    --css-fade-in: var(--primary-fade-in-duration, 0.4s);
+    --css-fade-in-delay: var(--primary-fade-in-offset, var(--primary-in-delay, 0.5s));
+    --css-fade-in: var(--primary-fade-in-duration, 0.6s);
     --css-fade-in-timing: var(--primary-fade-in-timing, linear);
     --css-reflow-delay: var(--primary-reflow-offset, 0.2s);
     --css-reflow: var(--primary-reflow-duration, 0.5s);
-    --css-reflow-timing: var(--primary-reflow-timing, cubic-bezier(0.25, 0.46, 0.45, 0.94));
+    --css-reflow-timing: var(--primary-reflow-timing, cubic-bezier(0.33, 0.15, 0.6, 0.9));
 }
 
 html.secondary-transition[data-vt-backend="css"] {
@@ -1044,7 +1044,7 @@ html[data-vt-backend="css"] .vt-clone .vt-layer-out {
 }
 
 html[data-vt-backend="css"] .vt-slide {
-    transition: transform var(--vt-reflow-duration, var(--css-reflow)) var(--css-reflow-timing, cubic-bezier(0.25, 0.46, 0.45, 0.94)) var(--vt-reflow-delay, var(--css-reflow-delay, 0s));
+    transition: transform var(--vt-reflow-duration, var(--css-reflow)) var(--css-reflow-timing, cubic-bezier(0.33, 0.15, 0.6, 0.9)) var(--vt-reflow-delay, var(--css-reflow-delay, 0s));
 }
 
 /* --------------------------------------------------------------------------

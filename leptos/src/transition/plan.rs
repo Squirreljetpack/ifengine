@@ -121,6 +121,13 @@ pub struct ItemPlan {
     pub is_new_block: bool,
 }
 
+impl ItemPlan {
+    /// Whether the author named an `in*` token, which pins the entrance delay.
+    pub fn is_authored_in(&self) -> bool {
+        self.tokens.iter().any(|t| t == "in" || t.starts_with("in-"))
+    }
+}
+
 fn serialize_hash<S: serde::Serializer>(hash: &u64, serializer: S) -> Result<S::Ok, S::Error> {
     serializer.serialize_str(&hash.to_string())
 }
@@ -134,6 +141,9 @@ pub struct TransitionPlan {
     pub secondary_reflow_ms: u64,
     pub primary_in_delay: u64,
     pub primary_block_in_delay: u64,
+    /// Whether the upcoming render removes an item that is currently on screen. When
+    /// nothing leaves there is no exit phase to wait for, so entrance defaults drop to 0.
+    pub has_exits: bool,
     pub stretch_secondary: bool,
     pub crossfade_reflow: bool,
     #[serde(skip)]
@@ -144,12 +154,14 @@ pub struct TransitionPlan {
 
 impl Default for TransitionPlan {
     fn default() -> Self {
+        let defaults = PlanDefaults::default();
         Self {
             items: Vec::new(),
             tolerance_px: REFLOW_TOLERANCE_PX,
-            secondary_reflow_ms: 1500,
-            primary_in_delay: crate::consts::PRIMARY_IN_DELAY_MS,
-            primary_block_in_delay: crate::consts::PRIMARY_BLOCK_IN_DELAY_MS,
+            secondary_reflow_ms: defaults.secondary_reflow_ms,
+            primary_in_delay: defaults.primary_in_delay,
+            primary_block_in_delay: defaults.primary_block_in_delay,
+            has_exits: false,
             stretch_secondary: STRETCH_SECONDARY_TO_AUTHORED_FADE,
             crossfade_reflow: CROSSFADE_REFLOW,
             duration_rules: Vec::new(),
@@ -173,35 +185,35 @@ pub(crate) struct PlanDefaults {
     pub fade_in: u64,
     pub fade_out: u64,
     pub secondary_reflow_ms: u64,
+    /// Wait before the reflow phase starts; entrance delays shorten by this much when
+    /// nothing leaves, since only the exit phase is being waited out.
+    pub reflow_offset_ms: u64,
     pub primary_in_delay: u64,
     pub primary_block_in_delay: u64,
 }
 
-impl Default for PlanDefaults {
-    fn default() -> Self {
-        Self {
-            fade_in: 1500,
-            fade_out: 1500,
-            secondary_reflow_ms: 1500,
-            primary_in_delay: crate::consts::PRIMARY_IN_DELAY_MS,
-            primary_block_in_delay: crate::consts::PRIMARY_BLOCK_IN_DELAY_MS,
-        }
-    }
-}
-
 impl PlanDefaults {
+    /// Reads the schedule from the stylesheet, falling back to the `consts` defaults.
     pub(crate) fn from_css() -> Self {
+        let fallback = Self::default();
         Self {
-            fade_in: read_css_time_ms("--default-fade-in", 1500),
-            fade_out: read_css_time_ms("--default-fade-out", 1500),
-            secondary_reflow_ms: read_css_time_ms("--secondary-reflow-duration", 1500),
+            fade_in: read_css_time_ms("--default-fade-in", fallback.fade_in),
+            fade_out: read_css_time_ms("--default-fade-out", fallback.fade_out),
+            secondary_reflow_ms: read_css_time_ms(
+                "--secondary-reflow-duration",
+                fallback.secondary_reflow_ms,
+            ),
+            reflow_offset_ms: read_css_time_ms(
+                "--primary-reflow-offset",
+                fallback.reflow_offset_ms,
+            ),
             primary_in_delay: read_css_time_ms(
                 "--primary-in-delay",
-                crate::consts::PRIMARY_IN_DELAY_MS,
+                fallback.primary_in_delay,
             ),
             primary_block_in_delay: read_css_time_ms(
                 "--primary-block-in-delay",
-                crate::consts::PRIMARY_BLOCK_IN_DELAY_MS,
+                fallback.primary_block_in_delay,
             ),
         }
     }
@@ -230,12 +242,33 @@ pub(crate) fn build_with(
     builder.view(view);
     let duration_rules = builder.duration_rules();
 
+    // Items recorded for this page that the new view no longer contains are about to
+    // leave, so the entrance phase has an exit to wait on. With nothing leaving the wait
+    // shortens by the reflow offset: the reflow still needs its head start, the empty
+    // exit phase does not.
+    let has_exits = builder
+        .manager
+        .has_seen_outside(|id| builder.lookup.contains_key(&id));
+    let shift = if has_exits {
+        0
+    } else {
+        defaults.reflow_offset_ms
+    };
+    let mut items = builder.items;
+    for item in &mut items {
+        // Authored `in-*` tokens name their own delay and stay untouched.
+        if !item.is_authored_in() {
+            item.timing.in_delay = item.timing.in_delay.saturating_sub(shift);
+        }
+    }
+
     TransitionPlan {
-        items: builder.items,
+        items,
         tolerance_px: REFLOW_TOLERANCE_PX,
         secondary_reflow_ms: defaults.secondary_reflow_ms,
-        primary_in_delay: defaults.primary_in_delay,
-        primary_block_in_delay: defaults.primary_block_in_delay,
+        primary_in_delay: defaults.primary_in_delay.saturating_sub(shift),
+        primary_block_in_delay: defaults.primary_block_in_delay.saturating_sub(shift),
+        has_exits,
         stretch_secondary: STRETCH_SECONDARY_TO_AUTHORED_FADE,
         crossfade_reflow: CROSSFADE_REFLOW,
         duration_rules,
@@ -700,10 +733,13 @@ mod tests {
         let new_block_entry = same_page_plan
             .entry(20, Span::new("new block paragraph").content_hash())
             .unwrap();
+        // Nothing leaves, so the wait shortens by the reflow offset instead of waiting out
+        // an exit phase that is not there.
+        assert!(!same_page_plan.has_exits);
         assert!(new_block_entry.tokens.is_empty(), "must not gain in- class token");
-        assert_eq!(new_block_entry.timing.in_delay, 400);
-        assert_eq!(same_page_plan.primary_in_delay, 400);
-        assert_eq!(same_page_plan.primary_block_in_delay, 400);
+        assert_eq!(new_block_entry.timing.in_delay, 700);
+        assert_eq!(same_page_plan.primary_in_delay, 300);
+        assert_eq!(same_page_plan.primary_block_in_delay, 700);
 
         // Authored block timing is preserved:
         let authored_entry = same_page_plan
@@ -711,5 +747,21 @@ mod tests {
             .unwrap();
         assert_eq!(authored_entry.timing.in_delay, 600);
         assert_eq!(authored_entry.tokens, vec!["in-600".to_string()]);
+
+        // 3. A block leaving re-instates the full wait: there is now an exit phase to cover.
+        let with_exit_view = view_of(vec![
+            StampedObject::new(Object::Paragraph(
+                line_with(vec![Span::new("replacement block").with_id(40)], &[]),
+                "",
+            ))
+            .with_id(400),
+        ]);
+        let with_exit_plan = plan_of(&with_exit_view, &mut manager);
+        assert!(with_exit_plan.has_exits);
+        let replacement = with_exit_plan
+            .entry(40, Span::new("replacement block").content_hash())
+            .unwrap();
+        assert_eq!(replacement.timing.in_delay, 900);
+        assert_eq!(with_exit_plan.primary_block_in_delay, 900);
     }
 }
