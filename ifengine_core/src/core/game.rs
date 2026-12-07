@@ -19,7 +19,12 @@ impl<T> GameContext for T where T: Default + Clone + std::fmt::Debug + 'static {
 pub struct GameInner {
     pub state: GameState,
     pub(crate) pages: PageStack,
+    /// Whether the page call in progress (and the view it produced) starts a new page entry.
     fresh: bool,
+    /// Whether the next page call starts a new page entry. Set by every transition and consumed
+    /// by [`Game::view`] so page functions observe their own entry, not the previous render's.
+    #[cfg_attr(feature = "serde", serde(default))]
+    pending_fresh: bool,
     pub(crate) last_id: PageId,
     pub(crate) iterations: usize, // todo
 }
@@ -83,7 +88,8 @@ impl<C: GameContext> Game<C> {
         let inner = GameInner {
             state: GameState::new(),
             pages: PageStack::new_with_page(widget),
-            fresh: true, // doesn't matter
+            fresh: true,
+            pending_fresh: true,
             last_id,
             iterations: 0,
         };
@@ -151,6 +157,7 @@ impl<C: GameContext> Game<C> {
     }
 
     /// Calls the active [page](PageHandle) in a loop, until a [`View`] is produced.
+    /// Self-loops (switching into the same page) sets fresh = true
     pub fn view(&mut self) -> Result<View, GameError> {
         let Some(mut page) = self.pages.current() else {
             return Err(GameError::NoPage);
@@ -161,11 +168,11 @@ impl<C: GameContext> Game<C> {
         }
 
         let view = loop {
+            self.fresh = std::mem::take(&mut self.pending_fresh);
             let r = page.call(self);
             match r {
                 Response::View(view) => {
                     page.id = view.pageid.clone(); // id the page by the fully resolved name
-                    self.fresh = self.last_id != page.id;
                     if self.fresh {
                         self.iterations += 1;
                         self.last_id = page.id.clone()
@@ -178,16 +185,20 @@ impl<C: GameContext> Game<C> {
                     break view;
                 }
                 Response::Switch(next) => {
+                    self.pending_fresh = true;
                     page = next;
                 }
                 Response::Back(n) => {
+                    self.pending_fresh = true;
                     page = self.pages.pop_n(n)?;
                 }
                 Response::Tunnel(next) => {
+                    self.pending_fresh = true;
                     self.pages.adv_stack();
                     page = next;
                 }
                 Response::Exit => {
+                    self.pending_fresh = true;
                     self.pages.pop_stack().ok_or(GameError::End)?;
                     page = self.pages.current().ok_or(GameError::NoPage)?;
                 }
@@ -216,6 +227,7 @@ impl GameInner {
             state: GameState::new(),
             pages: PageStack::default(),
             fresh,
+            pending_fresh: fresh,
             last_id: "".into(),
             iterations: 0,
         }
@@ -231,6 +243,7 @@ impl GameInner {
             state: GameState::new_with_shared(shared),
             pages: PageStack::default(),
             fresh,
+            pending_fresh: fresh,
             last_id: parent_id,
             iterations: 0,
         }
@@ -273,17 +286,21 @@ impl GameInner {
                         self.pages.pop();
                     }
                     self.pages.push(page)?;
+                    self.pending_fresh = true;
                 }
                 Action::Back(n) => {
                     self.pages.pop_n(n)?;
+                    self.pending_fresh = true;
                 }
                 Action::Tunnel(mut page) => {
                     self.pages.adv_stack();
                     page.id = "".into(); // Only rendered pages go into history + this is not the full name
                     self.pages.push(page)?;
+                    self.pending_fresh = true;
                 }
                 Action::Exit => {
                     self.pages.pop_stack().ok_or(GameError::End)?;
+                    self.pending_fresh = true;
                 }
             }
         }

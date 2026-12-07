@@ -65,7 +65,11 @@ fn page_fresh_b(_: &mut FreshState) {
 }
 
 fn first_action(view: &ifengine::View) -> ifengine::core::Actions {
-    let Object::Paragraph(line, _) = &view.inner[0].object else {
+    action_at(view, 0)
+}
+
+fn action_at(view: &ifengine::View, index: usize) -> ifengine::core::Actions {
+    let Object::Paragraph(line, _) = &view.inner[index].object else {
         panic!("expected a paragraph");
     };
     line.spans
@@ -90,6 +94,54 @@ fn test_once_zero_runs_on_every_fresh_load() {
     game.handle_action(first_action(&view)).expect("action");
     let _ = game.view().expect("view should succeed");
     assert_eq!(game.context.runs, 2, "returning to the page runs once!(0:)");
+}
+
+#[derive(Clone, Debug, Default)]
+struct EntryState {
+    entry_runs: usize,
+    destination_runs: usize,
+    clicks: usize,
+}
+
+#[ifengine::ifview]
+fn page_entry(state: &mut EntryState) {
+    ifengine::elements::once!(0: {
+        state.entry_runs += 1;
+    });
+    ifengine::elements::p!(ifengine::elements::click!("stay", {
+        state.clicks += 1;
+    }));
+    ifengine::elements::p!(ifengine::elements::link!("to destination", page_entry_destination));
+}
+
+#[ifengine::ifview]
+fn page_entry_destination(state: &mut EntryState) {
+    ifengine::elements::once!(0: {
+        state.destination_runs += 1;
+    });
+    ifengine::elements::p!(ifengine::elements::link!("back", page_entry));
+}
+
+#[test]
+fn test_once_zero_tracks_page_entry_not_render() {
+    let mut game = Game::new_with_page("page_entry", page_entry);
+    let view = game.view().expect("view should succeed");
+    assert_eq!(game.context.entry_runs, 1);
+
+    game.handle_action(action_at(&view, 0)).expect("action");
+    let view = game.view().expect("view should succeed");
+    assert_eq!(game.context.clicks, 1);
+    assert_eq!(
+        game.context.entry_runs, 1,
+        "an in-page re-render is not a new page entry"
+    );
+
+    game.handle_action(action_at(&view, 1)).expect("action");
+    let _ = game.view().expect("view should succeed");
+    assert_eq!(
+        game.context.destination_runs, 1,
+        "navigating after an in-page interaction enters the destination"
+    );
 }
 
 #[ifengine::ifview]
