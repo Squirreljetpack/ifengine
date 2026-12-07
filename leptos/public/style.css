@@ -1060,7 +1060,13 @@ html[data-vt-backend="css"] .vt-slide {
         font-size: 17.5px;
     }
 
+    /* Item padding carries the touch target vertically; the flex gap is folded
+       into it so the text rhythm stays at the desktop spacing. */
+    .choice-container {
+        gap: 0;
+    }
+
     .choice-item {
-        padding: 0.8rem 1.1rem;
+        padding: 0.4rem 1.1rem;
     }
 }
