@@ -943,11 +943,11 @@ struct DparagraphHashedState {
 
 #[ifengine::ifview]
 fn test_dparagraph_hashed_key_page(state: &mut DparagraphHashedState) {
-    use ifengine::elements::{get, paragraph};
+    use ifengine::elements::{paragraph, v};
 
     state.last_clicked = paragraph!("You see a [chest] and a [window].").unwrap_or_default();
 
-    if get!("chest").is_some() {
+    if v!("chest") {
         state.chest_opened = true;
     }
 }
@@ -976,7 +976,7 @@ fn test_dparagraph_hashed_key_state() {
 
     // Return value is "chest"
     assert_eq!(game.context.last_clicked, "chest");
-    // get!("chest").is_some() is true!
+    // v!("chest") is true!
     assert!(game.context.chest_opened);
 
     // On subsequent render without clicks, last_clicked becomes "" but chest_opened remains true!
@@ -1294,7 +1294,7 @@ struct ClickHashState {
 
 #[ifengine::ifview]
 fn test_click_content_hash_page(state: &mut ClickHashState) {
-    use ifengine::elements::{click, get, p};
+    use ifengine::elements::{click, p, v};
 
     p!(
         "on to a ",
@@ -1302,7 +1302,7 @@ fn test_click_content_hash_page(state: &mut ClickHashState) {
         " path high on the side of a valley."
     );
 
-    if get!("rocky").is_some() {
+    if v!("rocky") {
         state.seen = true;
     }
 }
