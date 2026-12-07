@@ -17,3 +17,6 @@
     quote       = "1"
     proc-macro2 = "1"
     ifengine_core = { version = "0.2.0", path = "../ifengine_core" }
+
+[lints]
+workspace = true

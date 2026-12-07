@@ -1003,6 +1003,7 @@ html[data-vt-backend="css"] .vt-clone-overlay {
 /* Clone content is hidden; only elements that are fading out or cross-fading become visible. */
 html[data-vt-backend="css"] .vt-clone {
     visibility: hidden;
+    position: absolute;
     background: transparent !important;
 }
 
@@ -1029,6 +1030,17 @@ html[data-vt-backend="css"] .vt-clone .vt-crossfade-out {
 
 html[data-vt-backend="css"] .vt-crossfade-in {
     animation: fade-in var(--vt-reflow-duration, var(--css-crossfade-duration)) linear var(--vt-reflow-delay, var(--css-crossfade-delay)) both;
+}
+
+/* Two-layer reflow: the live block arrives while its snapshot leaves, both over the
+   reflow window. Additive blending keeps unchanged pixels at their full ink. */
+html[data-vt-backend="css"] .vt-layer-in {
+    animation: fade-in var(--vt-reflow-duration, var(--css-reflow)) linear var(--vt-reflow-delay, var(--css-reflow-delay)) both;
+}
+
+html[data-vt-backend="css"] .vt-clone .vt-layer-out {
+    visibility: visible;
+    animation: fade-out var(--vt-reflow-duration, var(--css-reflow)) linear var(--vt-reflow-delay, var(--css-reflow-delay)) both;
 }
 
 html[data-vt-backend="css"] .vt-slide {

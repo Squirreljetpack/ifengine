@@ -23,3 +23,9 @@ pub const PRIMARY_BLOCK_IN_DELAY_MS: u64 = 400;
 /// Whether to only add delayed elements to seen once their transitions have begun to run.
 pub const ADD_DELAYED_TO_SEEN_ON_TRANSITION_START: bool = true;
 
+/// Whether a reflowed block cross-fades while it slides: the old clone copy does an
+/// inverse FLIP in lockstep with the live node and the two layers cross-fade over the
+/// reflow window, so a style-only change (an underline appearing, a link going plain)
+/// dissolves while it travels. Off: the live node slides alone, clone copy stays hidden.
+pub const CROSSFADE_REFLOW: bool = true;
+

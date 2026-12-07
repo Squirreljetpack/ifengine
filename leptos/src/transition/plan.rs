@@ -19,7 +19,8 @@ use super::{
     parse_transition_classes,
 };
 use crate::consts::{
-    AUTO_SPAN_TRANSITIONS, REFLOW_TOLERANCE_PX, STRETCH_SECONDARY_TO_AUTHORED_FADE,
+    AUTO_SPAN_TRANSITIONS, CROSSFADE_REFLOW, REFLOW_TOLERANCE_PX,
+    STRETCH_SECONDARY_TO_AUTHORED_FADE,
 };
 
 /// Hash-based classification for an item, before any geometry upgrade.
@@ -134,6 +135,7 @@ pub struct TransitionPlan {
     pub primary_in_delay: u64,
     pub primary_block_in_delay: u64,
     pub stretch_secondary: bool,
+    pub crossfade_reflow: bool,
     #[serde(skip)]
     pub duration_rules: Vec<DurationRule>,
     #[serde(skip)]
@@ -149,6 +151,7 @@ impl Default for TransitionPlan {
             primary_in_delay: crate::consts::PRIMARY_IN_DELAY_MS,
             primary_block_in_delay: crate::consts::PRIMARY_BLOCK_IN_DELAY_MS,
             stretch_secondary: STRETCH_SECONDARY_TO_AUTHORED_FADE,
+            crossfade_reflow: CROSSFADE_REFLOW,
             duration_rules: Vec::new(),
             lookup: HashMap::new(),
         }
@@ -234,6 +237,7 @@ pub(crate) fn build_with(
         primary_in_delay: defaults.primary_in_delay,
         primary_block_in_delay: defaults.primary_block_in_delay,
         stretch_secondary: STRETCH_SECONDARY_TO_AUTHORED_FADE,
+        crossfade_reflow: CROSSFADE_REFLOW,
         duration_rules,
         lookup: builder.lookup,
     }

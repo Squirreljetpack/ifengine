@@ -8,7 +8,10 @@
 //   unchanged + unmoved          -> nothing (clone content is hidden by default)
 //   spacers                      -> never animated
 // Inline spans fade rather than slide: `transform` is inert on `display: inline`.
+// With CROSSFADE_REFLOW a moved block is layered instead: its clone copy travels with
+// the live node (inverse FLIP) while the pair cross-fades over the reflow window.
 const DEFAULT_TOLERANCE_PX = 2.5;
+const OVERLAY_PAD = 240; // travel room around the snapshot, so a layer is not clipped
 const CONTAINER_SELECTOR = '.passage-paragraph, .choice-item, .passage-image-wrapper, .passage-heading, .passage-break, .passage-empty, .passage-note';
 
 let generation = 0;
@@ -86,7 +89,7 @@ export function run_css_transition(planJson, isSecondary, updateFn, onFinished) 
             : Math.max(
                 result.hasEnters ? enterDelay + cssMs('--css-fade-in', 400) : 0,
                 result.hasLeaves ? cssMs('--css-fade-out', 300) : 0,
-                result.hasSlides ? (cssMs('--css-reflow-delay', 200) + cssMs('--css-reflow', 500)) : 0,
+                result.hasSlides || result.hasLayers ? (cssMs('--css-reflow-delay', 200) + cssMs('--css-reflow', 500)) : 0,
                 crossfadeMs,
                 maxAuthored,
             );
@@ -115,7 +118,9 @@ function tagAfterUpdate(plan, byName, oldMap, cloneByName, isSecondary) {
 /// Phase 1: Pure reads and action classification (no DOM mutations).
 function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
     const tolerancePx = plan.tolerancePx || DEFAULT_TOLERANCE_PX;
+    const crossfadeReflow = !isSecondary && !!plan.crossfadeReflow;
     const slides = new Map(); // targetElement -> { dx, dy, duration }
+    const layers = new Map(); // targetElement -> { dx, dy, oldLayer, duration }
     const enters = [];
     const crossfades = [];
     const leaves = [];
@@ -175,12 +180,23 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
             if (moved) {
                 // Case 2A: Moved reflow -> FLIP Slide the block container
                 const target = el.closest(CONTAINER_SELECTOR) || el;
-                const existing = slides.get(target);
                 const fadeInMs = entry?.fadeInMs || 0;
-                if (!existing) {
-                    slides.set(target, { dx, dy, duration: fadeInMs });
-                } else if (!existing.duration && fadeInMs) {
-                    existing.duration = fadeInMs;
+                const oldLayer = crossfadeReflow ? layerRoot(cloneByName.get(name)) : null;
+                if (oldLayer) {
+                    // Two layers travel together: the clone leaves the snapshot position
+                    // while the live node arrives at it, both cross-fading over the reflow.
+                    upsertReflow(layers, target, () => {
+                        const targetRect = target.getBoundingClientRect();
+                        const layerRect = oldLayer.getBoundingClientRect();
+                        return {
+                            dx: layerRect.left - targetRect.left,
+                            dy: layerRect.top - targetRect.top,
+                            oldLayer,
+                            duration: fadeInMs,
+                        };
+                    }, fadeInMs);
+                } else {
+                    upsertReflow(slides, target, () => ({ dx, dy, duration: fadeInMs }), fadeInMs);
                 }
                 if (fadeInMs) maxAuthored = Math.max(maxAuthored, cssMs('--css-reflow-delay', 200) + fadeInMs);
             } else if (!isSecondary) {
@@ -221,8 +237,18 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
         });
     }
 
+    // One layer per subtree: a nested layer root would fade the same pixels twice.
+    const nested = new Set();
+    for (const target of layers.keys()) {
+        for (const other of layers.keys()) {
+            if (other !== target && other.contains(target)) nested.add(target);
+        }
+    }
+    for (const target of nested) layers.delete(target);
+
     return {
         slides,
+        layers,
         enters,
         crossfades,
         leaves,
@@ -230,23 +256,42 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
         hasEnters: enters.length > 0,
         hasLeaves: leaves.length > 0,
         hasSlides: slides.size > 0,
+        hasLayers: layers.size > 0,
         hasCrossfades: crossfades.length > 0,
         hasBlockIn: enters.some(e => e.isBlockIn),
-        anyAnimating: enters.length > 0 || leaves.length > 0 || slides.size > 0 || crossfades.length > 0,
+        anyAnimating: enters.length > 0 || leaves.length > 0 || slides.size > 0 || crossfades.length > 0 || layers.size > 0,
     };
 }
 
 /// Phase 2: Pure writes (batch DOM mutations and animations).
 function applyActions(actions, isSecondary) {
-    // 1. FLIP Slide block containers
+    const flips = [];
+
+    // 1. Two-layer reflows: both copies travel, the pair cross-fades over the reflow
+    for (const [target, l] of actions.layers) {
+        if (l.duration) {
+            target.style.setProperty('--vt-reflow-duration', l.duration + 'ms');
+            l.oldLayer.style.setProperty('--vt-reflow-duration', l.duration + 'ms');
+        }
+        queueFlip(flips, target, l.dx, l.dy, 0, 0);
+        target.classList.add('vt-layer-in');
+        track(target);
+        l.oldLayer.classList.add('vt-layer-out');
+        track(l.oldLayer);
+        queueFlip(flips, l.oldLayer, 0, 0, -l.dx, -l.dy);
+    }
+
+    // 2. FLIP Slide block containers
     for (const [target, s] of actions.slides) {
-        slideElement(target, s.dx, s.dy);
+        queueFlip(flips, target, s.dx, s.dy, 0, 0);
         if (s.duration) {
             target.style.setProperty('--vt-reflow-duration', s.duration + 'ms');
         }
     }
 
-    // 2. Entering elements
+    commitFlips(flips);
+
+    // 3. Entering elements
     for (const item of actions.enters) {
         item.el.classList.add('vt-enter');
         track(item.el);
@@ -268,7 +313,7 @@ function applyActions(actions, isSecondary) {
         }
     }
 
-    // 3. Stationary crossfades
+    // 4. Stationary crossfades
     for (const item of actions.crossfades) {
         item.el.classList.add('vt-crossfade-in');
         track(item.el);
@@ -284,7 +329,7 @@ function applyActions(actions, isSecondary) {
         }
     }
 
-    // 4. Leaving elements
+    // 5. Leaving elements
     for (const item of actions.leaves) {
         item.cloneEl.classList.add('vt-leave');
         track(item.cloneEl);
@@ -366,27 +411,54 @@ function buildOverlay() {
     clone.classList.add('vt-clone');
     clone.setAttribute('inert', '');
     clone.setAttribute('aria-hidden', 'true');
+    clone.style.left = OVERLAY_PAD + 'px';
+    clone.style.top = OVERLAY_PAD + 'px';
+    clone.style.width = rect.width + 'px';
     next.appendChild(clone);
 
-    next.style.left = rect.left + 'px';
-    next.style.top = rect.top + 'px';
-    next.style.width = rect.width + 'px';
-    next.style.height = rect.height + 'px';
+    next.style.left = (rect.left - OVERLAY_PAD) + 'px';
+    next.style.top = (rect.top - OVERLAY_PAD) + 'px';
+    next.style.width = (rect.width + OVERLAY_PAD * 2) + 'px';
+    next.style.height = (rect.height + OVERLAY_PAD * 2) + 'px';
     document.body.appendChild(next);
     return next;
 }
 
-function slideElement(el, dx, dy) {
-    if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
-    if (el.classList.contains('vt-slide')) return;
+/// The clone copy of a moved block: the container the live node flips relative to, or
+/// null when the snapshot only offers an inline fragment (transform is inert there).
+function layerRoot(cloneEl) {
+    return cloneEl ? cloneEl.closest(CONTAINER_SELECTOR) : null;
+}
+
+function upsertReflow(map, target, createEntry, duration) {
+    const existing = map.get(target);
+    if (!existing) {
+        map.set(target, createEntry());
+    } else if (!existing.duration && duration) {
+        existing.duration = duration;
+    }
+}
+
+function queueFlip(flips, el, fromX, fromY, toX, toY) {
+    const dx = Math.abs(fromX - toX);
+    const dy = Math.abs(fromY - toY);
+    if (dx < 1 && dy < 1) return;
+    if (el.classList.contains('vt-slide') || flips.some(f => f.el === el)) return;
 
     el.style.transition = 'none';
-    el.style.transform = `translate(${dx}px, ${dy}px)`;
-    void el.offsetWidth; // commit the offset position before animating
-    el.classList.add('vt-slide');
-    el.style.transition = '';
-    el.style.transform = 'translate(0px, 0px)';
-    track(el);
+    el.style.transform = `translate(${fromX}px, ${fromY}px)`;
+    flips.push({ el, toX, toY });
+}
+
+function commitFlips(flips) {
+    if (flips.length === 0) return;
+    void flips[0].el.offsetWidth; // commit all initial transforms in one layout flush
+    for (const { el, toX, toY } of flips) {
+        el.classList.add('vt-slide');
+        el.style.transition = '';
+        el.style.transform = `translate(${toX}px, ${toY}px)`;
+        track(el);
+    }
 }
 
 /// Remembers an element for effect cleanup; also used for the clone copies.
@@ -399,7 +471,7 @@ function cleanupEffects() {
     timers = [];
 
     for (const el of cleanupEls) {
-        el.classList.remove('vt-enter', 'vt-slide', 'vt-leave', 'vt-crossfade-in', 'vt-crossfade-out', 'block-in');
+        el.classList.remove('vt-enter', 'vt-slide', 'vt-leave', 'vt-crossfade-in', 'vt-crossfade-out', 'vt-layer-in', 'vt-layer-out', 'block-in');
         el.style.removeProperty('--vt-fade-in');
         el.style.removeProperty('--vt-in-delay');
         el.style.removeProperty('--vt-fade-out');

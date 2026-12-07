@@ -12,6 +12,7 @@ mod context;
 pub mod dev;
 mod render;
 pub mod storage;
+pub mod theme;
 mod transition;
 
 pub use app::App;

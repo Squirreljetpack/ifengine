@@ -1,0 +1,5 @@
+/* Saltwrack visual overrides.
+ *
+ * Injected after the shared stylesheet in leptos/public/style.css, for this story's
+ * build only. Empty: saltwrack rides the shared schedule and palette untouched.
+ */
