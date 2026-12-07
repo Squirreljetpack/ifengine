@@ -157,8 +157,10 @@ pub fn view_oracle_1(s: &mut State) {
 
 #[ifview]
 pub fn select_oracle_1(s: &mut State) {
-    s.oracle = Oracle::V;
-    s.relation_oracle = 20;
+    once!(0: {
+        s.oracle = Oracle::V;
+        s.relation_oracle = 20;
+    });
 
     p!(
         "“Yes. Thank you ever so much, Interpreter.” Their tone is unexpectedly fervent, given their carefully controlled appearance. The eyes of the two oracles meet. Some unshared communication seems to pass between them in that glance. The other oracle rests their fingertips on your new partner's wrist, for just a moment."
@@ -189,8 +191,10 @@ pub fn view_oracle_2(_s: &mut State) {
 
 #[ifview]
 pub fn select_oracle_2(s: &mut State) {
-    s.oracle = Oracle::S;
-    s.relation_oracle = 20;
+    once!(0: {
+        s.oracle = Oracle::S;
+        s.relation_oracle = 20;
+    });
 
     p!("They nod. “I will serve as well as I can.” You can't tell what they're thinking.");
     p!(
@@ -222,8 +226,10 @@ pub fn view_walker_1(_s: &mut State) {
 
 #[ifview]
 pub fn select_walker_1(s: &mut State) {
-    s.walker = Walker::A;
-    s.relation_walker = 20;
+    once!(0: {
+        s.walker = Walker::A;
+        s.relation_walker = 20;
+    });
     p!(
         "He stands and inclines his head in a very courteous, rather old-fashioned acknowledgement. “It is an honor, {s.addr}.” His voice is solemn; his eyes look sharply into yours. The other saltwalker watches him, her slight smile gone."
     );
@@ -253,9 +259,11 @@ pub fn view_walker_2(_s: &mut State) {
 
 #[ifview]
 pub fn select_walker_2(s: &mut State) {
-    s.walker = Walker::T;
-    s.relation_walker = 20;
-    s.seen_eyes = false;
+    once!(0: {
+        s.walker = Walker::T;
+        s.relation_walker = 20;
+        s.seen_eyes = false;
+    });
 
     p!(
         "Her smile widens to a grin. She reaches out to shake your hand; her grip is brief and fever-warm. The electric light in the room glints eerily off her helm. It reminds you of the eyes of a biting fly."
@@ -274,7 +282,9 @@ pub fn select_walker_2(s: &mut State) {
 
 #[ifview]
 pub fn view_interpreter_2(s: &mut State) {
-    s.no_interpreter = true;
+    once!(0: {
+        s.no_interpreter = true;
+    });
 
     p!(
         "He barely glances at you; he's preoccupied with turning over some glass model, a green tangle that looks like it might represent the inside of a cell. As you look him over, the functionary notices your attention, and her brow furrows."
@@ -347,12 +357,14 @@ pub fn vehicle_intro(s: &mut State) {
 
 #[ifview]
 pub fn day1_start(s: &mut State) {
-    s.days = 1;
-    s.dread = 1;
-    s.miles = 40;
-    s.north = 40;
-    s.lateral = 0;
-    s.crew = 3;
+    once!(0: {
+        s.days = 1;
+        s.dread = 1;
+        s.miles = 40;
+        s.north = 40;
+        s.lateral = 0;
+        s.crew = 3;
+    });
 
     p!(
         "There is no boundary between Hearth, your everywhere-place—the familiar place of dwelling—and the forsaken place outside of it, surrounding it. There is no line, not even a fading gradient. Your vehicle lopes over grey frozen heath for a few dozen miles. Soon, there is a thin film of ash or ashlike material on the ground."
@@ -423,7 +435,9 @@ pub fn day1_travel(s: &mut State) {
 
 #[ifview]
 pub fn d1_t_city(s: &mut State) {
-    s.relation_walker -= 1;
+    once!(0: {
+        s.relation_walker -= 1;
+    });
     p!("She smirks. “Which city? Why don't you guess?”");
     p!(
         "It's hard to say. Skin as pale as hers is uncommon in Hearth and Rye, but none of the city-states were ever composed of only one ethnicity. Without cultural tells, you can't hazard a guess. And she seems pleased to have stumped you."
@@ -437,7 +451,9 @@ pub fn d1_t_city(s: &mut State) {
 
 #[ifview]
 pub fn d1_t_driving(s: &mut State) {
-    s.relation_walker += 1;
+    once!(0: {
+        s.relation_walker += 1;
+    });
     p!(
         "She considers it for a moment. “New. Odd. But I'm not against it. It feels powerful. I'm used to relying on my own body for everything. It's a little warmer in here, though. Can you feel that?”"
     );
@@ -453,8 +469,10 @@ pub fn d1_t_driving(s: &mut State) {
 
 #[ifview]
 pub fn d1_t_travel(s: &mut State) {
-    s.relation_walker += 1;
-    s.used_1w_travel_ques = true;
+    once!(0: {
+        s.relation_walker += 1;
+        s.used_1w_travel_ques = true;
+    });
     p!(
         "“Far east—all the way to Rye, but no further south. And a fair way north. I spend most of my time outside the cities; I like it better out here.” She gives a quick smile."
     );
@@ -467,8 +485,10 @@ pub fn d1_t_travel(s: &mut State) {
 
 #[ifview]
 pub fn d1_a_city(s: &mut State) {
-    s.relation_walker += 2;
-    s.used_1w_city_ques = true;
+    once!(0: {
+        s.relation_walker += 2;
+        s.used_1w_city_ques = true;
+    });
     p!(
         "He nods, his face crinkling into a smile. “My whole family; I can trace it back four generations. My grandfather's sibling was a high-ranking councillor. None of them were ever saltwalkers, before me. Bit of a break with tradition. I love the city well enough, but I couldn't imagine being confined to it my whole life. Or to any city at all.”"
     );
@@ -481,7 +501,9 @@ pub fn d1_a_city(s: &mut State) {
 
 #[ifview]
 pub fn d1_a_driving(s: &mut State) {
-    s.relation_walker += 1;
+    once!(0: {
+        s.relation_walker += 1;
+    });
     p!(
         "“I don't hate it. It feels powerful. We're crossing ground much faster than I'm used to, and it'll spare our legs and backs the soreness. But I think it's easier to bear the cold when you're moving.”"
     );
@@ -497,8 +519,10 @@ pub fn d1_a_driving(s: &mut State) {
 
 #[ifview]
 pub fn d1_a_travel(s: &mut State) {
-    s.relation_walker += 1;
-    s.used_1w_travel_ques = true;
+    once!(0: {
+        s.relation_walker += 1;
+        s.used_1w_travel_ques = true;
+    });
     p!(
         "“Mm. A little past Wick—that's near four hundred miles north of here, and further east than we'll be going, unless the Society was wrong about where the objective is. Didn't you do those triangulations, {s.addr}?” His voice is gruff, but there's the hint of a smile on his bearded face. “You'd best not be leading us astray. At any rate, I've gone further south than north. Down past Rye. You can still see where forests used to be, they're not all gone under the ice... but the salt is worse. More of it in the soil.”"
     );
@@ -514,7 +538,9 @@ pub fn d1_a_travel(s: &mut State) {
 
 #[ifview]
 pub fn d1_no_convo(s: &mut State) {
-    s.relation_walker -= 1;
+    once!(0: {
+        s.relation_walker -= 1;
+    });
     p!(
         "You don't speak with your companions, and they don't try to make conversation with you. Instead, you watch the barren glitter of the wrack as the sun shifts, until the saltwalker eases the vehicle to a stop. The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from ",
         link!("the first night", first_night),
@@ -524,7 +550,9 @@ pub fn d1_no_convo(s: &mut State) {
 
 #[ifview]
 pub fn first_night(s: &mut State) {
-    s.rations = s.rations.saturating_sub(3);
+    once!(0: {
+        s.rations = s.rations.saturating_sub(3);
+    });
     p!(
         "As the ash-white land darkens in the dusk, the sky stays a clear pale blue for an hour or so. You work beneath it. It is wearying: to hammer stakes into the frozen ground, to pitch your thermal tent, running through the yet-unfamiliar checklist of your new routine. The saltwalker volunteers to cook dinner; this consists of boiling some sort of dumplings over a tiny stove. All your trash has to be discarded half a mile from the campsite. The saltwalker decrees this."
     );
@@ -582,7 +610,9 @@ pub fn think_purpose(_s: &mut State) {
 
 #[ifview]
 pub fn think_misgivings(s: &mut State) {
-    s.dread += 1;
+    once!(0: {
+        s.dread += 1;
+    });
     p!(
         "Where did the Observational Society find your colleagues? You think of the brief meeting. Such a strange, formal ritual. It's almost as though you were prevented from talking to the others. Is there some secret purpose at work? Are you being set up for failure? You're sure that the Society wouldn't go that far, to the point of making an example of you. But maybe you and your colleagues are... disposable."
     );
@@ -597,10 +627,12 @@ pub fn think_misgivings(s: &mut State) {
 
 #[ifview]
 pub fn day_two(s: &mut State) {
-    s.days = 2;
-    s.miles += 17;
-    s.north += 17;
-    s.rations = s.rations.saturating_sub(3);
+    once!(0: {
+        s.days = 2;
+        s.miles += 17;
+        s.north += 17;
+        s.rations = s.rations.saturating_sub(3);
+    });
 
     p!(
         "The wind is stronger today, and your companions have a minor argument over the route you've mapped. Whether you're in the right place. “I know this valley,” the saltwalker says, gesturing freely. “Sometimes the weather troubles it. There's a shortcut; we usually make better time going this way.”"
@@ -615,9 +647,11 @@ pub fn day_two(s: &mut State) {
 
 #[ifview]
 pub fn route_shortcut(s: &mut State) {
-    s.miles += 42;
-    s.north += 24;
-    s.lateral += 18;
+    once!(0: {
+        s.miles += 42;
+        s.north += 24;
+        s.lateral += 18;
+    });
 
     p!(
         "The course takes you northeast, not strictly north, through a low-lying passage that might once have been a wide riverbed. But you do make good progress."
@@ -631,9 +665,11 @@ pub fn route_shortcut(s: &mut State) {
 
 #[ifview]
 pub fn route_mapped(s: &mut State) {
-    s.relation_walker -= 1;
-    s.miles += 30;
-    s.north += 30;
+    once!(0: {
+        s.relation_walker -= 1;
+        s.miles += 30;
+        s.north += 30;
+    });
 
     match s.walker {
         Walker::A => {
@@ -659,9 +695,11 @@ pub fn route_mapped(s: &mut State) {
 
 #[ifview]
 pub fn camp_volunteer(s: &mut State) {
-    s.relation_walker += 2;
-    s.relation_oracle += 2;
-    s.rations = s.rations.saturating_sub(3);
+    once!(0: {
+        s.relation_walker += 2;
+        s.relation_oracle += 2;
+        s.rations = s.rations.saturating_sub(3);
+    });
 
     p!(
         "You earn grateful smiles from your colleagues. The work is exhausting, in a satisfying way. It warms you to the core, and you find yourself sweating under your thermal coat. When you get into your tent for the night, you have no trouble falling asleep, and no time to lie awake in thought. This ",
@@ -672,9 +710,11 @@ pub fn camp_volunteer(s: &mut State) {
 
 #[ifview]
 pub fn camp_relax(s: &mut State) {
-    s.dread -= 2;
-    s.rations = s.rations.saturating_sub(3);
-    s.used_backstory = true;
+    once!(0: {
+        s.dread -= 2;
+        s.rations = s.rations.saturating_sub(3);
+        s.used_backstory = true;
+    });
 
     p!(
         "It's a relief to be able to rely on your crew members. But once you're alone in your tent, you are unable to fall asleep easily. You lie awake as the tent ripples in the wind, and think about ",
@@ -688,10 +728,12 @@ pub fn camp_relax(s: &mut State) {
 
 #[ifview]
 pub fn day_three(s: &mut State) {
-    s.days = 3;
-    s.miles += 67;
-    s.north += 67;
-    s.rations = s.rations.saturating_sub(3);
+    once!(0: {
+        s.days = 3;
+        s.miles += 67;
+        s.north += 67;
+        s.rations = s.rations.saturating_sub(3);
+    });
 
     p!(
         "With each passing day the strangeness recedes and you notice, more and more, the wrack's austere beauty, its complete sovereign self."
@@ -751,8 +793,10 @@ pub fn bad_air(s: &mut State) {
 
 #[ifview]
 pub fn camp_sickwater(s: &mut State) {
-    s.rations = s.rations.saturating_sub(6);
-    s.bad_air = true;
+    once!(0: {
+        s.rations = s.rations.saturating_sub(6);
+        s.bad_air = true;
+    });
 
     p!(
         "You are careful. You use only the water you have in reserve canisters, more than enough to supply the three of you for a night. You try not to make contact with the ground."
@@ -778,11 +822,13 @@ pub fn camp_sickwater(s: &mut State) {
 
 #[ifview]
 pub fn camp_travel_night(s: &mut State) {
-    s.dread += 2;
-    s.miles += 11;
-    s.north += 6;
-    s.lateral += 5;
-    s.rations = s.rations.saturating_sub(6);
+    once!(0: {
+        s.dread += 2;
+        s.miles += 11;
+        s.north += 6;
+        s.lateral += 5;
+        s.rations = s.rations.saturating_sub(6);
+    });
 
     p!(
         "The murky dusk deepens. A light snowfall starts to dance in the air, blowing sideways with the wind. Exhaustion makes you all achingly cold. Perhaps ten miles away from the site, your walker tells you it's safe to make camp. You eat a quick meal of packaged nutrition bars."

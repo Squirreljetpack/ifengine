@@ -10,10 +10,12 @@ use ifengine::ifview;
 
 #[ifview]
 pub fn day_four(s: &mut State) {
-    s.days = 4;
-    s.rations = s.rations.saturating_sub(6);
-    s.miles += 56;
-    s.north += 56;
+    once!(0: {
+        s.days = 4;
+        s.rations = s.rations.saturating_sub(6);
+        s.miles += 56;
+        s.north += 56;
+    });
 
     if !s.bad_air {
         p!(
@@ -55,7 +57,9 @@ pub fn day_four(s: &mut State) {
 
 #[ifview]
 pub fn day_four_talk(s: &mut State) {
-    s.relation_oracle += 1;
+    once!(0: {
+        s.relation_oracle += 1;
+    });
     p!(
         "The oracle glances up as you approach, then carefully marks their place in the thick notebook before closing it."
     );
@@ -90,10 +94,12 @@ pub fn day_four_sleep(s: &mut State) {
 
 #[ifview]
 pub fn day_five(s: &mut State) {
-    s.days = 5;
-    s.miles += 23;
-    s.north += 23;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.days = 5;
+        s.miles += 23;
+        s.north += 23;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     if s.lateral < 21 || s.bad_air {
         s.used_dead_walkers = true;
@@ -121,10 +127,12 @@ pub fn dead_walkers_find(_s: &mut State) {
 
 #[ifview]
 pub fn investigate_walkers(s: &mut State) {
-    s.dread += 2;
-    s.miles += 11;
-    s.north += 11;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.dread += 2;
+        s.miles += 11;
+        s.north += 11;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     p!(
         "There were two travellers here. The snow has hardened into a crust over their bodies. As far as you can tell, there are no signs of a fight, or of anything else that might have killed them; it is as if they crawled out into the wrack and died, absent of purpose."
@@ -137,9 +145,11 @@ pub fn investigate_walkers(s: &mut State) {
 
 #[ifview]
 pub fn ignore_walkers(s: &mut State) {
-    s.miles += 32;
-    s.north += 32;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.miles += 32;
+        s.north += 32;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     p!(
         "It is better, perhaps, to leave the dead to their icy graves. Out here, bodies can linger strangely above ground for years, preserved by salt and subfreezing temperatures. Nothing can be gained from prying around the corpses of strangers, save for a moment of macabre contemplation. And before long, you're far away, glad to ",
@@ -189,10 +199,12 @@ pub fn investigate_waystation(s: &mut State) {
 
 #[ifview]
 pub fn make_campfire(s: &mut State) {
-    s.dread = (s.dread - 4).max(0);
-    s.relation_walker += 2;
-    s.relation_oracle += 2;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.dread = (s.dread - 4).max(0);
+        s.relation_walker += 2;
+        s.relation_oracle += 2;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     p!(
         "You help to strip chunks of salt-bleached wood from the frame of the structure. The saltwalker douses it in fuel and flicks a match to it, and you watch the hungry light kindle, reflected in the ice around it as it grows."
@@ -205,10 +217,12 @@ pub fn make_campfire(s: &mut State) {
 
 #[ifview]
 pub fn ignore_waystation(s: &mut State) {
-    s.relation_walker -= 2;
-    s.miles += 33;
-    s.north += 33;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.relation_walker -= 2;
+        s.miles += 33;
+        s.north += 33;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     match s.walker {
         Walker::A => {
@@ -234,11 +248,13 @@ pub fn ignore_waystation(s: &mut State) {
 
 #[ifview]
 pub fn day_six(s: &mut State) {
-    s.days = 6;
-    s.rations = s.rations.saturating_sub(6);
-    s.miles += 61;
-    s.north += 60;
-    s.lateral += 1;
+    once!(0: {
+        s.days = 6;
+        s.rations = s.rations.saturating_sub(6);
+        s.miles += 61;
+        s.north += 60;
+        s.lateral += 1;
+    });
 
     p!(
         "The saltwalker seems confident this morning, pointing at the map where a curve has been drawn in white ink. “This part's safer than most. The old route from Hearth to Clay passes through here. Nowadays, we use a faster path, but the ground here is quiet.”"
@@ -304,8 +320,10 @@ pub fn reflect_oracle(s: &mut State) {
 
 #[ifview]
 pub fn oracle_v_unsettling(s: &mut State) {
-    s.relation_oracle -= 2;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.relation_oracle -= 2;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
     p!(
         "You're not fond of them, of their ghostly presence in the crew. They keep to themself rather too much. Their freakishly pale eyes seem to look through you. Perhaps you'll get used to it. You need them, after all, or so the Observational Society was convinced. You'll make do with what you have."
     );
@@ -314,8 +332,10 @@ pub fn oracle_v_unsettling(s: &mut State) {
 
 #[ifview]
 pub fn oracle_v_polite(s: &mut State) {
-    s.relation_oracle += 1;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.relation_oracle += 1;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
     p!(
         "You haven't been able to glean much personal information about them. They seem like a rational academic sort, unlike the few other oracles you've met. Your colleague is respectful, and they do their job well."
     );
@@ -324,8 +344,10 @@ pub fn oracle_v_polite(s: &mut State) {
 
 #[ifview]
 pub fn oracle_v_helpful(s: &mut State) {
-    s.relation_oracle += 3;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.relation_oracle += 3;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
     p!(
         "They are endearing, in a twitchy sort of way. Earnest and grave, mostly, but you've seen them smile a handful of times. You weren't prepared for the depths of their understanding: so quick to make connections, to posit hypotheses. Their insights rival your own at times. You realize that you're genuinely fond of the oracle, grateful for their presence in your crew."
     );
@@ -334,8 +356,10 @@ pub fn oracle_v_helpful(s: &mut State) {
 
 #[ifview]
 pub fn oracle_s_strange(s: &mut State) {
-    s.relation_walker -= 2;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.relation_walker -= 2;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
     p!(
         "You doubt that your colleague has the experience they need to be useful. They seem unfamiliar with the wrack. They keep talking about their flights of fancy, and get lost in thought too easily. It makes you worry that they're detached from immediate reality. You need your crew to be aware and alert."
     );
@@ -344,8 +368,10 @@ pub fn oracle_s_strange(s: &mut State) {
 
 #[ifview]
 pub fn oracle_s_harmless(s: &mut State) {
-    s.relation_oracle += 1;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.relation_oracle += 1;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
     p!(
         "You're not sure how much faith to put in the alleged touchsight and prophetic dreams of an oracle, but your colleague hasn't led you astray yet. And they're not one for arguing; in fact, they try hard to keep the atmosphere peaceful and optimistic."
     );
@@ -354,8 +380,10 @@ pub fn oracle_s_harmless(s: &mut State) {
 
 #[ifview]
 pub fn oracle_s_sweet(s: &mut State) {
-    s.relation_oracle += 3;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.relation_oracle += 3;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
     p!(
         "Their visions and dreams have been less useful, so far, than their atmosphere of meditative calm and optimism. They're sort of an anchor to your little group. Some people with extrasensory abilities and foresight can be shy, neurotic, or panicky; your colleague is none of these things. And more than that, they're kind. Compassionate. They seem to innately understand whenever you're not feeling right. You realize that you're genuinely fond of the oracle, grateful for their presence."
     );
@@ -394,8 +422,10 @@ pub fn reflect_walker(s: &mut State) {
 
 #[ifview]
 pub fn walker_a_dreary(s: &mut State) {
-    s.relation_walker -= 2;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.relation_walker -= 2;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
     p!(
         "The walker is overly cautious, dismal, and unimaginative. He seems to disapprove of you in some vague way, either out of superstition or distaste for communalism. Most in Hearth still associate you with it, after all."
     );
@@ -407,8 +437,10 @@ pub fn walker_a_dreary(s: &mut State) {
 
 #[ifview]
 pub fn walker_a_prudent(s: &mut State) {
-    s.relation_walker += 1;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.relation_walker += 1;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
     p!(
         "He's an undeniably trustworthy guide, given his decades of experience. He seems about the standard for saltwalkers: an old sel with a head full of improbable, hair-raising stories. He's keen, cautious, and professional."
     );
@@ -417,8 +449,10 @@ pub fn walker_a_prudent(s: &mut State) {
 
 #[ifview]
 pub fn walker_a_steadfast(s: &mut State) {
-    s.relation_walker += 3;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.relation_walker += 3;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
     p!(
         "He has a paternal air about him, though you're certain he has no children. He's a veteran both at traversing the salt wrack and at the subtler art of lending support to a group. You trust him innately. You realize you're genuinely fond of the walker, grateful for his presence."
     );
@@ -427,8 +461,10 @@ pub fn walker_a_steadfast(s: &mut State) {
 
 #[ifview]
 pub fn walker_t_crude(s: &mut State) {
-    s.relation_walker -= 2;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.relation_walker -= 2;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
     p!(
         "She's unprofessional and irreverent; perhaps younger than you, but delights in ordering you around. A careless, unsophisticated bully. Her personal habits are irritating. And that visor. You can't avoid the subject: it makes her face inhuman, unreadable. At times, she frightens you."
     );
@@ -437,8 +473,10 @@ pub fn walker_t_crude(s: &mut State) {
 
 #[ifview]
 pub fn walker_t_driven(s: &mut State) {
-    s.relation_walker += 1;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.relation_walker += 1;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
     p!(
         "You don't know much about saltwalker culture. From what you've heard, her behavior doesn't stray too far from expectations. Her ceaseless energy is a boon; she'll pick up any task you foist off on her."
     );
@@ -447,8 +485,10 @@ pub fn walker_t_driven(s: &mut State) {
 
 #[ifview]
 pub fn walker_t_energizing(s: &mut State) {
-    s.relation_walker += 3;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.relation_walker += 3;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
     p!(
         "You have a tendency to get lost in your thoughts, but it's hard to be melancholy when she's around. Her relentless attitude is infectious; her strength, optimism, and courage uplift you. You realize you're genuinely fond of the walker, grateful for her presence in your crew."
     );
@@ -476,10 +516,12 @@ pub fn oracle_first_badair(_s: &mut State) {
 
 #[ifview]
 pub fn night_passes_no_dream(s: &mut State) {
-    s.days += 1;
-    s.rations = s.rations.saturating_sub(s.crew);
-    s.miles += 6;
-    s.north += 6;
+    once!(0: {
+        s.days += 1;
+        s.rations = s.rations.saturating_sub(s.crew);
+        s.miles += 6;
+        s.north += 6;
+    });
 
     p!("The sun rises. Extraordinary prisms of rime glint on the ground.");
     p!(
@@ -497,8 +539,10 @@ pub fn night_passes_no_dream(s: &mut State) {
 
 #[ifview]
 pub fn dismount_oracle(s: &mut State) {
-    s.days += 3;
-    s.rations = s.rations.saturating_sub(18);
+    once!(0: {
+        s.days += 3;
+        s.rations = s.rations.saturating_sub(18);
+    });
 
     p!(
         "You set up camp as fast as possible, in as wind-sheltered a place as can be managed. And for several days you wait, as your oracle wastes away."
@@ -542,7 +586,9 @@ pub fn oracle_dying_pessimistic(_s: &mut State) {
 
 #[ifview]
 pub fn oracle_dying_promise(s: &mut State) {
-    s.relation_oracle += 2;
+    once!(0: {
+        s.relation_oracle += 2;
+    });
     p!(
         "“Thank you, Interpreter.” Their hand wanders over to grip your wrist lightly, absently. “I wish—oh, but there's no use in that now.” They give a wry fleeting smile that wavers and disappears as they're caught by another coughing fit. They curl over, torn by air that grates and rasps in their chest, clutching their notebook as though the weight of their work steadies them."
     );
@@ -554,7 +600,9 @@ pub fn oracle_dying_promise(s: &mut State) {
 
 #[ifview]
 pub fn oracle_dying_promise_addr(s: &mut State) {
-    s.relation_oracle += 4;
+    once!(0: {
+        s.relation_oracle += 4;
+    });
     p!(
         "The oracle's eyes go wide and their mouth opens a little—silent, stricken, almost pathetic in their gratitude before they regain some composure, wincing back tears. “Thank you. Thank you...” Their hand wanders over to grip your wrist lightly, absently. “I wish—oh, but there's no use in that now.” They give a wry fleeting smile that wavers and disappears as they're caught by another coughing fit. They curl over, torn by air that grates and rasps in their chest, and clutch their notebook as though the weight of their work steadies them."
     );
@@ -566,8 +614,10 @@ pub fn oracle_dying_promise_addr(s: &mut State) {
 
 #[ifview]
 pub fn oracle_rip_morning(s: &mut State) {
-    s.days += 1;
-    s.rations = s.rations.saturating_sub(9);
+    once!(0: {
+        s.days += 1;
+        s.rations = s.rations.saturating_sub(9);
+    });
 
     p!(
         "The next morning the saltwalker stops to talk to you. You fear, for a second, that the oracle is dead."
@@ -601,9 +651,11 @@ pub fn oracle_rip_morning(s: &mut State) {
 
 #[ifview]
 pub fn oracle_passes_away(s: &mut State) {
-    s.dread += 6;
-    s.crew -= 1;
-    s.oracle = Oracle::Dead;
+    once!(0: {
+        s.dread += 6;
+        s.crew -= 1;
+        s.oracle = Oracle::Dead;
+    });
 
     p!(
         "The oracle lies in a heap of coalsilk blankets. They move weakly, shuddering and turning their head, spurred by some uncertain impulse. Their eyes are glassy and unfocused; you recall the walker's explanation about sedatives. Even so, you glimpse a dim terror there, and wonder what they can see now that you cannot."
@@ -678,8 +730,10 @@ pub fn observe_funerary_rites(s: &mut State) {
 
 #[ifview]
 pub fn perform_autopsy(s: &mut State) {
-    s.relation_walker -= 5;
-    s.dread += 3;
+    once!(0: {
+        s.relation_walker -= 5;
+        s.dread += 3;
+    });
 
     match s.walker {
         Walker::T => {
@@ -714,7 +768,9 @@ pub fn perform_autopsy(s: &mut State) {
 
 #[ifview]
 pub fn hear_walker_out(s: &mut State) {
-    s.relation_walker += 2;
+    once!(0: {
+        s.relation_walker += 2;
+    });
     p!(
         "You listen, and try to be fair. But you've worked toward this expedition for years. This might be the most significant thing you do in your life. Turning back is unthinkable. And the oracle asked you to see the objective point. After their sacrifice, it seems all the more necessary."
     );
@@ -732,7 +788,9 @@ pub fn hear_walker_out(s: &mut State) {
 
 #[ifview]
 pub fn refuse_turn_back(s: &mut State) {
-    s.relation_walker -= 1;
+    once!(0: {
+        s.relation_walker -= 1;
+    });
     p!(
         "You've worked toward this expedition for years. This might be the most significant thing you do in your life. Turning back is unthinkable. And the oracle asked you to see the objective point. After their sacrifice, it seems all the more necessary."
     );
@@ -750,9 +808,11 @@ pub fn refuse_turn_back(s: &mut State) {
 
 #[ifview]
 pub fn journal_navigation(s: &mut State) {
-    s.days += 1;
-    s.journal_nav = true;
-    s.rations = s.rations.saturating_sub(s.crew * 2);
+    once!(0: {
+        s.days += 1;
+        s.journal_nav = true;
+        s.rations = s.rations.saturating_sub(s.crew * 2);
+    });
 
     p!(
         "The loss is devastating in a metaphysical way. Without your oracle, you are blinded. The uncanny sixth sense that some call “touchsight” can navigate the wrack more reliably than a compass. But you and the saltwalker must rely on what is visible."
@@ -789,8 +849,10 @@ pub fn you_first_badair(_s: &mut State) {
 
 #[ifview]
 pub fn you_ouch(s: &mut State) {
-    s.days += 1;
-    s.rations = s.rations.saturating_sub(s.crew * 2);
+    once!(0: {
+        s.days += 1;
+        s.rations = s.rations.saturating_sub(s.crew * 2);
+    });
 
     p!(
         "It's a bad night. You thrash in your sleep, sweating through your bedroll, and wake with a fever. The left side of your vision is overtaken by crawling forms that flit and jerk when you move your head. The antipyretics in your medical supply don't help much; you have a hopeless feeling of slipping from lucidity. Your chest is tight."
@@ -804,7 +866,9 @@ pub fn you_ouch(s: &mut State) {
 
 #[ifview]
 pub fn you_spirelung(s: &mut State) {
-    s.days += 4;
+    once!(0: {
+        s.days += 4;
+    });
     p!(
         "You are terribly ill already; perhaps it is fortunate that, in your delirium, you can make little sense of things. The flow of one event to another is staccato, interrupted, seen only in warped moments. Something deeper hums within you now, drawing you away. You finally understand—either in the diseased mire of your mind, or in overheard pieces of your colleagues' conversations. You must have inhaled an infectious thing, in that place where you stayed. Some sort of particles, a microbe, a parasite. But by now you are awash in hallucinations, and your companions can do nothing for you. It bores out through the soft parts of your head, insistent as a fungus. It jags up and out through your left eye. Even then you do not die, not yet. You are too good a host."
     );
@@ -846,8 +910,10 @@ pub fn cold_snap(s: &mut State) {
 
 #[ifview]
 pub fn stay_put(s: &mut State) {
-    s.days += 1;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.days += 1;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     p!(
         "There's no point in risking injury. You're well-stocked with supplies; you can wait out this cold front, however long it takes."
@@ -864,8 +930,10 @@ pub fn stay_put(s: &mut State) {
 
 #[ifview]
 pub fn force_march(s: &mut State) {
-    s.days += 1;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.days += 1;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     p!(
         "How long will this last? You don't know. It could get colder; it could be 50 below by tomorrow. You can't afford to lose any more time than necessary."
@@ -882,9 +950,11 @@ pub fn force_march(s: &mut State) {
 
 #[ifview]
 pub fn align_north(s: &mut State) {
-    s.north += 15;
-    s.miles += 15;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.north += 15;
+        s.miles += 15;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     p!(
         "You don't want to have to double back later. Heading east might result in lost time anyways."
@@ -900,10 +970,12 @@ pub fn align_north(s: &mut State) {
 
 #[ifview]
 pub fn align_east(s: &mut State) {
-    s.lateral += 20;
-    s.north += 4;
-    s.miles += 24;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.lateral += 20;
+        s.north += 4;
+        s.miles += 24;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     p!(
         "The scalding cold wind, nearly opaque with tiny shards of ice, isn't easy to bear no matter which direction you're facing. Any exposed skin goes livid and numb in minutes. You are forced to travel more slowly, and after a mere few hours none of you can take it anymore."
@@ -1026,7 +1098,9 @@ pub fn s_city_convo(_s: &mut State) {
 
 #[ifview]
 pub fn s_art_details(s: &mut State) {
-    s.relation_oracle += 3;
+    once!(0: {
+        s.relation_oracle += 3;
+    });
     p!(
         "They smile. “I painted, mostly. That and small sculptures. Not from life. Imagined landscapes and figures. I've been interested in the possibilities of perception. Light and color. No wonder, right? Since I have visions. I tried to represent them, actually, but I don't think the meaning can be conveyed the way I'd like it to be.”"
     );
@@ -1052,7 +1126,9 @@ pub fn s_art_leave(_s: &mut State) {
 
 #[ifview]
 pub fn s_exile_talk(s: &mut State) {
-    s.used_occipit = true;
+    once!(0: {
+        s.used_occipit = true;
+    });
     p!(
         "Somehow the topic of exile comes up in your conversation; maybe the bitter cold, maybe the absence of human structures, brings up the idea."
     );
@@ -1102,7 +1178,9 @@ pub fn s_exile_strange(_s: &mut State) {
 
 #[ifview]
 pub fn s_exile_skeptical(s: &mut State) {
-    s.relation_oracle -= 3;
+    once!(0: {
+        s.relation_oracle -= 3;
+    });
     p!(
         "The oracle frowns and does not respond. A moment passes. You know by now that they're a fantastically lenient person. It's something of a shock to finally encounter their outright disapproval."
     );
@@ -1156,7 +1234,9 @@ pub fn walker_convo_coldsnap(s: &mut State) {
 
 #[ifview]
 pub fn walker_a_miss(s: &mut State) {
-    s.relation_walker -= 3;
+    once!(0: {
+        s.relation_walker -= 3;
+    });
     p!(
         "He raises his eyebrows. “Hm. Well, I won't cast judgement on you for that. Did they really treat you that well, or do interpreters have some kind of special privilege in there? I'm inclined to think you're closer to the top of the food chain.”"
     );
@@ -1174,7 +1254,9 @@ pub fn walker_a_miss(s: &mut State) {
 
 #[ifview]
 pub fn walker_a_loyal(s: &mut State) {
-    s.relation_walker += 1;
+    once!(0: {
+        s.relation_walker += 1;
+    });
     p!(
         "He nods slowly, evidently pleased with your answer. “Not that I've anything against it, but I wouldn't choose to live in a kamis state either. Good on you for making your way out of that nest of ideologues.”"
     );
@@ -1189,7 +1271,9 @@ pub fn walker_a_loyal(s: &mut State) {
 
 #[ifview]
 pub fn walker_a_quiet(s: &mut State) {
-    s.relation_walker -= 2;
+    once!(0: {
+        s.relation_walker -= 2;
+    });
     p!(
         "“You probably think Hearth lacks some things. Maybe it's still strange to you after coming from such an ideological society... I think it's better to have a sense of individuality, though. And it seems like you've taken to it. The way you command this expedition, I'd think of you as a leader, rather than a follower.”"
     );
@@ -1246,7 +1330,9 @@ pub fn walker_t_obsessed(_s: &mut State) {
 
 #[ifview]
 pub fn relax_on_your_own(s: &mut State) {
-    s.dread = (s.dread - 3).max(0);
+    once!(0: {
+        s.dread = (s.dread - 3).max(0);
+    });
     p!(
         "The wailing voice of the wind rattles your tent, but as long as you stay dressed in some of your thermal layers, the outside conditions can't disturb you. You spend a long time sleeping, curled close to the warmth of your ",
         tun!("chemical lamp", chemical_lamp_inspect),

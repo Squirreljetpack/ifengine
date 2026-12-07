@@ -10,15 +10,17 @@ use ifengine::ifview;
 
 #[ifview]
 pub fn day_eight(s: &mut State) {
-    s.days = 8;
-    s.rations = s.rations.saturating_sub(s.crew * 2);
-    s.miles += 51;
-    s.north += 51;
+    once!(0: {
+        s.days = 8;
+        s.rations = s.rations.saturating_sub(s.crew * 2);
+        s.miles += 51;
+        s.north += 51;
 
-    if s.omen < 31 {
-        s.miles = s.miles.saturating_sub(13);
-        s.north = s.north.saturating_sub(13);
-    }
+        if s.omen < 31 {
+            s.miles = s.miles.saturating_sub(13);
+            s.north = s.north.saturating_sub(13);
+        }
+    });
 
     if s.lateral > 21 {
         EMBED!(waterfall_spring);
@@ -41,9 +43,11 @@ pub fn day_eight(s: &mut State) {
 
 #[ifview]
 pub fn waterfall_spring(s: &mut State) {
-    if s.omen < 31 {
-        s.miles = s.miles.saturating_sub(3);
-    }
+    once!(0: {
+        if s.omen < 31 {
+            s.miles = s.miles.saturating_sub(3);
+        }
+    });
 
     p!(
         "You pass through a landscape of short, gritty cliffs. Rectangular segments of rock lie littered in the snow beneath them. Lichens splotch the stone in unexpected colors: brilliant orange, soft green, scabby red."
@@ -103,8 +107,10 @@ pub fn black_mold(_s: &mut State) {
 
 #[ifview]
 pub fn throw_out_rations(s: &mut State) {
-    s.rations = s.rations.saturating_sub(6 + s.crew);
-    s.dread = (s.dread - 1).max(0);
+    once!(0: {
+        s.rations = s.rations.saturating_sub(6 + s.crew);
+        s.dread = (s.dread - 1).max(0);
+    });
 
     p!(
         "This cannot be safe to consume. And now you have your doubts about the safety of the remaining supplies. You explain what you saw to the walker, hoping for approval, and you are vindicated."
@@ -131,8 +137,10 @@ pub fn throw_out_rations(s: &mut State) {
 
 #[ifview]
 pub fn view_mold_microscope(s: &mut State) {
-    s.dread += 1;
-    s.rations = s.rations.saturating_sub(1 + s.crew);
+    once!(0: {
+        s.dread += 1;
+        s.rations = s.rations.saturating_sub(1 + s.crew);
+    });
 
     p!(
         "You scrape some of it onto a microscope slide and take it to your tent. Up close, there are none of the sporing bodies you expected. Instead, the mold is slick, black, angular, and jagged as the branches of coral. Is it mold at all? It is like a miniature city, you think. The microscope's lens creates chromatic aberration, making glassy rainbows play around the edges of the tiny structures. The word spire lodges in your mind, but you're not sure where you're recalling it from."
@@ -148,7 +156,9 @@ pub fn view_mold_microscope(s: &mut State) {
 
 #[ifview]
 pub fn eat_rations_mold(s: &mut State) {
-    s.dread += 6;
+    once!(0: {
+        s.dread += 6;
+    });
 
     p!(
         "You are aware that this is a terrible idea in every sense. You are motivated not by a desire to preserve rations, but by manic curiosity. You skim off the patches of mold and thoroughly heat the contents of the jar, before taking a cautious spoonful. It tastes normal: watery broth made of vegetables and unspecified meat. Too bland. You finish it. You've almost forgotten about your decision by the time the toxins begin to affect you."
@@ -165,8 +175,10 @@ pub fn eat_rations_mold(s: &mut State) {
 
 #[ifview]
 pub fn succumb_delirium(s: &mut State) {
-    s.days += 3;
-    s.rations = s.rations.saturating_sub(s.crew * 6);
+    once!(0: {
+        s.days += 3;
+        s.rations = s.rations.saturating_sub(s.crew * 6);
+    });
 
     p!(
         "You do not die, though at several points you want to. For days you suffer delirium, shaking and sweating in a nervous fever, plagued by unspeakable and relentless visions. Later you remember only fragments. A great warped space made of your own entrails—the constant sensation of falling—unable to communicate, to understand, gnawed at from under your skin, dislodged from the world, an awful music that never stopped. Monstrous faces in everything you saw. Worse when you closed your eyes."
@@ -189,10 +201,12 @@ pub fn succumb_delirium(s: &mut State) {
 
 #[ifview]
 pub fn hot_spring_yay(s: &mut State) {
-    s.days += 1;
-    s.rations = s.rations.saturating_sub(s.crew * 2);
-    s.miles += 37;
-    s.north += 37;
+    once!(0: {
+        s.days += 1;
+        s.rations = s.rations.saturating_sub(s.crew * 2);
+        s.miles += 37;
+        s.north += 37;
+    });
 
     p!(
         "The land is briefly volcanic. You follow the side of a fissure that snakes north-south. Refrozen meltwater has pooled in its depth. Beneath the snow, craggy dark grey stone glitters brittle and glassy. You see steam in the distance, and approach it; a hot spring smolders in a ring of mineral ice. Bubbles rise and hiss continually in the cloudy water."
@@ -206,9 +220,11 @@ pub fn hot_spring_yay(s: &mut State) {
 
 #[ifview]
 pub fn relax_hot_spring(s: &mut State) {
-    s.relation_oracle += 3;
-    s.relation_walker += 3;
-    s.dread = (s.dread - 3).max(0);
+    once!(0: {
+        s.relation_oracle += 3;
+        s.relation_walker += 3;
+        s.dread = (s.dread - 3).max(0);
+    });
 
     p!(
         "The wind whips away the steam, but some of the water's heat still warms you if you crouch close."
@@ -248,8 +264,10 @@ pub fn relax_hot_spring(s: &mut State) {
 
 #[ifview]
 pub fn keep_north_hot_spring(s: &mut State) {
-    s.miles += 24;
-    s.north += 24;
+    once!(0: {
+        s.miles += 24;
+        s.north += 24;
+    });
 
     p!(
         "Fine snow begins to fall, muting out the world in blank soft white. There is nothing but the light prickling sound of snowflakes landing on your coat. Even the vehicle's heavy tread is almost silenced."
@@ -275,8 +293,10 @@ pub fn keep_north_hot_spring(s: &mut State) {
 
 #[ifview]
 pub fn day_ten(s: &mut State) {
-    s.days += 1;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.days += 1;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     p!(
         "You have journeyed beyond the known boundaries of Hearth's frontier, passing the four-hundred-mile threshold. The air is thinner here, sharp and metallic in your nostrils."
@@ -305,11 +325,13 @@ pub fn big_lake(_s: &mut State) {
 
 #[ifview]
 pub fn cross_the_lake(s: &mut State) {
-    s.miles += 80;
-    s.north += 80;
-    s.rations = s.rations.saturating_sub(s.crew * 3);
-    s.dread += 1;
-    s.used_first_dream = true;
+    once!(0: {
+        s.miles += 80;
+        s.north += 80;
+        s.rations = s.rations.saturating_sub(s.crew * 3);
+        s.dread += 1;
+        s.used_first_dream = true;
+    });
 
     p!(
         "You track a straight line north across the glassy white lake. The ice never fails. It must be a meter thick, at least; it doesn't crack once under the vehicle's weight."
@@ -328,11 +350,13 @@ pub fn cross_the_lake(s: &mut State) {
 
 #[ifview]
 pub fn route_around_lake(s: &mut State) {
-    s.miles += 80;
-    s.north += 50;
-    s.rations = s.rations.saturating_sub(s.crew * 2);
-    s.dread += 1;
-    s.used_first_dream = true;
+    once!(0: {
+        s.miles += 80;
+        s.north += 50;
+        s.rations = s.rations.saturating_sub(s.crew * 2);
+        s.dread += 1;
+        s.used_first_dream = true;
+    });
 
     p!(
         "Rather than entrusting the vehicle to summer ice, you trace around the edges of the lake. You cover a lot of ground, but much of it is doubling back in a wide arc."
@@ -384,10 +408,12 @@ pub fn motile_terrain(s: &mut State) {
 
 #[ifview]
 pub fn motile_double_back(s: &mut State) {
-    s.miles += 14;
-    s.north += 7;
-    s.lateral += 7;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.miles += 14;
+        s.north += 7;
+        s.lateral += 7;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     p!("After two hours or so, you make it safely out of the motile terrain.");
 
@@ -408,11 +434,13 @@ pub fn motile_double_back(s: &mut State) {
 
 #[ifview]
 pub fn motile_head_north(s: &mut State) {
-    s.miles += 15;
-    s.north += 15;
-    s.dread += 1;
-    s.lateral = s.lateral.saturating_sub(39);
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.miles += 15;
+        s.north += 15;
+        s.dread += 1;
+        s.lateral = s.lateral.saturating_sub(39);
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     p!(
         "The terrain begins to look right again after no more than two hours. There's a discrepancy, though, with your instruments. Your lateral reading is different; you've been displaced west by some distance."
@@ -434,8 +462,10 @@ pub fn motile_head_north(s: &mut State) {
 
 #[ifview]
 pub fn day_eleven(s: &mut State) {
-    s.days += 1;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.days += 1;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     if s.north > 350 && s.north < 450 {
         EMBED!(big_lake);
@@ -449,10 +479,12 @@ pub fn day_eleven(s: &mut State) {
 
 #[ifview]
 pub fn spire_forest_day(s: &mut State) {
-    s.miles += 57;
-    s.north += 57;
-    s.used_spire_forest = true;
-    s.dread += 1;
+    once!(0: {
+        s.miles += 57;
+        s.north += 57;
+        s.used_spire_forest = true;
+        s.dread += 1;
+    });
 
     p!(
         "Your course takes you on a high ridge overlooking valleys flooded with brine, half-frozen saline sludge mirroring the cirrus-streaked sky."
@@ -474,9 +506,11 @@ pub fn spire_forest_day(s: &mut State) {
 
 #[ifview]
 pub fn study_spires(s: &mut State) {
-    s.relation_walker -= 1;
-    s.rations = s.rations.saturating_sub(7);
-    s.dread += 3;
+    once!(0: {
+        s.relation_walker -= 1;
+        s.rations = s.rations.saturating_sub(7);
+        s.dread += 3;
+    });
 
     if !s.walker.is_dead() {
         p!("Against the saltwalker's judgement, you approach the forest of negative-space towers.");
@@ -507,11 +541,13 @@ pub fn study_spires(s: &mut State) {
 
 #[ifview]
 pub fn avoid_spires(s: &mut State) {
-    s.dread = (s.dread - 1).max(0);
-    s.rations = s.rations.saturating_sub(s.crew);
-    s.miles += 45;
-    s.north += 34;
-    s.lateral += 11;
+    once!(0: {
+        s.dread = (s.dread - 1).max(0);
+        s.rations = s.rations.saturating_sub(s.crew);
+        s.miles += 45;
+        s.north += 34;
+        s.lateral += 11;
+    });
 
     p!(
         "It is disappointing to pass up a research opportunity, but this is almost certainly for the better."
@@ -533,8 +569,10 @@ pub fn avoid_spires(s: &mut State) {
 
 #[ifview]
 pub fn the_beach_that_kills_old_men(s: &mut State) {
-    s.miles += 68;
-    s.north += 68;
+    once!(0: {
+        s.miles += 68;
+        s.north += 68;
+    });
 
     p!(
         "A rocky outcropping juts above the ice sheet like an island, and in its center is a shining mirror. It seems misplaced in the expanse of glacier. A relic from further south, from a subtly different climate. The land around it feels somehow blurry, warped at its edges."
@@ -578,11 +616,13 @@ pub fn the_beach_that_kills_old_men(s: &mut State) {
 
 #[ifview]
 pub fn stay_by_pond(s: &mut State) {
-    s.crew -= 1;
-    s.walker = Walker::Dead;
-    s.dread += 6;
-    s.pool_death = true;
-    s.rations = s.rations.saturating_sub(s.crew * 2);
+    once!(0: {
+        s.crew -= 1;
+        s.walker = Walker::Dead;
+        s.dread += 6;
+        s.pool_death = true;
+        s.rations = s.rations.saturating_sub(s.crew * 2);
+    });
 
     if !s.oracle.is_dead() {
         p!("The oracle wakes you up, urgently. Something is wrong.");
@@ -612,9 +652,11 @@ pub fn stay_by_pond(s: &mut State) {
 
 #[ifview]
 pub fn avoid_pond(s: &mut State) {
-    s.miles += 12;
-    s.north += 12;
-    s.rations = s.rations.saturating_sub(s.crew);
+    once!(0: {
+        s.miles += 12;
+        s.north += 12;
+        s.rations = s.rations.saturating_sub(s.crew);
+    });
 
     p!(
         "You make fine progress for the rest of the day, and sleep untroubled by dreams. Setting up camp is a little more arduous without a source of fresh water on hand, but you're used to using the purifier by now."

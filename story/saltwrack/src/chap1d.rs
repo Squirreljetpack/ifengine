@@ -1,5 +1,5 @@
 use ifengine::{
-    elements::{p, tun},
+    elements::{once, p, tun},
     ifview,
 };
 
@@ -43,7 +43,9 @@ pub fn _oracle(_s: &mut State) {
 
 #[ifview]
 pub fn _interpreter(s: &mut State) {
-    s.no_interpreter = true;
+    once!(0: {
+        s.no_interpreter = true;
+    });
     p!(
         "This is your profession, so you ought to know what a good one is. Where a walker interprets the land and an oracle interprets dreams, they interpret the structures of life itself. With scalpel and microscope, scientists like you unravel the biologies of the wrack, facing the mystery of this harsh and frozen world."
     );
@@ -72,7 +74,9 @@ pub fn _backstory(_s: &mut State) {
 
 #[ifview]
 pub fn _the_vehicle(s: &mut State) {
-    s.used_vehicle_thought = true;
+    once!(0: {
+        s.used_vehicle_thought = true;
+    });
     p!(
         "In the years after the salt snow, there were no such machines. Saltwalkers, and those they accompanied, travelled on foot. Mechanics from the city of Noble were the first to create a vessel that could carry passengers over the wrack. But there's a reason why saltwalkers are still walkers. The wrack does strange things to machinery: altered circuits, inexplicable failures, simple chemical corrosion. Engineers are never entirely dissuaded by this, and every year brings news of some attempt to solve the problem of travel once and for all. The vehicle that carries you is as experimental as your entire goal."
     );
