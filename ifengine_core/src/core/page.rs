@@ -106,6 +106,11 @@ impl PageHandle {
             .is_some_and(|f| std::ptr::fn_addr_eq(*f, target))
     }
 
+    /// Returns the wrapped page function when this handle was created for context `C`.
+    pub fn as_page<C: GameContext>(&self) -> Option<Page<C>> {
+        self.widget.as_any().downcast_ref::<Page<C>>().copied()
+    }
+
     /// Resolves the canonical registered [`PageId`] for this handle, falling back to `self.id`.
     pub fn canonical_id(&self) -> PageId {
         for page in inventory::iter::<RegisteredPage> {

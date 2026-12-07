@@ -104,6 +104,14 @@ impl<C: GameContext> Game<C> {
         }
     }
 
+    /// Starts the game over at `page`, dropping all progress and visited pages.
+    ///
+    /// The embed hooks ([`pre_embed`](Self::pre_embed), [`post_embed`](Self::post_embed)) are kept.
+    pub fn start_at(&mut self, id: impl Into<PageId>, page: Page<C>) {
+        self.inner = Self::new_with_page(id, page).inner;
+        self.tags.clear();
+    }
+
     pub fn set_pre_embed(&mut self, page: Page<C>) -> &mut Self {
         let id = crate::core::resolve_page_id(page).unwrap_or("").into();
         self.pre_embed = Some(PageHandle::new(id, page));
