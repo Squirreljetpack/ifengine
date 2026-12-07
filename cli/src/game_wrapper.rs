@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use ifengine::View;
+use ifengine::core::{PageHandle, RegisteredPage};
 use ifengine_core::run::Interactable;
 
 #[derive(Serialize, Deserialize)]
@@ -29,6 +30,37 @@ impl ActiveGame {
                 "Unknown story '{unknown}'. Available stories: chant, forest, saltwrack, test_story"
             )),
         }
+    }
+
+    /// Starts a fresh game at the registered page `page`, which may be given by its
+    /// function name (`p_the_last_governess`) or its full id
+    /// (`chant::act1::p_the_last_governess`).
+    pub fn new_story_at(page: &str) -> Result<Self, String> {
+        let handle = resolve_page(page)?;
+        let story = handle.id.split("::").next().unwrap_or_default();
+        let mut game = Self::new_story(story)?;
+        let mismatch = || format!("Page '{}' is not defined for story '{story}'.", handle.id);
+
+        match &mut game {
+            Self::Chant(g) => g.start_at(
+                handle.id.clone(),
+                handle.as_page::<chant::State>().ok_or_else(mismatch)?,
+            ),
+            Self::Forest(g) => g.start_at(
+                handle.id.clone(),
+                handle.as_page::<forest::State>().ok_or_else(mismatch)?,
+            ),
+            Self::Saltwrack(g) => g.start_at(
+                handle.id.clone(),
+                handle.as_page::<saltwrack::State>().ok_or_else(mismatch)?,
+            ),
+            Self::TestStory(g) => g.start_at(
+                handle.id.clone(),
+                handle.as_page::<test_story::State>().ok_or_else(mismatch)?,
+            ),
+        }
+
+        Ok(game)
     }
 
     pub fn story_name(&self) -> &'static str {
@@ -145,6 +177,28 @@ impl ActiveGame {
             endpoints,
             errors,
         }
+    }
+}
+
+fn resolve_page(name: &str) -> Result<PageHandle, String> {
+    let query = name.trim_start_matches("::");
+    let suffix = format!("::{query}");
+
+    let matches: Vec<&'static RegisteredPage> = ifengine::inventory::iter::<RegisteredPage>()
+        .filter(|page| page.id == query || page.id.ends_with(&suffix))
+        .collect();
+
+    match matches.as_slice() {
+        [] => Err(format!("No registered page matches '{name}'.")),
+        [page] => Ok((page.factory)(page.id.into())),
+        ambiguous => Err(format!(
+            "Page name '{name}' is ambiguous; use the full id: {}",
+            ambiguous
+                .iter()
+                .map(|page| page.id)
+                .collect::<Vec<_>>()
+                .join(", ")
+        )),
     }
 }
 

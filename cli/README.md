@@ -74,6 +74,17 @@ cargo run --bin ifengine-cli -- new chant
 cargo run --bin ifengine-cli -- new forest
 ```
 
+#### `start <page>`
+Initializes a fresh game directly at a page, skipping everything before it. The page may be given by its function name or by its full registered id; ambiguous short names are rejected with the candidate ids.
+
+```bash
+# Jump straight into Act I's governess scene
+cargo run --bin ifengine-cli -- start p_the_last_governess
+
+# Disambiguate between stories sharing a page name
+cargo run --bin ifengine-cli -- start forest::chap1::p1
+```
+
 #### `choose <index>`
 Triggers an interactable choice, action, or link on the active page by its zero-based integer index:
 ```bash
