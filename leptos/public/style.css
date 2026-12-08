@@ -304,7 +304,10 @@ h6.passage-heading {
   font: inherit;
   padding: 0;
   display: inline;
-  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  /* Reset the user-agent link underline, which would otherwise decorate the
+     whole inline box, frame punctuation included. */
+  text-decoration: none;
+  transition: color 0.15s ease;
 }
 
 /* Underlines cover the text run only, so punctuation framing a link or an

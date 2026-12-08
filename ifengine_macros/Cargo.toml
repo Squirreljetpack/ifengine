@@ -1,6 +1,6 @@
 [package]
 name = "ifengine_macros"
-version = "0.2.0"
+version = "0.2.1"
 authors = ["Squirreljetpack"]
 edition = "2024"
 keywords = ["proc-macro", "ifengine"]

@@ -2147,7 +2147,7 @@ dependencies = [
 
 [[package]]
 name = "ifengine"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "ifengine_core",
  "ifengine_macros",
@@ -2171,7 +2171,7 @@ dependencies = [
 
 [[package]]
 name = "ifengine_core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "bitflags 2.13.2",
  "const-fnv1a-hash",
@@ -2236,7 +2236,7 @@ dependencies = [
 
 [[package]]
 name = "ifengine_macros"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "ifengine_core",
  "proc-macro2",

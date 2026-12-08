@@ -1,3 +1,32 @@
+## [0.2.1] - 2026-12-08
+
+### 🚀 Features
+
+- *(core)* Punctuation-aware span joining through `Line::resolve`, with story-side `Line::trim` as an escape hatch
+- *(core)* Method for starting a game at a given page
+- *(renderers)* Keep underlines off frame punctuation
+- *(leptos)* Crossfade reflow for css backend
+- *(cli)* UX improvements
+- *(leptos)* Pace primary transitions against the exit phase
+- *(leptos)* Make symmetric css crossfades an opt-in const
+
+### 🐛 Bug Fixes
+
+- Make once!(0:) fire per page entry, not per render
+- *(leptos)* Keep rewritten content in place instead of re-entering
+- *(leptos)* Keep choice spacing consistent on small screens
+- *(leptos)* Stop css clone crossfades from brightening text
+
+### ⚠️ Breaking Changes
+
+- *(core)* `Span::text` and `Line::text` replace the `content` accessors
+- *(core)* `ProseFn` and `prose` return `Cow<'_, str>` instead of `String`
+
+### 💼 Other
+
+- *(core)* Page-entry bookkeeping runs once per page entry
+- *(cli)* Command-line UX polish
+
 ## [0.2.0] - 2026-11-11
 
 ### 🚀 Features
