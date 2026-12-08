@@ -7,6 +7,18 @@ rustflags = ["--cfg", "getrandom_backend=\"wasm_js\""]
 # "@deploy-only" = "exec wrangler pages deploy dist --project-name ifengine --branch main"
 # "@build" = "exec trunk build --release --filehash true"
 
-"@saltwrack" = ["exec", "-s", "trunk build --release --filehash true && wrangler pages deploy dist --project-name ifengine --branch main"]
-"@test" = ["exec", "-s", "trunk build --release --filehash true --no-default-features --features test && wrangler pages deploy dist --project-name ifengine --branch=test --commit-dirty=true"]
-"@chant" = ["exec", "-s", "trunk build --release --filehash true --no-default-features --features chant && wrangler pages deploy dist --project-name ifengine --branch=chant --commit-dirty=true"]
+"@saltwrack" = [
+    "exec",
+    "-s",
+    "trunk build --release --filehash true && wrangler pages deploy dist --project-name ifengine --branch main",
+]
+"@test" = [
+    "exec",
+    "-s",
+    "trunk build --release --filehash true --no-default-features --features test && wrangler pages deploy dist --project-name ifengine --branch=test --commit-dirty=true",
+]
+"@chant" = [
+    "exec",
+    "-s",
+    "trunk build --release --filehash true --no-default-features --features chant && wrangler pages deploy dist --project-name ifengine --branch=chant --commit-dirty=true",
+]

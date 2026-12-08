@@ -107,7 +107,10 @@ fn page_choice_closure_multi_lhs(_: &mut TestState) {
 
 #[test]
 fn test_choice_closure_multi_lhs() {
-    let mut game = ifengine::Game::new_with_page("page_choice_closure_multi_lhs", page_choice_closure_multi_lhs);
+    let mut game = ifengine::Game::new_with_page(
+        "page_choice_closure_multi_lhs",
+        page_choice_closure_multi_lhs,
+    );
     let view = game.view().expect("view should succeed");
     let choice_key = view.inner[0].id.expect("choice key");
 
@@ -151,7 +154,10 @@ fn test_choice_static_omitted_arrow_and_cleaned() {
         panic!("expected Object::Paragraph");
     };
     assert_eq!(line.text(), "Styled static choice");
-    assert!(line.spans[0].classes.is_empty(), "classes should be stripped by clean()");
+    assert!(
+        line.spans[0].classes.is_empty(),
+        "classes should be stripped by clean()"
+    );
     assert!(line.classes.is_empty());
 }
 
@@ -207,7 +213,8 @@ fn test_replace_closure_and_non_closure() {
     };
 
     // 2. Click chest link (key 100)
-    game.handle_action(action_100).expect("action should succeed");
+    game.handle_action(action_100)
+        .expect("action should succeed");
     let view2 = game.view().expect("view should succeed");
     if let Object::Paragraph(line, _) = &view2.inner[0].object {
         assert_eq!(
@@ -225,7 +232,8 @@ fn test_replace_closure_and_non_closure() {
     } else {
         panic!("expected Object::Paragraph for door");
     };
-    game.handle_action(action_200).expect("action should succeed");
+    game.handle_action(action_200)
+        .expect("action should succeed");
     let view3 = game.view().expect("view should succeed");
     if let Object::Paragraph(line, _) = &view3.inner[1].object {
         assert_eq!(line.text(), "The wooden door is wide open.");

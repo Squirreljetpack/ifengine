@@ -7,7 +7,21 @@ pub fn as_str(s: &str) -> &str {
 pub(crate) fn is_attaching_punctuation(c: char) -> bool {
     matches!(
         c,
-        ',' | '.' | ';' | ':' | '!' | '?' | ')' | ']' | '}' | '%' | '\'' | '”' | '’' | '»' | '›' | '…'
+        ',' | '.'
+            | ';'
+            | ':'
+            | '!'
+            | '?'
+            | ')'
+            | ']'
+            | '}'
+            | '%'
+            | '\''
+            | '”'
+            | '’'
+            | '»'
+            | '›'
+            | '…'
     )
 }
 
@@ -33,7 +47,9 @@ pub fn is_frame_punctuation(c: char) -> bool {
                 | ')'
                 | ']'
                 | '}'
-                | '(' | '[' | '{'
+                | '('
+                | '['
+                | '{'
                 | '\''
                 | '"'
                 | '”'
@@ -141,7 +157,10 @@ pub fn split_braced(s: &str) -> Vec<String> {
     result
 }
 
-pub fn find_hash_match<I, S>(strings: I, target: u64) -> Option<S>
+pub fn find_hash_match<I, S>(
+    strings: I,
+    target: u64,
+) -> Option<S>
 where
     I: IntoIterator<Item = S>,
     S: AsRef<str>,

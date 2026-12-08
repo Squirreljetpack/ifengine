@@ -15,12 +15,19 @@ use crate::{
 impl eframe::App for App {
     /// Called by the framework to save state before shutdown.
     #[cfg(feature = "serde")]
-    fn save(&mut self, storage: &mut dyn eframe::Storage) {
+    fn save(
+        &mut self,
+        storage: &mut dyn eframe::Storage,
+    ) {
         eframe::set_value(storage, eframe::APP_KEY, self);
     }
 
     /// Called each time the UI needs repainting, which may be many times per second.
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+    fn ui(
+        &mut self,
+        ui: &mut egui::Ui,
+        _frame: &mut eframe::Frame,
+    ) {
         let ctx = ui.ctx().clone();
         let ctx = &ctx;
         // ctx.all_styles_mut(|x| {

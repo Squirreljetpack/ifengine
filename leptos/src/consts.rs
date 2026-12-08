@@ -28,11 +28,11 @@ pub const ADD_DELAYED_TO_SEEN_ON_TRANSITION_START: bool = true;
 impl Default for PlanDefaults {
     fn default() -> Self {
         Self {
-            fade_in: 1500,               // --default-fade-in
-            fade_out: 1500,              // --default-fade-out
-            secondary_reflow_ms: 1500,   // --secondary-reflow-duration
-            reflow_offset_ms: 400,       // --primary-reflow-offset
-            primary_in_delay: 700,       // --primary-in-delay
+            fade_in: 1500,                // --default-fade-in
+            fade_out: 1500,               // --default-fade-out
+            secondary_reflow_ms: 1500,    // --secondary-reflow-duration
+            reflow_offset_ms: 400,        // --primary-reflow-offset
+            primary_in_delay: 700,        // --primary-in-delay
             primary_block_in_delay: 1100, // --primary-block-in-delay
         }
     }

@@ -19,6 +19,7 @@ Keys are divided into four 16-bit segments (`u16`), providing clear domain separ
 ```
 
 ### Domain Separation via Top 16 Bits:
+
 - **User Manual Keys (`Counter == 0`):**
   - The top 16 bits are always `0x0000`.
   - Leaves the remaining 48 bits (`0x0000_FFFF_FFFF_FFFF`) for user key payloads.
@@ -81,7 +82,9 @@ let clicks = get!(6).unwrap_or(0);
 ```
 
 ### Syntax Across Macros
+
 Almost all interactive macros accept an optional `(key)` prefix:
+
 - `click!((key), "text", { ... })`
 - `click!((key), |n| ...)`
 - `choice!((key), ...)`
@@ -102,6 +105,7 @@ In addition to interactive state storage, element keys participate in frontend U
 ### Top-Level Object Stamping (`StampedObject`)
 
 Every element pushed to a `View` is wrapped in a **`StampedObject { id: Option<PageKey>, object: Object }`**:
+
 - **Automatic Object Stamping**: All macros emitting top-level view objects (`p!`, `ps!`, `h!`, `hr!`, `img!`, `choice!`, `mchoice!`, `dchoice!`, `replace!`, `EMBED!`) automatically stamp the outer `StampedObject` with an `auto_key()` (or an explicit author-specified `(key)`).
 - **Container-Level Transitions**: Frontends attach `view-transition-name: item-{id}` directly to the outer container element (`<p>`, `<div>`, `<section>`). This guarantees smooth geometric interpolation (reflow/sliding) across state changes for all content blocks on the page.
 - **Choice Morphing**: When a `choice!` is selected, its replacement paragraph inherits the choice's `PageKey`. The frontend pairs the old choice container snapshot with the new paragraph snapshot, morphing the choice block smoothly into text.
@@ -109,6 +113,7 @@ Every element pushed to a `View` is wrapped in a **`StampedObject { id: Option<P
 ### Inline Elements (`Span`)
 
 Within composite objects, individual inline spans carry their own item-level `PageKey`s:
+
 - **Interactive Spans**: `alts!`, `click!`, `link!`, `tun!`, `back!`, and `s!` stamp returned spans with an ID, allowing in-place crossfade or cycle animations without reflowing the containing paragraph.
 - **Lines (`Line`)**: Purely inline groupings of spans with styling classes; they do not carry keys and inherit their container context.
 
@@ -134,11 +139,13 @@ no part in counting — an explicit click limit simply sums the counts of the pa
 unbounded.
 
 ## 7. Key Management Helpers
+
 ### Macros
-| Macro | Description |
-| :--- | :--- |
-| `get!(key)` | Reads the `Option<u64>` value associated with `key` from the current page's state. |
-| `set!(key [, value])` | Inserts or updates the `u64` value for `key` (defaults to `0`). |
-| `reset_key!(key)` | Removes `key` from page state. |
-| `read_key_mask!(key [, N])` | Reads `key` as a bitmask, returning a `[bool; N]` array (defaults to `N = 64`). |
-| `set_key_mask!(key, bits...)` / `unset_key_mask!(key, bits...)` | Sets or clears individual bits of `key`. |
+
+| Macro                                                           | Description                                                                        |
+| :-------------------------------------------------------------- | :--------------------------------------------------------------------------------- |
+| `get!(key)`                                                     | Reads the `Option<u64>` value associated with `key` from the current page's state. |
+| `set!(key [, value])`                                           | Inserts or updates the `u64` value for `key` (defaults to `0`).                    |
+| `reset_key!(key)`                                               | Removes `key` from page state.                                                     |
+| `read_key_mask!(key [, N])`                                     | Reads `key` as a bitmask, returning a `[bool; N]` array (defaults to `N = 64`).    |
+| `set_key_mask!(key, bits...)` / `unset_key_mask!(key, bits...)` | Sets or clears individual bits of `key`.                                           |

@@ -55,12 +55,7 @@ pub fn SpanView(
         if matches!(phase.get_untracked(), TransitionPhase::Active) {
             transitions.mark_seen(id, hash);
         }
-        setup_transition_timers_keyed(
-            &config,
-            &ctx.transitions,
-            id.map(|i| (i, hash)),
-            set_phase,
-        );
+        setup_transition_timers_keyed(&config, &ctx.transitions, id.map(|i| (i, hash)), set_phase);
     }
 
     let vt_style = attrs.style;

@@ -65,7 +65,11 @@ fn ChoiceItemView(
 /// Renders an [`Object::Choice`](ifengine::view::Object::Choice) element containing
 /// a list of selectable story paths or options.
 #[component]
-pub fn ChoiceView(key: PageKey, choices: Vec<(u8, Line)>, entering: bool) -> impl IntoView {
+pub fn ChoiceView(
+    key: PageKey,
+    choices: Vec<(u8, Line)>,
+    entering: bool,
+) -> impl IntoView {
     let ctx = expect_context::<StoryContext>();
 
     let all_delayed = !choices.is_empty() && choices.iter().all(|(_, l)| is_line_delayed(l));

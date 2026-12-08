@@ -1,22 +1,22 @@
 [package]
-    name        = "ifengine_macros"
-    version     = "0.2.0"
-    authors     = [ "Squirreljetpack" ]
-    edition     = "2024"
-    description = "Procedural macros for ifengine"
-    license     = "MIT OR Apache-2.0"
-    repository  = "https://github.com/yourusername/ifengine_macros"
-    readme      = "README.md"
-    keywords    = [ "proc-macro", "ifengine" ]
+name = "ifengine_macros"
+version = "0.2.0"
+authors = ["Squirreljetpack"]
+edition = "2024"
+keywords = ["proc-macro", "ifengine"]
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/yourusername/ifengine_macros"
+description = "Procedural macros for ifengine"
 
 [lib]
-    proc-macro = true
+proc-macro = true
 
 [dependencies]
-    syn         = { version = "2", features = [ "full", "visit-mut" ] }
-    quote       = "1"
-    proc-macro2 = "1"
-    ifengine_core = { version = "0.2.0", path = "../ifengine_core" }
+ifengine_core = { version = "0.2.0", path = "../ifengine_core" }
+proc-macro2 = "1"
+quote = "1"
+syn = { version = "2", features = ["full", "visit-mut"] }
 
 [lints]
 workspace = true

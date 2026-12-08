@@ -60,7 +60,12 @@ impl Scheduler {
     }
 
     /// Registers `callbacks` for `delay_ms` after the primary transition completed.
-    pub fn schedule(&mut self, delay_ms: u64, callbacks: Box<dyn FnOnce()>, now: f64) -> Action {
+    pub fn schedule(
+        &mut self,
+        delay_ms: u64,
+        callbacks: Box<dyn FnOnce()>,
+        now: f64,
+    ) -> Action {
         self.pending_batches
             .entry(delay_ms)
             .or_default()
@@ -95,7 +100,11 @@ impl Scheduler {
     }
 
     /// Called when a delay timer fires.
-    pub fn delay_fired(&mut self, epoch: u64, timer_generation: u64) -> Action {
+    pub fn delay_fired(
+        &mut self,
+        epoch: u64,
+        timer_generation: u64,
+    ) -> Action {
         if self.epoch != epoch || self.timer_generation != timer_generation {
             return Action::None;
         }
@@ -121,7 +130,10 @@ impl Scheduler {
     }
 
     /// Marks the primary page entrance finished, arming the earliest delayed batch.
-    pub fn primary_finished(&mut self, now: f64) -> Action {
+    pub fn primary_finished(
+        &mut self,
+        now: f64,
+    ) -> Action {
         self.primary_finished_at = Some(now);
         if self.active_transition {
             return Action::None;
@@ -139,7 +151,12 @@ impl Scheduler {
     }
 
     /// Called when a transition (primary or secondary) finished.
-    pub fn transition_finished(&mut self, epoch: u64, is_secondary: bool, now: f64) -> Action {
+    pub fn transition_finished(
+        &mut self,
+        epoch: u64,
+        is_secondary: bool,
+        now: f64,
+    ) -> Action {
         if self.epoch != epoch {
             return Action::None;
         }
@@ -202,7 +219,10 @@ pub(crate) fn now_ms() -> f64 {
 
 /// Reads a CSS time custom property (e.g. `0.6s` or `400ms`) from the document root
 /// and returns it in milliseconds, falling back when it is unavailable.
-pub(crate) fn read_css_time_ms(var: &str, fallback: u64) -> u64 {
+pub(crate) fn read_css_time_ms(
+    var: &str,
+    fallback: u64,
+) -> u64 {
     let Some(window) = web_sys::window() else {
         return fallback;
     };

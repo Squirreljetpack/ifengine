@@ -100,7 +100,10 @@ impl<T: Into<Line>> From<Option<T>> for ChoiceVariant {
 }
 
 impl ChoiceVariant {
-    pub fn as_line(self, seen: bool) -> Option<Line> {
+    pub fn as_line(
+        self,
+        seen: bool,
+    ) -> Option<Line> {
         match self {
             ChoiceVariant::Hidden(_) => None,
             ChoiceVariant::Once(l) => {
@@ -152,7 +155,10 @@ impl PData {
     /// The length is `max(highest set bit + 1, tracked)`, so it covers every tracked element
     /// without dropping any set bit. `tracked` is the number of elements the element macro
     /// tracked during this render.
-    pub fn mask(&self, tracked: usize) -> Vec<bool> {
+    pub fn mask(
+        &self,
+        tracked: usize,
+    ) -> Vec<bool> {
         let len = (64 - self.bits.leading_zeros() as usize).max(tracked);
         (0..len)
             .map(|i| i < 64 && (self.bits >> i) & 1 == 1)

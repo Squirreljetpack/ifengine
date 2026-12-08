@@ -114,11 +114,18 @@ fn load_state(path: &Path) -> Result<ActiveGame, String> {
     }
     let data = fs::read_to_string(path)
         .map_err(|e| format!("Failed to read state file '{}': {e}", path.display()))?;
-    serde_json::from_str(&data)
-        .map_err(|e| format!("Failed to deserialize game state from '{}': {e}", path.display()))
+    serde_json::from_str(&data).map_err(|e| {
+        format!(
+            "Failed to deserialize game state from '{}': {e}",
+            path.display()
+        )
+    })
 }
 
-fn save_state(path: &Path, game: &ActiveGame) -> Result<(), String> {
+fn save_state(
+    path: &Path,
+    game: &ActiveGame,
+) -> Result<(), String> {
     let data = serde_json::to_string_pretty(game)
         .map_err(|e| format!("Failed to serialize game state: {e}"))?;
     fs::write(path, data)
@@ -126,7 +133,11 @@ fn save_state(path: &Path, game: &ActiveGame) -> Result<(), String> {
     Ok(())
 }
 
-fn output_game_view(game: &mut ActiveGame, out: Output, notice: Option<&str>) -> Result<(), String> {
+fn output_game_view(
+    game: &mut ActiveGame,
+    out: Output,
+    notice: Option<&str>,
+) -> Result<(), String> {
     let story = game.story_name();
     let view = game
         .view()
@@ -170,7 +181,10 @@ fn finish_turn(
     ExitCode::SUCCESS
 }
 
-fn perform_choice(game: &mut ActiveGame, chosen_index: usize) -> Result<(), String> {
+fn perform_choice(
+    game: &mut ActiveGame,
+    chosen_index: usize,
+) -> Result<(), String> {
     let view = game
         .view()
         .map_err(|e| format!("Error rendering view: {e:?}"))?;
@@ -229,7 +243,12 @@ fn run_step<F>(
 }
 
 /// Restores the most recent snapshot, rolling back the interaction that produced the current state.
-fn undo_last(game: &mut ActiveGame, history: &mut Vec<Snapshot>, state_file: &Path, out: Output) {
+fn undo_last(
+    game: &mut ActiveGame,
+    history: &mut Vec<Snapshot>,
+    state_file: &Path,
+    out: Output,
+) {
     let Some(snapshot) = history.pop() else {
         println!("Nothing to undo.");
         return;
@@ -243,7 +262,11 @@ fn undo_last(game: &mut ActiveGame, history: &mut Vec<Snapshot>, state_file: &Pa
     let _ = save_state(state_file, game);
 }
 
-fn run_repl(state_file: &Path, out: Output, story: &str) -> ExitCode {
+fn run_repl(
+    state_file: &Path,
+    out: Output,
+    story: &str,
+) -> ExitCode {
     use std::io::{self, BufRead, Write};
 
     let mut game = match load_state(state_file) {
@@ -299,7 +322,9 @@ fn run_repl(state_file: &Path, out: Output, story: &str) -> ExitCode {
                 println!("  view                Reprint current page and choices");
                 println!("  undo                Undo the last choice or action");
                 println!("  inventory / i [...] Toggle or view inventory");
-                println!("  action / a <name>   Run cheat or state action (lives, money, give, take)");
+                println!(
+                    "  action / a <name>   Run cheat or state action (lives, money, give, take)"
+                );
                 println!("  new [story]         Restart game");
                 println!("  save <path>         Save a checkpoint to a file");
                 println!("  load <path>         Load a checkpoint from a file");
@@ -370,7 +395,11 @@ fn run_repl(state_file: &Path, out: Output, story: &str) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn command_new(state_file: &Path, out: Output, story: Option<String>) -> ExitCode {
+fn command_new(
+    state_file: &Path,
+    out: Output,
+    story: Option<String>,
+) -> ExitCode {
     let story = match story {
         Some(story) => story,
         None => load_state(state_file)
@@ -393,7 +422,11 @@ fn command_new(state_file: &Path, out: Output, story: Option<String>) -> ExitCod
     finish_turn(&mut game, state_file, out, Some(&notice))
 }
 
-fn command_start(state_file: &Path, out: Output, page: &str) -> ExitCode {
+fn command_start(
+    state_file: &Path,
+    out: Output,
+    page: &str,
+) -> ExitCode {
     let mut game = match ActiveGame::new_story_at(page) {
         Ok(game) => game,
         Err(err) => {
@@ -410,7 +443,10 @@ fn command_start(state_file: &Path, out: Output, page: &str) -> ExitCode {
     finish_turn(&mut game, state_file, out, Some(&notice))
 }
 
-fn command_view(state_file: &Path, out: Output) -> ExitCode {
+fn command_view(
+    state_file: &Path,
+    out: Output,
+) -> ExitCode {
     let mut game = match load_state(state_file) {
         Ok(game) => game,
         Err(err) => {
@@ -427,7 +463,11 @@ fn command_view(state_file: &Path, out: Output) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn command_choose(state_file: &Path, out: Output, chosen_index: usize) -> ExitCode {
+fn command_choose(
+    state_file: &Path,
+    out: Output,
+    chosen_index: usize,
+) -> ExitCode {
     let mut game = match load_state(state_file) {
         Ok(game) => game,
         Err(err) => {
@@ -444,7 +484,12 @@ fn command_choose(state_file: &Path, out: Output, chosen_index: usize) -> ExitCo
     finish_turn(&mut game, state_file, out, None)
 }
 
-fn command_action(state_file: &Path, out: Output, name: &str, args: &[String]) -> ExitCode {
+fn command_action(
+    state_file: &Path,
+    out: Output,
+    name: &str,
+    args: &[String],
+) -> ExitCode {
     let mut game = match load_state(state_file) {
         Ok(game) => game,
         Err(err) => {
@@ -464,7 +509,10 @@ fn command_action(state_file: &Path, out: Output, name: &str, args: &[String]) -
     finish_turn(&mut game, state_file, out, Some(&notice))
 }
 
-fn command_save(state_file: &Path, dest: &Path) -> ExitCode {
+fn command_save(
+    state_file: &Path,
+    dest: &Path,
+) -> ExitCode {
     let game = match load_state(state_file) {
         Ok(game) => game,
         Err(err) => {
@@ -482,7 +530,11 @@ fn command_save(state_file: &Path, dest: &Path) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn command_load(state_file: &Path, out: Output, src: &Path) -> ExitCode {
+fn command_load(
+    state_file: &Path,
+    out: Output,
+    src: &Path,
+) -> ExitCode {
     let mut game = match load_state(src) {
         Ok(game) => game,
         Err(err) => {
@@ -495,7 +547,10 @@ fn command_load(state_file: &Path, out: Output, src: &Path) -> ExitCode {
     finish_turn(&mut game, state_file, out, Some(&notice))
 }
 
-fn command_simulate(story: &str, depth: Option<usize>) -> ExitCode {
+fn command_simulate(
+    story: &str,
+    depth: Option<usize>,
+) -> ExitCode {
     let game = match ActiveGame::new_story(story) {
         Ok(game) => game,
         Err(err) => {

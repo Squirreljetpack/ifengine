@@ -85,7 +85,11 @@ impl<'a> PageState<'a> {
 /// - Bits 47..32 (16 bits): File path hash (16-bit folded FNV-1a)
 /// - Bits 31..16 (16 bits): Line number
 /// - Bits 15..0  (16 bits): Column number
-const fn loc_from_file_line_col(file: &str, line: u32, col: u32) -> u64 {
+const fn loc_from_file_line_col(
+    file: &str,
+    line: u32,
+    col: u32,
+) -> u64 {
     let hash = const_fnv1a_hash::fnv1a_hash_str_64(file);
     let file_hash_16 = (hash ^ (hash >> 32)) & 0xFFFF;
     let line_16 = (line as u64) & 0xFFFF;
@@ -113,7 +117,10 @@ impl<'a> PageState<'a> {
         (((c as u64) & 0x7FFF) << 48) | (loc & USER_KEY_MASK)
     }
     /// Appends a view element (wrapped in [`StampedObject`]) to the underlying [`View`].
-    pub fn push(&mut self, item: impl Into<StampedObject>) {
+    pub fn push(
+        &mut self,
+        item: impl Into<StampedObject>,
+    ) {
         self.view.push(item.into());
     }
 
@@ -138,7 +145,11 @@ impl<'a> PageState<'a> {
     /// into the current page and returned. If it returns any other [`Response`] variant (such as
     /// [`Response::Switch`], [`Response::Back`], [`Response::Tunnel`], [`Response::Exit`], or [`Response::End`]),
     /// that response is returned directly so the caller can return it early.
-    pub fn embed<C: GameContext>(&mut self, page: Page<C>, ctx: &mut C) -> Response {
+    pub fn embed<C: GameContext>(
+        &mut self,
+        page: Page<C>,
+        ctx: &mut C,
+    ) -> Response {
         self.embed_with_render_data(page, ctx, "")
     }
 
@@ -183,7 +194,10 @@ impl<'a> PageState<'a> {
     }
 
     /// Pushes an empty embedded view serving as an extensible custom marker.
-    pub fn push_empty_embed(&mut self, render_data: RenderData) {
+    pub fn push_empty_embed(
+        &mut self,
+        render_data: RenderData,
+    ) {
         let key = self.auto_key();
         let empty_view = View::new(self.view.pageid.clone());
         self.push(StampedObject::new(Object::Embed(empty_view, render_data)).with_id(key));
@@ -203,7 +217,10 @@ impl<'a> PageState<'a> {
 
     /// Consumes the [`PageState`] and applies its configured pre/post hooks
     /// before returning the rendered response.
-    pub fn into_response_with_context<C: GameContext>(mut self, ctx: &mut C) -> Response {
+    pub fn into_response_with_context<C: GameContext>(
+        mut self,
+        ctx: &mut C,
+    ) -> Response {
         if let Some(pre_embed) = self.pre_embed.take() {
             match self.eval_page_handle(&pre_embed, ctx) {
                 Response::View(embed_view) => {
@@ -235,7 +252,11 @@ impl<'a> PageState<'a> {
 
     /// Evaluates a page hook using a transient game that shares this page's
     /// context, tags, and state map.
-    fn eval_page_handle<C: GameContext>(&mut self, page: &PageHandle, ctx: &mut C) -> Response {
+    fn eval_page_handle<C: GameContext>(
+        &mut self,
+        page: &PageHandle,
+        ctx: &mut C,
+    ) -> Response {
         let context = std::mem::take(ctx);
         let tags = std::mem::take(self.game_tags);
         let parent_map = std::mem::take(&mut **self.page_state.borrow_mut());
@@ -269,7 +290,10 @@ impl<'a> PageState<'a> {
     // --------- Chapter state
     // indexing takes owned for convenience (PageKey is copy)
     /// Retrieves the raw `u64` value associated with `key` in the page's state, if present.
-    pub fn get(&self, key: impl IntoPageKey) -> Option<u64> {
+    pub fn get(
+        &self,
+        key: impl IntoPageKey,
+    ) -> Option<u64> {
         let key = key.into_page_key();
         self.page_state.borrow().get(&key).copied()
     }
@@ -278,7 +302,10 @@ impl<'a> PageState<'a> {
     /// bit indices `(0..64)` that are set (i.e. where bit `i` is 1).
     ///
     /// Returns an empty [`Vec`] if the key does not exist.
-    pub fn get_mask_indices(&self, key: impl IntoPageKey) -> Vec<usize> {
+    pub fn get_mask_indices(
+        &self,
+        key: impl IntoPageKey,
+    ) -> Vec<usize> {
         let key = key.into_page_key();
         let val = match self.page_state.borrow().get(&key).copied() {
             Some(v) => v,
@@ -298,7 +325,10 @@ impl<'a> PageState<'a> {
     /// boolean array of length `N`, where index `i` is `true` if bit `i` is set.
     ///
     /// Returns `[false; N]` if the key does not exist.
-    pub fn get_mask<const N: usize>(&self, key: impl IntoPageKey) -> [bool; N] {
+    pub fn get_mask<const N: usize>(
+        &self,
+        key: impl IntoPageKey,
+    ) -> [bool; N] {
         let key = key.into_page_key();
         let val = match self.page_state.borrow().get(&key).copied() {
             Some(v) => v,
@@ -312,7 +342,10 @@ impl<'a> PageState<'a> {
     /// least significant set bit (calculated via trailing zeros).
     ///
     /// Returns `None` if the key does not exist or if the stored value is `0`.
-    pub fn get_mask_last(&self, key: impl IntoPageKey) -> Option<u8> {
+    pub fn get_mask_last(
+        &self,
+        key: impl IntoPageKey,
+    ) -> Option<u8> {
         let key = key.into_page_key();
         let val = self.page_state.borrow().get(&key).copied()?;
 
@@ -328,7 +361,10 @@ impl<'a> PageState<'a> {
     ///
     /// Returns `None` if the key was not found or if the stored value was `0`.
     /// Used by choice macros (e.g. `dchoice!`) to consume a single click selection.
-    pub fn remove_mask_last(&mut self, key: impl IntoPageKey) -> Option<u8> {
+    pub fn remove_mask_last(
+        &mut self,
+        key: impl IntoPageKey,
+    ) -> Option<u8> {
         let key = key.into_page_key();
         let val = self.page_state.borrow_mut().remove(&key)?;
 
@@ -347,7 +383,11 @@ impl<'a> PageState<'a> {
     /// # Panics
     /// Panics if all numbers in `0..range` are excluded.
     #[cfg(feature = "rand")]
-    pub fn rand(&self, range: usize, exclude: &[usize]) -> usize {
+    pub fn rand(
+        &self,
+        range: usize,
+        exclude: &[usize],
+    ) -> usize {
         use rand::{SeedableRng, rngs::StdRng, seq::IndexedRandom};
 
         let excl: std::collections::HashSet<usize> = exclude.iter().copied().collect();
@@ -366,14 +406,21 @@ impl<'a> PageState<'a> {
     }
 
     /// Inserts or updates a raw `u64` value for `key` in the page's persistent state.
-    pub fn insert(&self, key: impl IntoPageKey, value: u64) {
+    pub fn insert(
+        &self,
+        key: impl IntoPageKey,
+        value: u64,
+    ) {
         let key = key.into_page_key();
         self.page_state.borrow_mut().insert(key, value);
     }
 
     /// Removes `key` from the page's persistent state and returns its previous `u64` value,
     /// or `None` if the key was not present.
-    pub fn remove(&self, key: impl IntoPageKey) -> Option<u64> {
+    pub fn remove(
+        &self,
+        key: impl IntoPageKey,
+    ) -> Option<u64> {
         let key = key.into_page_key();
         self.page_state.borrow_mut().remove(&key)
     }
@@ -382,7 +429,10 @@ impl<'a> PageState<'a> {
     ///
     /// If it is `0`, updates it to `1` and returns `true`. Otherwise returns `false`.
     /// Primarily used by `click!` to ensure a click handler executes only on the initial click.
-    pub fn was_zero(&self, key: impl IntoPageKey) -> bool {
+    pub fn was_zero(
+        &self,
+        key: impl IntoPageKey,
+    ) -> bool {
         let key = key.into_page_key();
         if let Some(x) = self.page_state.borrow_mut().get_mut(&key)
             && *x == 0
@@ -448,7 +498,11 @@ impl<'a> PageState<'a> {
     /// Attaches a tag within the given [`TagScope`].
     ///
     /// Returns `true` if the tag was newly inserted into the persisted game tags.
-    pub fn tag(&mut self, s: &str, scope: TagScope) -> bool {
+    pub fn tag(
+        &mut self,
+        s: &str,
+        scope: TagScope,
+    ) -> bool {
         let q: PageId = s.into();
         if scope != TagScope::Game {
             self.view.tags.push(q.clone());
@@ -462,7 +516,11 @@ impl<'a> PageState<'a> {
     /// Removes a tag within the given [`TagScope`].
     ///
     /// Returns `true` if the tag was removed from the current view or the persisted game tags.
-    pub fn untag(&mut self, s: &str, scope: TagScope) -> bool {
+    pub fn untag(
+        &mut self,
+        s: &str,
+        scope: TagScope,
+    ) -> bool {
         let q: PageId = s.into();
         let mut removed = false;
         if scope != TagScope::Once {
@@ -477,7 +535,10 @@ impl<'a> PageState<'a> {
     }
 
     /// Reports whether `s` is present in the global [`GameTags`].
-    pub fn is_tagged(&self, s: &str) -> bool {
+    pub fn is_tagged(
+        &self,
+        s: &str,
+    ) -> bool {
         self.game_tags.contains(&s.into())
     }
 }
@@ -497,7 +558,10 @@ pub enum TagScope {
 use std::fmt;
 
 impl<'a> fmt::Display for PageState<'a> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut fmt::Formatter<'_>,
+    ) -> fmt::Result {
         write!(f, "{}", self.view.pageid)
     }
 }

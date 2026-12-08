@@ -37,7 +37,8 @@ fn main() {
         if path.is_dir()
             && !path
                 .file_name()
-                .and_then(|f| f.to_str()).map(|f| f.starts_with('_'))
+                .and_then(|f| f.to_str())
+                .map(|f| f.starts_with('_'))
                 .unwrap_or(true)
         {
             let family_name = path.file_name().unwrap().to_str().unwrap();
@@ -116,31 +117,32 @@ fn add_fonts_from_dir(
         for path in entries {
             if path.is_file()
                 && let Some(ext) = path.extension()
-                    && (ext == "ttf" || ext == "otf") {
-                        let clean_name = font_name(&path);
+                && (ext == "ttf" || ext == "otf")
+            {
+                let clean_name = font_name(&path);
 
-                        let absolute_path = path.to_str().unwrap();
+                let absolute_path = path.to_str().unwrap();
 
-                        font_definitions_code.push_str(&format!(
+                font_definitions_code.push_str(&format!(
                             "    fonts.font_data.insert(\"{}\".to_owned(), egui::FontData::from_static(include_bytes!(\"{}\")).into());\n",
                             clean_name, absolute_path
                         ));
 
-                        // Categorize variants (since egui only uses the first available font family, irrespective of modifier)
-                        let name_lower = clean_name.to_lowercase();
-                        let has_bold = name_lower.contains("bold");
-                        let has_italic = name_lower.contains("italic");
+                // Categorize variants (since egui only uses the first available font family, irrespective of modifier)
+                let name_lower = clean_name.to_lowercase();
+                let has_bold = name_lower.contains("bold");
+                let has_italic = name_lower.contains("italic");
 
-                        if has_bold && has_italic {
-                            bold_italic_fonts.push(clean_name.to_string());
-                        } else if has_bold {
-                            bold_fonts.push(clean_name.to_string());
-                        } else if has_italic {
-                            italic_fonts.push(clean_name.to_string());
-                        } else {
-                            font_names.push(clean_name.to_string());
-                        }
-                    }
+                if has_bold && has_italic {
+                    bold_italic_fonts.push(clean_name.to_string());
+                } else if has_bold {
+                    bold_fonts.push(clean_name.to_string());
+                } else if has_italic {
+                    italic_fonts.push(clean_name.to_string());
+                } else {
+                    font_names.push(clean_name.to_string());
+                }
+            }
         }
 
         let family_name = font_family_name.to_lowercase();
@@ -166,7 +168,7 @@ fn add_fonts_from_dir(
 
 fn font_name(path: &Path) -> &str {
     let name = path.file_stem().unwrap().to_str().unwrap();
-    
+
     (if name.len() > 2
         && name.chars().next().unwrap().is_ascii_digit()
         && name.chars().nth(1).unwrap() == '-'
@@ -177,7 +179,11 @@ fn font_name(path: &Path) -> &str {
     }) as _
 }
 
-fn font_family_insertion_line(family_name: &str, variant: &str, font_array: &[String]) -> String {
+fn font_family_insertion_line(
+    family_name: &str,
+    variant: &str,
+    font_array: &[String],
+) -> String {
     let array = font_array
         .iter()
         .map(|n| format!("\"{}\".to_owned()", n))
@@ -216,7 +222,11 @@ struct TokenSettings {
     foreground: Option<String>,
 }
 
-fn add_colors_from_theme(output: &mut String, theme_file: &Path, variant: &str) {
+fn add_colors_from_theme(
+    output: &mut String,
+    theme_file: &Path,
+    variant: &str,
+) {
     let content = fs::read_to_string(theme_file).expect("Could not read theme file");
     let theme: VsCodeTheme = from_str(&content).expect("Failed to parse theme JSON");
 
@@ -379,12 +389,18 @@ fn add_colors_from_theme(output: &mut String, theme_file: &Path, variant: &str) 
 }
 
 /// Helper to find first matching key in the map
-fn resolve_color<'a>(map: &'a HashMap<String, String>, keys: &[&str]) -> Option<&'a str> {
+fn resolve_color<'a>(
+    map: &'a HashMap<String, String>,
+    keys: &[&str],
+) -> Option<&'a str> {
     keys.iter()
         .find_map(|&key| map.get(key).map(|val| val.as_str()))
 }
 
-fn resolve_token_color<'a>(theme: &'a VsCodeTheme, target_scopes: &[&str]) -> Option<&'a str> {
+fn resolve_token_color<'a>(
+    theme: &'a VsCodeTheme,
+    target_scopes: &[&str],
+) -> Option<&'a str> {
     theme.token_colors.as_ref()?.iter().find_map(|token| {
         let fg = token.settings.foreground.as_ref()?;
         match &token.scope {

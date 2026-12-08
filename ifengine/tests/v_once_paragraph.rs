@@ -68,7 +68,10 @@ fn first_action(view: &ifengine::View) -> ifengine::core::Actions {
     action_at(view, 0)
 }
 
-fn action_at(view: &ifengine::View, index: usize) -> ifengine::core::Actions {
+fn action_at(
+    view: &ifengine::View,
+    index: usize,
+) -> ifengine::core::Actions {
     let Object::Paragraph(line, _) = &view.inner[index].object else {
         panic!("expected a paragraph");
     };
@@ -111,7 +114,10 @@ fn page_entry(state: &mut EntryState) {
     ifengine::elements::p!(ifengine::elements::click!("stay", {
         state.clicks += 1;
     }));
-    ifengine::elements::p!(ifengine::elements::link!("to destination", page_entry_destination));
+    ifengine::elements::p!(ifengine::elements::link!(
+        "to destination",
+        page_entry_destination
+    ));
 }
 
 #[ifengine::ifview]

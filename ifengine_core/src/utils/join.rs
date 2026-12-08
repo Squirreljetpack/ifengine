@@ -28,7 +28,10 @@ pub fn set_default_enabled(enabled: bool) {
 ///
 /// `previous` is the last character of the preceding non-empty span. Empty
 /// text leaves it unchanged.
-pub(crate) fn join<'a>(previous: Option<char>, text: Cow<'a, str>) -> (Cow<'a, str>, Option<char>) {
+pub(crate) fn join<'a>(
+    previous: Option<char>,
+    text: Cow<'a, str>,
+) -> (Cow<'a, str>, Option<char>) {
     let Some(first) = text.chars().next() else {
         return (text, previous);
     };

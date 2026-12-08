@@ -13,7 +13,11 @@ use crate::{
 
 // i don't think theres a nice way to extract this to ifengine crate, so this logic ig is fine to require each project to reimplement
 
-pub fn render(view: View, ui: &mut Ui, mut game: Option<&mut GameInner>) {
+pub fn render(
+    view: View,
+    ui: &mut Ui,
+    mut game: Option<&mut GameInner>,
+) {
     let mut first = true;
     for stamped in view {
         let key = stamped.id;
@@ -33,9 +37,10 @@ pub fn render(view: View, ui: &mut Ui, mut game: Option<&mut GameInner>) {
 
                     for (i, line) in choices.into_iter() {
                         if line.ui_clicked(ui, game.as_deref_mut())
-                            && let Some(game) = game.as_mut() {
-                                game.handle_choice(key, i);
-                            }
+                            && let Some(game) = game.as_mut()
+                        {
+                            game.handle_choice(key, i);
+                        }
                     }
                     ui.draw_empty(1);
                 });
@@ -61,7 +66,11 @@ pub fn render(view: View, ui: &mut Ui, mut game: Option<&mut GameInner>) {
     }
 }
 
-fn render_image(img: Image, ui: &mut Ui, mut game: Option<&mut GameInner>) {
+fn render_image(
+    img: Image,
+    ui: &mut Ui,
+    mut game: Option<&mut GameInner>,
+) {
     let Image {
         size: [w, h],
         variant,
@@ -90,7 +99,8 @@ fn render_image(img: Image, ui: &mut Ui, mut game: Option<&mut GameInner>) {
 
     if !action.is_empty()
         && let Some(game) = game.as_mut()
-        && resp.clicked() {
-            let _ = game.handle_action(action);
-        }
+        && resp.clicked()
+    {
+        let _ = game.handle_action(action);
+    }
 }

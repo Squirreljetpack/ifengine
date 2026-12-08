@@ -13,8 +13,8 @@ all-features = true
 workspace = true
 
 [dependencies]
-serde = { version = "1.0", features = ["derive"], optional = true }
 ifengine = { path = "../../ifengine", features = ["macros", "rand"] }
+serde = { version = "1.0", features = ["derive"], optional = true }
 
 [features]
 serde = ["dep:serde", "ifengine/serde"]

@@ -10,7 +10,11 @@ use crate::theme::global_theme;
 
 #[ext(UiExt)]
 impl Ui {
-    pub fn draw_heading(&mut self, mut text: RichText, level: u8) -> Response {
+    pub fn draw_heading(
+        &mut self,
+        mut text: RichText,
+        level: u8,
+    ) -> Response {
         let (size, margin) = match level {
             0 => (144.0, 20.0),
             1 => (96.0, 16.0),
@@ -33,7 +37,10 @@ impl Ui {
         resp
     }
 
-    pub fn draw_empty(&mut self, n: u8) {
+    pub fn draw_empty(
+        &mut self,
+        n: u8,
+    ) {
         let style = self.style();
         let body = style.text_styles.get(&TextStyle::Body);
         let row_height = body.map_or(18.0, |f| f.size);
@@ -44,8 +51,7 @@ impl Ui {
         &mut self,
         labels: Vec<I>,
         add_left: impl FnOnce(&mut Ui) -> R,
-    )
-    where
+    ) where
         I: Into<egui::RichText>,
     {
         // let margin = self.min_rect().min.x;
@@ -133,7 +139,11 @@ impl Ui {
     }
 
     // open in bg
-    pub fn add_custom_link(&mut self, label: impl Into<RichText>, url: &str) -> Response {
+    pub fn add_custom_link(
+        &mut self,
+        label: impl Into<RichText>,
+        url: &str,
+    ) -> Response {
         let label = label.into();
         let response = self.add(egui::Label::new(label));
         if response.clicked() {
@@ -179,8 +189,11 @@ impl Ui {
 
 use egui::{Id, LayerId, Order, Pos2, Rect, Sense, Vec2};
 
-pub fn show_overlay<Draw, Close>(ctx: &Context, mut draw: Draw, mut on_close: Close)
-where
+pub fn show_overlay<Draw, Close>(
+    ctx: &Context,
+    mut draw: Draw,
+    mut on_close: Close,
+) where
     Draw: FnMut(&mut Ui),
     Close: FnMut(),
 {
@@ -205,10 +218,11 @@ where
     // detect clicks outside dialog, put this before drawing the activation listener
     if ctx.input(|i| i.pointer.any_click())
         && let Some(pos) = ctx.input(|i| i.pointer.interact_pos())
-            && !dialog_rect.contains(pos) {
-                on_close();
-                return;
-            }
+        && !dialog_rect.contains(pos)
+    {
+        on_close();
+        return;
+    }
 
     // draw overlay UI
     Area::new(Id::new("overlay_area"))

@@ -26,7 +26,11 @@ impl GameState {
     /// Increment the value at the given key by 1.
     /// Initializes the chapter or entry to 0 if it does not exist.
     /// The click action uses [`was_zero`](crate::core::PageState::was_zero) to run its closure exactly once.
-    pub fn inc(&mut self, page_id: &PageId, key: PageKey) {
+    pub fn inc(
+        &mut self,
+        page_id: &PageId,
+        key: PageKey,
+    ) {
         let chapter = self
             .inner
             .entry(page_id.clone())
@@ -42,7 +46,12 @@ impl GameState {
 
     /// Insert a specific value at the given key.
     /// Creates the chapter if it does not exist.
-    pub fn insert(&mut self, page_id: &PageId, key: PageKey, value: u64) {
+    pub fn insert(
+        &mut self,
+        page_id: &PageId,
+        key: PageKey,
+        value: u64,
+    ) {
         let chapter = self
             .inner
             .entry(page_id.clone())
@@ -55,7 +64,12 @@ impl GameState {
     /// Marks `key` as dirty for the paragraph `expected`, preserving its click count.
     ///
     /// Writes `DIRTY_BIT | loc | count`, where `loc = (expected & USER_KEY_MASK) << LINK_LOC_SHIFT`.
-    pub fn set_dirty(&mut self, page_id: &PageId, key: PageKey, expected: u64) {
+    pub fn set_dirty(
+        &mut self,
+        page_id: &PageId,
+        key: PageKey,
+        expected: u64,
+    ) {
         let owner = link_owner(expected);
         let chapter = self
             .inner
@@ -72,7 +86,11 @@ impl GameState {
     }
 
     /// Remove a specific value at the given key.
-    pub fn remove(&mut self, page_id: &PageId, key: PageKey) {
+    pub fn remove(
+        &mut self,
+        page_id: &PageId,
+        key: PageKey,
+    ) {
         if let Some(chapter) = self.inner.get_mut(page_id) {
             chapter.inner.remove(&key);
 
@@ -86,7 +104,12 @@ impl GameState {
     /// Treating the contained value as a bitmask, set the specified position to true.
     /// Creates the chapter or entry if it does not exist.
     /// pos is u8 but max value should be 64
-    pub fn set_bit(&mut self, page_id: &PageId, key: PageKey, pos: u8) {
+    pub fn set_bit(
+        &mut self,
+        page_id: &PageId,
+        key: PageKey,
+        pos: u8,
+    ) {
         let chapter = self
             .inner
             .entry(page_id.clone())
@@ -101,7 +124,10 @@ impl GameState {
     }
 
     /// Get a mutable reference to the chapter state for a given chapter ID.
-    pub fn get_page_mut(&mut self, pageid: impl Into<PageId>) -> &mut PageMap {
+    pub fn get_page_mut(
+        &mut self,
+        pageid: impl Into<PageId>,
+    ) -> &mut PageMap {
         if let Some(ref mut map) = self.shared {
             return map;
         }

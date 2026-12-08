@@ -38,7 +38,10 @@ mod view;
 /// }
 /// ```
 #[proc_macro_attribute]
-pub fn ifview(attr: TokenStream, item: TokenStream) -> TokenStream {
+pub fn ifview(
+    attr: TokenStream,
+    item: TokenStream,
+) -> TokenStream {
     view::ifview(attr, item)
 }
 

@@ -33,7 +33,10 @@ impl<C: GameContext> Game<C> {
     ///
     /// # Panics
     /// Panics if the current game state has no active page on the stack.
-    pub fn simulate<F>(&self, mut visitor: F) -> Simulation
+    pub fn simulate<F>(
+        &self,
+        mut visitor: F,
+    ) -> Simulation
     where
         F: FnMut(&mut SimulationState<C>) -> bool,
     {
@@ -55,7 +58,10 @@ impl<C: GameContext> Game<C> {
         ret
     }
 
-    fn interact_sim(&mut self, e: Interactable<'_>) -> Result<(), SimEnd> {
+    fn interact_sim(
+        &mut self,
+        e: Interactable<'_>,
+    ) -> Result<(), SimEnd> {
         match e {
             Interactable::Choice(key, _, index) => {
                 self.handle_choice(*key, index);
@@ -258,7 +264,12 @@ impl PageRecord {
 
 impl PageRecords {
     // Drains the seen tags into the record, and adds an incoming edge
-    pub fn insert_view<C>(&mut self, s: &SimulationState<C>, pageid: &PageId, v: &mut View) {
+    pub fn insert_view<C>(
+        &mut self,
+        s: &SimulationState<C>,
+        pageid: &PageId,
+        v: &mut View,
+    ) {
         match self.entry(pageid) {
             Entry::Occupied(mut occ) => {
                 let mut record = occ.get_mut();
@@ -284,7 +295,11 @@ impl PageRecords {
         }
     }
 
-    pub fn push_sim_end(&mut self, pageid: &PageId, e: SimEnd) {
+    pub fn push_sim_end(
+        &mut self,
+        pageid: &PageId,
+        e: SimEnd,
+    ) {
         if matches!(e, SimEnd::Tunnel(_)) {
             return;
         }
@@ -296,7 +311,11 @@ impl PageRecords {
     /// Records an outgoing tunnel transition from `from` to `target`.
     /// Returns `true` if this is the first time entering `target` from `from`,
     /// or `false` if the tunnel was already entered from `from`.
-    pub fn record_outgoing_tunnel(&mut self, from: &PageId, target: &PageId) -> bool {
+    pub fn record_outgoing_tunnel(
+        &mut self,
+        from: &PageId,
+        target: &PageId,
+    ) -> bool {
         match self.entry(from) {
             Entry::Occupied(mut occ) => occ.get_mut().outgoing_tunnels.insert(target.clone()),
             Entry::Vacant(vac) => {

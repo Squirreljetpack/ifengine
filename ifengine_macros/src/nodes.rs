@@ -101,7 +101,7 @@ pub(crate) fn parse_until_delimiter(input: ParseStream) -> Result<proc_macro2::T
 }
 
 pub(crate) fn parse_trailer_and_classes(
-    input: ParseStream,
+    input: ParseStream
 ) -> Result<(Option<syn::LitStr>, Vec<Expr>)> {
     let mut trailer = None;
     let mut classes = Vec::new();

@@ -10,15 +10,15 @@ name = "ifengine-cli"
 path = "src/main.rs"
 
 [dependencies]
+chant = { path = "../story/chant", features = ["serde"] }
+clap = { version = "4", features = ["derive", "env"] }
+forest = { path = "../story/forest", features = ["serde"] }
 ifengine = { path = "../ifengine", features = ["macros", "serde"] }
 ifengine_core = { path = "../ifengine_core", features = ["serde"] }
-chant = { path = "../story/chant", features = ["serde"] }
-forest = { path = "../story/forest", features = ["serde"] }
 saltwrack = { path = "../story/saltwrack", features = ["serde"] }
-test_story = { path = "../story/test_story", features = ["serde"] }
-clap = { version = "4", features = ["derive", "env"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
+test_story = { path = "../story/test_story", features = ["serde"] }
 
 [lints]
 workspace = true

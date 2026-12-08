@@ -36,12 +36,12 @@ graph TD
 
 ### Crate Roles
 
-| Crate | Responsibility |
-| :--- | :--- |
-| [`ifengine_core`](ifengine_core) | Foundation crate containing pure engine data models, history stacks, the [`Game`](ifengine_core/src/core/game.rs) object, [`PageState`](ifengine_core/src/core/page_state.rs), [`View`](ifengine_core/src/view/mod.rs) tree, simulation runner, and declarative navigation macros. Has zero dependencies on proc-macros. |
-| [`ifengine_macros`](ifengine_macros) | Procedural macro library implementing `#[ifview]`, element builders (`s!`, `l!`), choice constructs (`choice!`, `mchoice!`, `dchoice!`, `alts!`), and state operations (`get!`, `set!`, `click!`, `paragraph!`). Directly depends on `ifengine_core` to resolve documentation links and type bindings without cycles. |
-| [`ifengine`](ifengine) | Facade crate. Re-exports core types (`Game`, `Action`, `View`, `GameError`, `SimEnd`), the page attribute `#[ifview]`, and groups all interactive macros and elements under [`ifengine::elements`](ifengine/src/lib.rs). |
-| [`ifengine_egui`](egui) | Frontend application using [egui](https://github.com/emilk/egui) that renders `View` objects into immediate-mode GUI components and visualizes story simulation graphs. |
+| Crate                                | Responsibility                                                                                                                                                                                                                                                                                                           |
+| :----------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`ifengine_core`](ifengine_core)     | Foundation crate containing pure engine data models, history stacks, the [`Game`](ifengine_core/src/core/game.rs) object, [`PageState`](ifengine_core/src/core/page_state.rs), [`View`](ifengine_core/src/view/mod.rs) tree, simulation runner, and declarative navigation macros. Has zero dependencies on proc-macros. |
+| [`ifengine_macros`](ifengine_macros) | Procedural macro library implementing `#[ifview]`, element builders (`s!`, `l!`), choice constructs (`choice!`, `mchoice!`, `dchoice!`, `alts!`), and state operations (`get!`, `set!`, `click!`, `paragraph!`). Directly depends on `ifengine_core` to resolve documentation links and type bindings without cycles.    |
+| [`ifengine`](ifengine)               | Facade crate. Re-exports core types (`Game`, `Action`, `View`, `GameError`, `SimEnd`), the page attribute `#[ifview]`, and groups all interactive macros and elements under [`ifengine::elements`](ifengine/src/lib.rs).                                                                                                 |
+| [`ifengine_egui`](egui)              | Frontend application using [egui](https://github.com/emilk/egui) that renders `View` objects into immediate-mode GUI components and visualizes story simulation graphs.                                                                                                                                                  |
 
 ---
 
@@ -157,6 +157,7 @@ classDiagram
 ### Inherent Attributes on Spans and Lines
 
 A `Span` carries:
+
 - **`id: Option<PageKey>`**: A stable 64-bit key generated deterministically at call sites via `s!` and `l!`.
 - **`classes: Vec<String>`**: CSS-like class identifiers set via `.cls("name")` or `.classes(["a", "b"])`.
 - **`style: HashMap<String, String>`**: Inline style properties (e.g. `color`, `font-size`) set via `.style("color", "#ff0000")`.
@@ -165,6 +166,7 @@ A `Span` carries:
 - **`prose: bool`**: Whether the text passes through [`default_prose`](ifengine_core/src/utils/prose.rs), which sets curly quotes, em dashes and ellipses. Enabled by default, cleared by `without_prose`.
 
 A `Line` carries:
+
 - **`classes: Vec<String>`**: Class identifiers extended onto every span in the line.
 - **`join_with_spaces: bool`**: Whether [`Line::resolve`](ifengine_core/src/view/line.rs) inserts a space between spans that would otherwise run together. Cleared by [`Line::trim`](ifengine_core/src/view/line.rs), which also trims the line's edges.
 
@@ -236,13 +238,13 @@ Keys are formatted as 64-bit integers split into four 16-bit segments:
 
 All macros expand into standard Rust code interacting with `__ifengine_page_state` and `__ifengine_game`:
 
-| Module | Contents |
-| :--- | :--- |
-| [`view.rs`](ifengine_macros/src/view.rs) | `#[ifview]` attribute (wraps user `fn(&mut C)` into `fn(&mut Game<C>) -> Response`), `img!`, `h!`, `hr!`, `paragraphs!`, `EMBED!`, `YIELD!`, `extend!`. |
+| Module                                           | Contents                                                                                                                                                         |
+| :----------------------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`view.rs`](ifengine_macros/src/view.rs)         | `#[ifview]` attribute (wraps user `fn(&mut C)` into `fn(&mut Game<C>) -> Response`), `img!`, `h!`, `hr!`, `paragraphs!`, `EMBED!`, `YIELD!`, `extend!`.          |
 | [`elements.rs`](ifengine_macros/src/elements.rs) | Basic element constructors: `s!`, `l!`, `link!`, `tun!`, `back!`, `alts!`, `click!`. Automatically attach call-site keys via `__ifengine_page_state.auto_key()`. |
-| [`choices.rs`](ifengine_macros/src/choices.rs) | Interactive branching DSL: `choice!`, `mchoice!`, `dynamic_choice!`, `dchoice!`, `paragraph!`, and in-place `replace!`. |
-| [`state.rs`](ifengine_macros/src/state.rs) | Direct key read/write/mask operations (`get!`, `set!`, `read_key_mask!`), one-shot blocks (`once!`), and tag management (`tag!`, `untag!`). |
-| [`nodes.rs`](ifengine_macros/src/nodes.rs) | Common syn parsing AST nodes (`MaybeKey`, `LineArgs`, `ParagraphArgs`, `KeyExpr`, `ExprAndOptional`) and the `::` class/render-data trailer parser. |
+| [`choices.rs`](ifengine_macros/src/choices.rs)   | Interactive branching DSL: `choice!`, `mchoice!`, `dynamic_choice!`, `dchoice!`, `paragraph!`, and in-place `replace!`.                                          |
+| [`state.rs`](ifengine_macros/src/state.rs)       | Direct key read/write/mask operations (`get!`, `set!`, `read_key_mask!`), one-shot blocks (`once!`), and tag management (`tag!`, `untag!`).                      |
+| [`nodes.rs`](ifengine_macros/src/nodes.rs)       | Common syn parsing AST nodes (`MaybeKey`, `LineArgs`, `ParagraphArgs`, `KeyExpr`, `ExprAndOptional`) and the `::` class/render-data trailer parser.              |
 
 ---
 
@@ -271,6 +273,7 @@ flowchart TD
 ```
 
 ### Simulation Capabilities
+
 - **Dead-end & End State Detection**: Identifies terminal states (`SimEnd::TunnelExit`, `SimEnd::Custom`, errors).
 - **Reachability & Min-Depth Calculation**: Measures shortest path depths to each story passage.
 - **Cycle Bounding via Tunnels**: Grouping subroutines into tunnels guarantees termination while exploring non-trivial loops.
@@ -281,6 +284,7 @@ flowchart TD
 ## 8. Frontend Interface & Decoupling
 
 The engine is completely decoupled from any specific windowing or UI system. A frontend only needs to:
+
 1. Initialize `Game<C>` with the entry page (`Game!(story::start_page)`).
 2. Call `game.view()` to receive a `View`.
 3. Render `Object` variants (displaying text, formatting choices, applying styles).

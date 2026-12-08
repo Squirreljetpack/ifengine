@@ -44,7 +44,10 @@ pub enum Object {
 }
 
 impl std::hash::Hash for Object {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+    fn hash<H: std::hash::Hasher>(
+        &self,
+        state: &mut H,
+    ) {
         std::mem::discriminant(self).hash(state);
         match self {
             Object::Paragraph(line, render_data) => {
@@ -109,7 +112,10 @@ pub struct StampedObject {
 }
 
 impl std::hash::Hash for StampedObject {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+    fn hash<H: std::hash::Hasher>(
+        &self,
+        state: &mut H,
+    ) {
         self.id.hash(state);
         self.object.hash(state);
     }
@@ -120,7 +126,10 @@ impl StampedObject {
         Self { id: None, object }
     }
 
-    pub fn with_id(mut self, id: PageKey) -> Self {
+    pub fn with_id(
+        mut self,
+        id: PageKey,
+    ) -> Self {
         self.id = Some(id);
         self
     }

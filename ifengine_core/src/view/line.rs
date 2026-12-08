@@ -1,11 +1,11 @@
-use bitflags::bitflags;
-use std::borrow::Cow;
-use std::collections::HashMap;
-use std::ops::{Add, AddAssign, Sub, SubAssign};
 use crate::{
     Action, Actions, PageKey,
     utils::{join, prose},
 };
+use bitflags::bitflags;
+use std::borrow::Cow;
+use std::collections::HashMap;
+use std::ops::{Add, AddAssign, Sub, SubAssign};
 
 /// Abstract span. Similar in principle to an HTML element/egui TextFormat.
 #[derive(Debug, Clone, Default)]
@@ -72,24 +72,37 @@ impl Span {
         }
     }
 
-    pub fn with_id(mut self, id: PageKey) -> Self {
+    pub fn with_id(
+        mut self,
+        id: PageKey,
+    ) -> Self {
         if self.id.is_none() {
             self.id = Some(id);
         }
         self
     }
 
-    pub fn cls(mut self, class: impl Into<String>) -> Self {
+    pub fn cls(
+        mut self,
+        class: impl Into<String>,
+    ) -> Self {
         self.classes.push(class.into());
         self
     }
 
-    pub fn classes(mut self, classes: impl IntoIterator<Item = impl Into<String>>) -> Self {
+    pub fn classes(
+        mut self,
+        classes: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
         self.classes.extend(classes.into_iter().map(Into::into));
         self
     }
 
-    pub fn style(mut self, key: impl Into<String>, value: impl Into<String>) -> Self {
+    pub fn style(
+        mut self,
+        key: impl Into<String>,
+        value: impl Into<String>,
+    ) -> Self {
         self.style.insert(key.into(), value.into());
         self
     }
@@ -104,7 +117,10 @@ impl Span {
         self
     }
 
-    pub fn as_variant(mut self, variant: SpanVariant) -> Self {
+    pub fn as_variant(
+        mut self,
+        variant: SpanVariant,
+    ) -> Self {
         self.variant = variant;
         self
     }
@@ -115,12 +131,18 @@ impl Span {
         self
     }
 
-    pub fn with_action(mut self, action: impl Into<Action>) -> Self {
+    pub fn with_action(
+        mut self,
+        action: impl Into<Action>,
+    ) -> Self {
         self.action.push(action.into());
         self
     }
 
-    pub fn with_actions(mut self, actions: impl IntoIterator<Item = Action>) -> Self {
+    pub fn with_actions(
+        mut self,
+        actions: impl IntoIterator<Item = Action>,
+    ) -> Self {
         self.action.extend(actions);
         self
     }
@@ -135,7 +157,10 @@ impl Span {
         !self.action.is_empty()
     }
 
-    pub fn with_text(mut self, text: String) -> Self {
+    pub fn with_text(
+        mut self,
+        text: String,
+    ) -> Self {
         self.content = text;
         self
     }
@@ -168,7 +193,10 @@ impl Span {
 }
 
 impl std::hash::Hash for Span {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+    fn hash<H: std::hash::Hasher>(
+        &self,
+        state: &mut H,
+    ) {
         self.content.hash(state);
     }
 }
@@ -246,12 +274,18 @@ impl Line {
         }
     }
 
-    pub fn cls(mut self, class: impl Into<String>) -> Self {
+    pub fn cls(
+        mut self,
+        class: impl Into<String>,
+    ) -> Self {
         self.classes.push(class.into());
         self
     }
 
-    pub fn classes(mut self, classes: impl IntoIterator<Item = impl Into<String>>) -> Self {
+    pub fn classes(
+        mut self,
+        classes: impl IntoIterator<Item = impl Into<String>>,
+    ) -> Self {
         self.classes.extend(classes.into_iter().map(Into::into));
         self
     }
@@ -294,13 +328,19 @@ impl Line {
         self
     }
 
-    pub fn push(&mut self, span: impl Into<Span>) {
+    pub fn push(
+        &mut self,
+        span: impl Into<Span>,
+    ) {
         self.spans.push(span.into());
     }
 
     /// Ensures the line begins and ends with spans containing `id` by inserting
     /// empty delimiter spans if needed, framing the group boundary.
-    pub fn delimit_group(mut self, id: PageKey) -> Self {
+    pub fn delimit_group(
+        mut self,
+        id: PageKey,
+    ) -> Self {
         if self.spans.first().and_then(|s| s.id) != Some(id) {
             self.spans.insert(0, Span::new("").with_id(id));
         }
@@ -329,7 +369,10 @@ impl Line {
     }
 
     /// Subtracts a string suffix from the line, truncating or popping trailing spans.
-    pub fn sub_str(&mut self, rhs: &str) {
+    pub fn sub_str(
+        &mut self,
+        rhs: &str,
+    ) {
         if rhs.is_empty() {
             return;
         }
@@ -403,7 +446,10 @@ impl Line {
     }
 
     /// Clears actions on inner spans that satisfy the given predicate.
-    pub fn clear_actions(&mut self, mut predicate: impl FnMut(&Span) -> bool) -> &mut Self {
+    pub fn clear_actions(
+        &mut self,
+        mut predicate: impl FnMut(&Span) -> bool,
+    ) -> &mut Self {
         for span in &mut self.spans {
             if predicate(span) {
                 span.action.clear();
@@ -414,7 +460,10 @@ impl Line {
 }
 
 impl std::hash::Hash for Line {
-    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+    fn hash<H: std::hash::Hasher>(
+        &self,
+        state: &mut H,
+    ) {
         for span in &self.spans {
             match span.id {
                 Some(id) => {
@@ -576,7 +625,10 @@ impl<T: Into<Line>> FromIterator<T> for Line {
 
 impl<T: Into<Line>> Add<T> for Line {
     type Output = Self;
-    fn add(mut self, rhs: T) -> Self {
+    fn add(
+        mut self,
+        rhs: T,
+    ) -> Self {
         let mut line = rhs.into();
         self.join_with_spaces &= line.join_with_spaces;
         if !line.classes.is_empty() {
@@ -591,20 +643,29 @@ impl<T: Into<Line>> Add<T> for Line {
 
 impl<T: Into<Line>> Add<T> for Span {
     type Output = Line;
-    fn add(self, rhs: T) -> Line {
+    fn add(
+        self,
+        rhs: T,
+    ) -> Line {
         Line::from(self) + rhs
     }
 }
 
 impl<T: Into<Line>> Add<T> for &Span {
     type Output = Line;
-    fn add(self, rhs: T) -> Line {
+    fn add(
+        self,
+        rhs: T,
+    ) -> Line {
         Line::from(self) + rhs
     }
 }
 
 impl<T: Into<Line>> AddAssign<T> for Line {
-    fn add_assign(&mut self, rhs: T) {
+    fn add_assign(
+        &mut self,
+        rhs: T,
+    ) {
         let mut line = rhs.into();
         self.join_with_spaces &= line.join_with_spaces;
         if !line.classes.is_empty() {
@@ -617,7 +678,10 @@ impl<T: Into<Line>> AddAssign<T> for Line {
 }
 
 impl<T: Into<Line>> Extend<T> for Line {
-    fn extend<I: IntoIterator<Item = T>>(&mut self, iter: I) {
+    fn extend<I: IntoIterator<Item = T>>(
+        &mut self,
+        iter: I,
+    ) {
         for item in iter {
             let mut line = item.into();
             self.join_with_spaces &= line.join_with_spaces;
@@ -633,7 +697,10 @@ impl<T: Into<Line>> Extend<T> for Line {
 
 impl Sub<&str> for Line {
     type Output = Self;
-    fn sub(mut self, rhs: &str) -> Self {
+    fn sub(
+        mut self,
+        rhs: &str,
+    ) -> Self {
         self.sub_str(rhs);
         self
     }
@@ -641,7 +708,10 @@ impl Sub<&str> for Line {
 
 impl Sub<String> for Line {
     type Output = Self;
-    fn sub(mut self, rhs: String) -> Self {
+    fn sub(
+        mut self,
+        rhs: String,
+    ) -> Self {
         self.sub_str(&rhs);
         self
     }
@@ -649,7 +719,10 @@ impl Sub<String> for Line {
 
 impl Sub<&String> for Line {
     type Output = Self;
-    fn sub(mut self, rhs: &String) -> Self {
+    fn sub(
+        mut self,
+        rhs: &String,
+    ) -> Self {
         self.sub_str(rhs.as_str());
         self
     }
@@ -657,7 +730,10 @@ impl Sub<&String> for Line {
 
 impl Sub<char> for Line {
     type Output = Self;
-    fn sub(mut self, rhs: char) -> Self {
+    fn sub(
+        mut self,
+        rhs: char,
+    ) -> Self {
         let mut buf = [0u8; 4];
         self.sub_str(rhs.encode_utf8(&mut buf));
         self
@@ -666,7 +742,10 @@ impl Sub<char> for Line {
 
 impl Sub<Line> for Line {
     type Output = Self;
-    fn sub(mut self, rhs: Line) -> Self {
+    fn sub(
+        mut self,
+        rhs: Line,
+    ) -> Self {
         let rhs_raw: String = rhs.spans.iter().map(|s| s.content.as_str()).collect();
         self.sub_str(&rhs_raw);
         self
@@ -675,7 +754,10 @@ impl Sub<Line> for Line {
 
 impl Sub<&Line> for Line {
     type Output = Self;
-    fn sub(mut self, rhs: &Line) -> Self {
+    fn sub(
+        mut self,
+        rhs: &Line,
+    ) -> Self {
         let rhs_raw: String = rhs.spans.iter().map(|s| s.content.as_str()).collect();
         self.sub_str(&rhs_raw);
         self
@@ -684,7 +766,10 @@ impl Sub<&Line> for Line {
 
 impl Sub<Span> for Line {
     type Output = Self;
-    fn sub(mut self, rhs: Span) -> Self {
+    fn sub(
+        mut self,
+        rhs: Span,
+    ) -> Self {
         self.sub_str(&rhs.content);
         self
     }
@@ -692,101 +777,146 @@ impl Sub<Span> for Line {
 
 impl Sub<&Span> for Line {
     type Output = Self;
-    fn sub(mut self, rhs: &Span) -> Self {
+    fn sub(
+        mut self,
+        rhs: &Span,
+    ) -> Self {
         self.sub_str(&rhs.content);
         self
     }
 }
 
 impl SubAssign<&str> for Line {
-    fn sub_assign(&mut self, rhs: &str) {
+    fn sub_assign(
+        &mut self,
+        rhs: &str,
+    ) {
         self.sub_str(rhs);
     }
 }
 
 impl SubAssign<String> for Line {
-    fn sub_assign(&mut self, rhs: String) {
+    fn sub_assign(
+        &mut self,
+        rhs: String,
+    ) {
         self.sub_str(&rhs);
     }
 }
 
 impl SubAssign<&String> for Line {
-    fn sub_assign(&mut self, rhs: &String) {
+    fn sub_assign(
+        &mut self,
+        rhs: &String,
+    ) {
         self.sub_str(rhs.as_str());
     }
 }
 
 impl SubAssign<char> for Line {
-    fn sub_assign(&mut self, rhs: char) {
+    fn sub_assign(
+        &mut self,
+        rhs: char,
+    ) {
         let mut buf = [0u8; 4];
         self.sub_str(rhs.encode_utf8(&mut buf));
     }
 }
 
 impl SubAssign<Line> for Line {
-    fn sub_assign(&mut self, rhs: Line) {
+    fn sub_assign(
+        &mut self,
+        rhs: Line,
+    ) {
         let rhs_raw: String = rhs.spans.iter().map(|s| s.content.as_str()).collect();
         self.sub_str(&rhs_raw);
     }
 }
 
 impl SubAssign<&Line> for Line {
-    fn sub_assign(&mut self, rhs: &Line) {
+    fn sub_assign(
+        &mut self,
+        rhs: &Line,
+    ) {
         let rhs_raw: String = rhs.spans.iter().map(|s| s.content.as_str()).collect();
         self.sub_str(&rhs_raw);
     }
 }
 
 impl SubAssign<Span> for Line {
-    fn sub_assign(&mut self, rhs: Span) {
+    fn sub_assign(
+        &mut self,
+        rhs: Span,
+    ) {
         self.sub_str(&rhs.content);
     }
 }
 
 impl SubAssign<&Span> for Line {
-    fn sub_assign(&mut self, rhs: &Span) {
+    fn sub_assign(
+        &mut self,
+        rhs: &Span,
+    ) {
         self.sub_str(&rhs.content);
     }
 }
 
 impl Sub<&str> for Span {
     type Output = Line;
-    fn sub(self, rhs: &str) -> Line {
+    fn sub(
+        self,
+        rhs: &str,
+    ) -> Line {
         Line::from(self) - rhs
     }
 }
 
 impl Sub<String> for Span {
     type Output = Line;
-    fn sub(self, rhs: String) -> Line {
+    fn sub(
+        self,
+        rhs: String,
+    ) -> Line {
         Line::from(self) - rhs
     }
 }
 
 impl Sub<&String> for Span {
     type Output = Line;
-    fn sub(self, rhs: &String) -> Line {
+    fn sub(
+        self,
+        rhs: &String,
+    ) -> Line {
         Line::from(self) - rhs
     }
 }
 
 impl Sub<char> for Span {
     type Output = Line;
-    fn sub(self, rhs: char) -> Line {
+    fn sub(
+        self,
+        rhs: char,
+    ) -> Line {
         Line::from(self) - rhs
     }
 }
 
 impl Sub<&str> for &Span {
     type Output = Line;
-    fn sub(self, rhs: &str) -> Line {
+    fn sub(
+        self,
+        rhs: &str,
+    ) -> Line {
         Line::from(self.clone()) - rhs
     }
 }
 
 impl Sub<&str> for &Line {
     type Output = Line;
-    fn sub(self, rhs: &str) -> Line {
+    fn sub(
+        self,
+        rhs: &str,
+    ) -> Line {
         self.clone() - rhs
     }
 }

@@ -167,8 +167,8 @@ fn test_embed_expanded_in_interactables() {
     assert_eq!(sim_interactables[1].content(), "Child Option B");
 
     // Interact with the first choice from the parent view
-    game.interact(sim_interactables[0]).expect("interact succeeded");
+    game.interact(sim_interactables[0])
+        .expect("interact succeeded");
     let _next_view = game.view().expect("view after choice");
     assert_eq!(game.context.counter, 50);
 }
-

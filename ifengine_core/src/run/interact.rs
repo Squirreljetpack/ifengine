@@ -47,8 +47,7 @@ impl View {
             let obj = &stamped.object;
 
             match obj {
-                Object::Paragraph(line, _)
-                | Object::Note(line, _) => {
+                Object::Paragraph(line, _) | Object::Note(line, _) => {
                     for span in &line.spans {
                         if span.active() {
                             bucket.push(Interactable::Span(obj, span));
@@ -87,9 +86,7 @@ impl View {
                     continue;
                 }
 
-                Object::Image(_)
-                | Object::Break
-                | Object::Empty(_) => {
+                Object::Image(_) | Object::Break | Object::Empty(_) => {
                     // no interactables directly on this view
                 }
             }
@@ -108,7 +105,9 @@ impl View {
             .flat_map(|v| {
                 v.into_iter().filter(|e| {
                     if let Interactable::Span(_, span) = e
-                        && ((SIM && span.no_sim) || !span.active() || span.action.iter().all(|a| matches!(a, Action::None)))
+                        && ((SIM && span.no_sim)
+                            || !span.active()
+                            || span.action.iter().all(|a| matches!(a, Action::None)))
                     {
                         false
                     } else {
@@ -122,20 +121,24 @@ impl View {
 
 impl<C: GameContext> Game<C> {
     /// Applies an interaction event on the game state.
-    pub fn interact(&mut self, e: Interactable<'_>) -> Result<(), GameError> {
+    pub fn interact(
+        &mut self,
+        e: Interactable<'_>,
+    ) -> Result<(), GameError> {
         match e {
             Interactable::Choice(key, _, index) => {
                 self.handle_choice(*key, index);
                 Ok(())
             }
-            Interactable::Span(_, s) => {
-                self.handle_action(s.action.clone()).map(|_| {})
-            }
+            Interactable::Span(_, s) => self.handle_action(s.action.clone()).map(|_| {}),
         }
     }
 
     /// Forks the game state for each interactable in the view and applies it.
-    pub fn interact_all<F>(&self, view: View) -> Vec<Result<Self, GameError>> {
+    pub fn interact_all<F>(
+        &self,
+        view: View,
+    ) -> Vec<Result<Self, GameError>> {
         view.interactables_flat::<true>()
             .into_iter()
             .map(|e| {

@@ -2,14 +2,14 @@
 name = "ifengine"
 version = "0.2.0"
 authors = ["Squirreljetpack"]
+categories = ["development-tools", "game-development"] #  "game‑engines", not accepted
 edition = "2024"
 include = ["LICENSE-APACHE", "LICENSE-MIT", "**/*.rs", "Cargo.toml"]
-description = "Interactive fiction library"
-license = "MIT OR Apache-2.0"
-repository = "https://github.com/Squirreljetpack/ifengine"
-readme = "README.md"
 keywords = ["engine", "game", "macro", "rust"]
-categories = ["development-tools", "game-development"] #  "game‑engines", not accepted
+license = "MIT OR Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/Squirreljetpack/ifengine"
+description = "Interactive fiction library"
 
 [package.metadata.docs.rs]
 all-features = true
@@ -18,9 +18,9 @@ all-features = true
 workspace = true
 
 [dependencies]
-inventory = "0.3"
 ifengine_core = { version = "0.2.0", path = "../ifengine_core" }
 ifengine_macros = { version = "0.2.0", path = "../ifengine_macros", optional = true }
+inventory = "0.3"
 
 [features]
 default = ["macros"]
@@ -28,4 +28,3 @@ macros = ["dep:ifengine_macros"]
 serde = ["ifengine_core/serde"]
 rand = ["ifengine_core/rand"]
 utils = ["ifengine_core/utils"]
-

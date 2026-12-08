@@ -4,73 +4,91 @@
    ========================================================================== */
 
 :root {
-    --color-backdrop: #1A1B1D;
-    --color-page-bg: #1A1B1D;
-    --color-text: #F1F3F5;
-    --color-text-dim: #ADB5BD;
-    --color-text-muted: #868E96;
-    --color-link: #F1F3F5;
-    --color-link-hover: #FFFFFF;
-    --color-link-active: #CED4DA;
-    --color-border: #2C2E33;
-    --font-serif: "Iowan Old Style", "Constantia", "Georgia", "Cambria", "Times New Roman", serif;
-    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
-    --page-width: 44rem;
-    --passage-gap: 1.35rem;
+  --color-backdrop: #1a1b1d;
+  --color-page-bg: #1a1b1d;
+  --color-text: #f1f3f5;
+  --color-text-dim: #adb5bd;
+  --color-text-muted: #868e96;
+  --color-link: #f1f3f5;
+  --color-link-hover: #ffffff;
+  --color-link-active: #ced4da;
+  --color-border: #2c2e33;
+  --font-serif:
+    "Iowan Old Style",
+    "Constantia",
+    "Georgia",
+    "Cambria",
+    "Times New Roman",
+    serif;
+  --font-sans:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    Oxygen-Sans,
+    Ubuntu,
+    Cantarell,
+    "Helvetica Neue",
+    sans-serif;
+  --page-width: 44rem;
+  --passage-gap: 1.35rem;
 
-    /* Page transitions: full-page fade timings, read back by the Rust timer scheduler */
-    --page-transition-out-duration: 0.6s;
-    --page-transition-out-timing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    --page-transition-in-duration: 0.4s;
-    --page-transition-in-timing: linear;
+  /* Page transitions: full-page fade timings, read back by the Rust timer scheduler */
+  --page-transition-out-duration: 0.6s;
+  --page-transition-out-timing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --page-transition-in-duration: 0.4s;
+  --page-transition-in-timing: linear;
 
-    /* Primary View Transitions (same-page interactions)
-       Timing sequence for same-page interactions:
-       1. Fade-Out
-       2. Reflow / Cross-Fade: Morphed, state-changed, or repositioned elements).
-       3. Fade-In */
-    --primary-fade-out-duration: 0.7s;
-    --primary-fade-out-timing: cubic-bezier(0.33, 0.15, 0.6, 0.9);
-    --primary-reflow-offset: 0.4s; /* delay before reflow/crossfade begins */
-    --primary-reflow-duration: 0.5s; /* duration of reflow/crossfade */
-    --primary-reflow-timing: cubic-bezier(0.33, 0.15, 0.6, 0.9);
-    --primary-in-delay: var(--primary-fade-out-duration, 0.7s); /* entrance begins as the departing copy clears */
-    --primary-block-in-delay: 1.1s; /* whole blocks wait out the reflow before entering */
-    --primary-fade-in-offset: var(--primary-in-delay, 0.7s);
-    --primary-fade-in-duration: 0.6s;
-    --primary-fade-in-timing: linear;
+  /* Primary View Transitions (same-page interactions)
+     Timing sequence for same-page interactions:
+     1. Fade-Out
+     2. Reflow / Cross-Fade: Morphed, state-changed, or repositioned elements).
+     3. Fade-In */
+  --primary-fade-out-duration: 0.7s;
+  --primary-fade-out-timing: cubic-bezier(0.33, 0.15, 0.6, 0.9);
+  --primary-reflow-offset: 0.4s; /* delay before reflow/crossfade begins */
+  --primary-reflow-duration: 0.5s; /* duration of reflow/crossfade */
+  --primary-reflow-timing: cubic-bezier(0.33, 0.15, 0.6, 0.9);
+  --primary-in-delay: var(
+    --primary-fade-out-duration,
+    0.7s
+  ); /* entrance begins as the departing copy clears */
+  --primary-block-in-delay: 1.1s; /* whole blocks wait out the reflow before entering */
+  --primary-fade-in-offset: var(--primary-in-delay, 0.7s);
+  --primary-fade-in-duration: 0.6s;
+  --primary-fade-in-timing: linear;
 
-    /* Secondary View Transitions (delayed entrance/exit batches after page transitions)
-       All animations in a secondary batch start simultaneously at 0s with no stagger:
-       - Reflow / Cross-Fades run at batch reflow duration (--secondary-duration)
-       - Entering fades run at batch reflow duration (--secondary-duration)
-       - Departing fades run at batch reflow duration (--secondary-duration)
-       Whole batch settles together as one harmonious movement. */
-    /* Secondary-reflow-duration is the baseline for the secondary transition duration, while secondary-duration is set as a dynamically override if STRETCH_SECONDARY_TO_AUTHORED_FADE is enabled and a story item declares an authored fade duration longer than the baseline */
-    --secondary-reflow-duration: 1.3s;
-    --secondary-reflow-timing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    /* Default fade duration for "in"/"out" classes without an explicit duration suffix */
-    --default-fade-in: 1.3s;
-    --default-fade-out: 1.3s;
+  /* Secondary View Transitions (delayed entrance/exit batches after page transitions)
+     All animations in a secondary batch start simultaneously at 0s with no stagger:
+     - Reflow / Cross-Fades run at batch reflow duration (--secondary-duration)
+     - Entering fades run at batch reflow duration (--secondary-duration)
+     - Departing fades run at batch reflow duration (--secondary-duration)
+     Whole batch settles together as one harmonious movement. */
+  /* Secondary-reflow-duration is the baseline for the secondary transition duration, while secondary-duration is set as a dynamically override if STRETCH_SECONDARY_TO_AUTHORED_FADE is enabled and a story item declares an authored fade duration longer than the baseline */
+  --secondary-reflow-duration: 1.3s;
+  --secondary-reflow-timing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  /* Default fade duration for "in"/"out" classes without an explicit duration suffix */
+  --default-fade-in: 1.3s;
+  --default-fade-out: 1.3s;
 }
 
 * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html, body {
-    background-color: var(--color-backdrop);
-    color: var(--color-text);
-    font-family: var(--font-serif);
-    font-size: 19px;
-    line-height: 1.75;
-    min-height: 100vh;
-    min-height: 100dvh;
-    scrollbar-gutter: stable;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  background-color: var(--color-backdrop);
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-size: 19px;
+  line-height: 1.75;
+  min-height: 100vh;
+  min-height: 100dvh;
+  scrollbar-gutter: stable;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* --------------------------------------------------------------------------
@@ -78,26 +96,26 @@ html, body {
    -------------------------------------------------------------------------- */
 
 #backdrop {
-    display: flex;
-    justify-content: center;
-    align-items: stretch;
-    min-height: 100vh;
-    min-height: 100dvh;
-    width: 100%;
-    background-color: var(--color-backdrop);
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  background-color: var(--color-backdrop);
 }
 
 #page {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    max-width: var(--page-width);
-    min-height: 100vh;
-    min-height: 100dvh;
-    padding: 1.25rem 2rem 1rem;
-    row-gap: 1.5rem;
-    position: relative;
-    box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: var(--page-width);
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1.25rem 2rem 1rem;
+  row-gap: 1.5rem;
+  position: relative;
+  box-sizing: border-box;
 }
 
 /* --------------------------------------------------------------------------
@@ -105,65 +123,65 @@ html, body {
    -------------------------------------------------------------------------- */
 
 .passage-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-family: var(--font-sans);
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-text-muted);
-    min-height: 1.2rem;
-    margin-bottom: 0;
-    transition: border-color 0.2s ease;
-    flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  min-height: 1.2rem;
+  margin-bottom: 0;
+  transition: border-color 0.2s ease;
+  flex-shrink: 0;
 }
 
 .header-has-content {
-    border-bottom: 1px solid var(--color-border);
-    padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: 0.5rem;
 }
 
 .header-empty {
-    display: none !important;
-    min-height: 0 !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: none !important;
+  display: none !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
 }
 
 .header-section {
-    flex: 1;
+  flex: 1;
 }
 
 .header-left {
-    text-align: left;
+  text-align: left;
 }
 
 .header-center {
-    text-align: center;
+  text-align: center;
 }
 
 .header-right {
-    text-align: right;
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 0.75rem;
+  text-align: right;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem;
 }
 
 .header-action-link {
-    color: var(--color-text-muted);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    text-decoration: none;
-    transition: color 0.15s ease;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: color 0.15s ease;
 }
 
 .header-action-link:hover {
-    color: var(--color-text);
+  color: var(--color-text);
 }
 
 /* --------------------------------------------------------------------------
@@ -171,49 +189,49 @@ html, body {
    -------------------------------------------------------------------------- */
 
 .passage-article {
-    display: flow-root;
-    margin-top: auto;
-    margin-bottom: auto;
-    white-space: pre-wrap;
+  display: flow-root;
+  margin-top: auto;
+  margin-bottom: auto;
+  white-space: pre-wrap;
 }
 
 .passage-paragraph {
-    margin-top: var(--passage-gap);
-    word-break: break-word;
-    white-space: pre-wrap;
+  margin-top: var(--passage-gap);
+  word-break: break-word;
+  white-space: pre-wrap;
 }
 
 .passage-paragraph[data-render="choice"] {
-    margin-top: 0.6rem;
-    line-height: 1.6;
+  margin-top: 0.6rem;
+  line-height: 1.6;
 }
 
 .passage-paragraph:has(> .passage-line:empty),
 .passage-paragraph:has(> .passage-line.delayed-hidden),
 .passage-text:has(> .passage-line.delayed-hidden) {
-    margin: 0 !important;
-    padding: 0 !important;
-    min-height: 0 !important;
-    height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  height: 0 !important;
 }
 
 .passage-text {
-    margin: 0;
-    white-space: pre-wrap;
+  margin: 0;
+  white-space: pre-wrap;
 }
 
 .passage-embed {
-    display: block;
-    margin: 0;
+  display: block;
+  margin: 0;
 }
 
 .passage-line {
-    display: inline;
-    white-space: pre-wrap;
+  display: inline;
+  white-space: pre-wrap;
 }
 
 .passage-inline-group {
-    display: inline;
+  display: inline;
 }
 
 /* --------------------------------------------------------------------------
@@ -221,13 +239,13 @@ html, body {
    -------------------------------------------------------------------------- */
 
 .passage-heading {
-    color: #FFFFFF;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: 0.04em;
-    margin-top: 1.6rem;
-    margin-bottom: 0.8rem;
-    white-space: pre-wrap;
+  color: #ffffff;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.04em;
+  margin-top: 1.6rem;
+  margin-bottom: 0.8rem;
+  white-space: pre-wrap;
 }
 
 .passage-heading + .passage-paragraph,
@@ -235,15 +253,43 @@ html, body {
 .passage-heading + .choice-container,
 .passage-heading + .passage-image-wrapper,
 .passage-heading + .passage-note {
-    margin-top: 0;
+  margin-top: 0;
 }
 
-h1.passage-heading { font-size: 2.1rem; margin-top: 2.2rem; margin-bottom: 1.4rem; }
-h2.passage-heading { font-size: 1.7rem; margin-top: 1.9rem; margin-bottom: 1.1rem; }
-h3.passage-heading { font-size: 1.4rem; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 1.6rem; margin-bottom: 0.9rem; }
-h4.passage-heading { font-size: 1.2rem; margin-top: 1.4rem; margin-bottom: 0.7rem; }
-h5.passage-heading { font-size: 1.05rem; margin-top: 1.2rem; margin-bottom: 0.5rem; }
-h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(--color-text-dim); margin-top: 1.1rem; margin-bottom: 0.4rem; }
+h1.passage-heading {
+  font-size: 2.1rem;
+  margin-top: 2.2rem;
+  margin-bottom: 1.4rem;
+}
+h2.passage-heading {
+  font-size: 1.7rem;
+  margin-top: 1.9rem;
+  margin-bottom: 1.1rem;
+}
+h3.passage-heading {
+  font-size: 1.4rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-top: 1.6rem;
+  margin-bottom: 0.9rem;
+}
+h4.passage-heading {
+  font-size: 1.2rem;
+  margin-top: 1.4rem;
+  margin-bottom: 0.7rem;
+}
+h5.passage-heading {
+  font-size: 1.05rem;
+  margin-top: 1.2rem;
+  margin-bottom: 0.5rem;
+}
+h6.passage-heading {
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  color: var(--color-text-dim);
+  margin-top: 1.1rem;
+  margin-bottom: 0.4rem;
+}
 
 /* --------------------------------------------------------------------------
    Links & Interactivity
@@ -251,14 +297,14 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
 
 .passage-link,
 .passage-action {
-    color: var(--color-link);
-    cursor: pointer;
-    background: none;
-    border: none;
-    font: inherit;
-    padding: 0;
-    display: inline;
-    transition: color 0.15s ease, text-decoration-color 0.15s ease;
+  color: var(--color-link);
+  cursor: pointer;
+  background: none;
+  border: none;
+  font: inherit;
+  padding: 0;
+  display: inline;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
 /* Underlines cover the text run only, so punctuation framing a link or an
@@ -267,40 +313,40 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
 .passage-action .span-text,
 .passage-link-static .span-text,
 .span-underline .span-text {
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    transition: text-decoration-color 0.15s ease;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease;
 }
 
 .passage-link:hover,
 .passage-link:focus,
 .passage-action:hover,
 .passage-action:focus {
-    color: var(--color-link-hover);
+  color: var(--color-link-hover);
 }
 
 .passage-link:hover .span-text,
 .passage-link:focus .span-text,
 .passage-action:hover .span-text,
 .passage-action:focus .span-text {
-    text-decoration-color: var(--color-link-hover);
+  text-decoration-color: var(--color-link-hover);
 }
 
 .passage-link:active,
 .passage-action:active {
-    color: var(--color-link-active);
+  color: var(--color-link-active);
 }
 
 .passage-link-static {
-    color: var(--color-link);
+  color: var(--color-link);
 }
 
 .variant-muted {
-    color: var(--color-text-muted);
+  color: var(--color-text-muted);
 }
 
 .variant-secondary {
-    color: var(--color-text-dim);
+  color: var(--color-text-dim);
 }
 
 /* --------------------------------------------------------------------------
@@ -309,8 +355,8 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
 
 .center,
 .text-center {
-    display: block;
-    text-align: center;
+  display: block;
+  text-align: center;
 }
 
 /* --------------------------------------------------------------------------
@@ -318,57 +364,57 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
    -------------------------------------------------------------------------- */
 
 .choice-container {
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    margin-top: var(--passage-gap);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: var(--passage-gap);
 }
 
 .choice-item {
-    font-family: inherit;
-    font-size: inherit;
-    color: var(--color-text);
-    text-align: left;
-    line-height: 1.6;
-    background: transparent;
-    border: none;
-    white-space: pre-wrap;
+  font-family: inherit;
+  font-size: inherit;
+  color: var(--color-text);
+  text-align: left;
+  line-height: 1.6;
+  background: transparent;
+  border: none;
+  white-space: pre-wrap;
 }
 
 .choice-item:has(.delayed-hidden) {
-    display: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
+  display: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .choice-button {
-    cursor: pointer;
-    width: 100%;
-    background: none;
-    border: none;
-    padding: 0;
-    font: inherit;
-    color: var(--color-link);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    transition: color 0.15s ease;
-    white-space: pre-wrap;
+  cursor: pointer;
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+  white-space: pre-wrap;
 }
 
 .choice-button:hover,
 .choice-button:focus {
-    color: var(--color-link-hover);
+  color: var(--color-link-hover);
 }
 
 .choice-button:active {
-    color: var(--color-link-active);
+  color: var(--color-link-active);
 }
 
 .choice-item-inline {
-    border-left: none;
-    background: transparent;
-    padding-left: 0;
-    cursor: pointer;
+  border-left: none;
+  background: transparent;
+  padding-left: 0;
+  cursor: pointer;
 }
 
 /* --------------------------------------------------------------------------
@@ -376,72 +422,72 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
    -------------------------------------------------------------------------- */
 
 .passage-image-wrapper {
-    margin-top: var(--passage-gap);
-    text-align: center;
+  margin-top: var(--passage-gap);
+  text-align: center;
 }
 
 .passage-image {
-    max-width: 100%;
-    height: auto;
-    border-radius: 4px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+  max-width: 100%;
+  height: auto;
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
 }
 
 .image-action-button {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
 }
 
 .passage-break {
-    border: none;
-    text-align: center;
-    margin: 2.25rem 0;
+  border: none;
+  text-align: center;
+  margin: 2.25rem 0;
 }
 
 .passage-break::after {
-    content: "*  *  *";
-    display: block;
-    color: var(--color-text-muted);
-    letter-spacing: 0.4em;
-    font-size: 1.1rem;
+  content: "*  *  *";
+  display: block;
+  color: var(--color-text-muted);
+  letter-spacing: 0.4em;
+  font-size: 1.1rem;
 }
 
 .passage-empty {
-    width: 100%;
+  width: 100%;
 }
 
 .passage-dialogue {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    column-gap: 0.85rem;
-    align-items: first baseline;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.85rem;
+  align-items: first baseline;
 }
 
 .dialogue-speaker {
-    font-weight: 600;
-    font-family: var(--font-sans);
-    font-size: 0.88em;
-    letter-spacing: 0.05em;
-    color: var(--color-text-dim);
-    user-select: none;
-    white-space: nowrap;
+  font-weight: 600;
+  font-family: var(--font-sans);
+  font-size: 0.88em;
+  letter-spacing: 0.05em;
+  color: var(--color-text-dim);
+  user-select: none;
+  white-space: nowrap;
 }
 
 .dialogue-speaker::after {
-    content: ":";
+  content: ":";
 }
 
 .passage-note {
-    margin-top: 1rem;
-    padding: 0.75rem 1.25rem;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px dashed var(--color-border);
-    border-radius: 4px;
-    font-size: 0.95rem;
-    color: var(--color-text-dim);
-    white-space: pre-wrap;
+  margin-top: 1rem;
+  padding: 0.75rem 1.25rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px dashed var(--color-border);
+  border-radius: 4px;
+  font-size: 0.95rem;
+  color: var(--color-text-dim);
+  white-space: pre-wrap;
 }
 
 /* --------------------------------------------------------------------------
@@ -449,57 +495,57 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
    -------------------------------------------------------------------------- */
 
 .passage-footer {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-top: 1.5rem;
-    padding-top: 0.5rem;
-    padding-bottom: 0.25rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
-    font-family: var(--font-sans);
-    font-size: 0.65rem;
-    line-height: 1.2;
-    letter-spacing: 0.04em;
-    color: rgba(255, 255, 255, 0.25);
-    flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.5rem;
+  padding-top: 0.5rem;
+  padding-bottom: 0.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: var(--font-sans);
+  font-size: 0.65rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.25);
+  flex-shrink: 0;
 }
 
 .footer-left {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
 }
 
 .footer-btn {
-    background: none;
-    border: none;
-    font-family: inherit;
-    font-size: inherit;
-    letter-spacing: inherit;
-    color: inherit;
-    cursor: pointer;
-    opacity: 0.6;
-    padding: 0;
-    transition: opacity 0.15s ease, color 0.15s ease;
+  background: none;
+  border: none;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.6;
+  padding: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
 }
 
 .footer-btn:hover {
-    opacity: 1;
-    color: var(--color-text-dim);
-    text-decoration: underline;
+  opacity: 1;
+  color: var(--color-text-dim);
+  text-decoration: underline;
 }
 
 .footer-attribution-link {
-    color: inherit;
-    text-decoration: none;
-    opacity: 0.6;
-    transition: opacity 0.15s ease, color 0.15s ease;
+  color: inherit;
+  text-decoration: none;
+  opacity: 0.6;
+  transition: opacity 0.15s ease, color 0.15s ease;
 }
 
 .footer-attribution-link:hover {
-    opacity: 1;
-    color: var(--color-text-dim);
-    text-decoration: underline;
+  opacity: 1;
+  color: var(--color-text-dim);
+  text-decoration: underline;
 }
 
 /* --------------------------------------------------------------------------
@@ -507,209 +553,209 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
    -------------------------------------------------------------------------- */
 
 .passage-popup-backdrop {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    width: 100vw;
-    height: 100vh;
-    background-color: rgba(0, 0, 0, 0.72);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 1000;
-    backdrop-filter: blur(2px);
-    margin: 0 !important;
-    animation: popup-backdrop-in 0.15s ease-out;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.72);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(2px);
+  margin: 0 !important;
+  animation: popup-backdrop-in 0.15s ease-out;
 }
 
 @keyframes popup-backdrop-in {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .passage-popup-dialog {
-    background-color: var(--color-backdrop, #1A1B1D);
-    border: 1px solid var(--color-border, #2C2E33);
-    border-radius: 4px;
-    padding: 2rem;
-    max-width: min(90vw, var(--page-width, 44rem));
-    max-height: 85vh;
-    overflow-y: auto;
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
-    display: flex;
-    flex-direction: column;
-    row-gap: 1.25rem;
-    box-sizing: border-box;
-    animation: popup-dialog-in 0.15s ease-out;
+  background-color: var(--color-backdrop, #1a1b1d);
+  border: 1px solid var(--color-border, #2c2e33);
+  border-radius: 4px;
+  padding: 2rem;
+  max-width: min(90vw, var(--page-width, 44rem));
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  row-gap: 1.25rem;
+  box-sizing: border-box;
+  animation: popup-dialog-in 0.15s ease-out;
 }
 
 @keyframes popup-dialog-in {
-    from {
-        opacity: 0;
-        transform: scale(0.98);
-    }
-    to {
-        opacity: 1;
-        transform: scale(1);
-    }
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .save-load-dialog {
-    width: 28rem;
-    max-width: 95vw;
-    padding: 1.5rem 1.75rem;
-    row-gap: 1rem;
-    font-family: inherit;
+  width: 28rem;
+  max-width: 95vw;
+  padding: 1.5rem 1.75rem;
+  row-gap: 1rem;
+  font-family: inherit;
 }
 
 .save-load-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 0.4rem;
-    border-bottom: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .save-load-title {
-    font-family: inherit;
-    font-size: 1.15rem;
-    font-weight: normal;
-    color: var(--color-text);
+  font-family: inherit;
+  font-size: 1.15rem;
+  font-weight: normal;
+  color: var(--color-text);
 }
 
 .save-load-close-btn {
-    background: none;
-    border: none;
-    font: inherit;
-    color: var(--color-text-muted);
-    font-size: 1rem;
-    cursor: pointer;
-    line-height: 1;
-    padding: 0.2rem 0.4rem;
-    transition: color 0.15s ease;
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 0.2rem 0.4rem;
+  transition: color 0.15s ease;
 }
 
 .save-load-close-btn:hover {
-    color: var(--color-text);
+  color: var(--color-text);
 }
 
 .save-create-link {
-    align-self: flex-start;
-    font-family: inherit;
-    font-size: 0.88rem;
-    cursor: pointer;
-    background: none;
-    border: none;
-    color: var(--color-link);
-    text-decoration: none;
-    padding: 0.25rem 0;
+  align-self: flex-start;
+  font-family: inherit;
+  font-size: 0.88rem;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: var(--color-link);
+  text-decoration: none;
+  padding: 0.25rem 0;
 }
 
 .save-create-link:hover {
-    color: var(--color-link-hover);
-    text-decoration: underline;
+  color: var(--color-link-hover);
+  text-decoration: underline;
 }
 
 .save-slots-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    overflow-y: auto;
-    max-height: 55vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+  max-height: 55vh;
 }
 
 .save-slot-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 1rem;
-    padding-bottom: 0.6rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .save-slot-main {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    min-width: 0;
-    flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+  flex: 1;
 }
 
 .save-slot-title-text {
-    font-family: inherit;
-    font-size: 0.92rem;
-    color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  color: var(--color-text);
 }
 
 .save-slot-link {
-    font-family: inherit;
-    font-size: 0.92rem;
-    text-align: left;
-    text-decoration: none;
+  font-family: inherit;
+  font-size: 0.92rem;
+  text-align: left;
+  text-decoration: none;
 }
 
 .save-slot-link:hover {
-    text-decoration: underline;
+  text-decoration: underline;
 }
 
 .save-slot-input {
-    background: transparent;
-    border: none;
-    color: var(--color-text);
-    font-family: inherit;
-    font-size: 0.92rem;
-    padding: 0.1rem 0;
-    width: 100%;
-    outline: none;
+  background: transparent;
+  border: none;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  padding: 0.1rem 0;
+  width: 100%;
+  outline: none;
 }
 
 .save-slot-input:focus {
-    border-bottom: 1px solid var(--color-link-hover);
+  border-bottom: 1px solid var(--color-link-hover);
 }
 
 .save-slot-meta {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-family: inherit;
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
 }
 
 .save-slot-date {
-    font-family: inherit;
-    font-size: 0.75rem;
-    color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
 }
 
 .save-slot-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-shrink: 0;
 }
 
 .save-text-btn {
-    background: none;
-    border: none;
-    color: var(--color-text-muted);
-    font-family: inherit;
-    font-size: 0.78rem;
-    cursor: pointer;
-    text-decoration: none;
-    padding: 0;
-    transition: color 0.15s ease;
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-family: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  text-decoration: none;
+  padding: 0;
+  transition: color 0.15s ease;
 }
 
 .save-text-btn:hover {
-    color: var(--color-text);
-    text-decoration: underline;
+  color: var(--color-text);
+  text-decoration: underline;
 }
 
 /* --------------------------------------------------------------------------
@@ -717,70 +763,70 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
    -------------------------------------------------------------------------- */
 
 .options-dialog {
-    width: 30rem;
-    max-width: 95vw;
-    padding: 1.5rem 1.75rem;
-    row-gap: 1rem;
-    font-family: inherit;
+  width: 30rem;
+  max-width: 95vw;
+  padding: 1.5rem 1.75rem;
+  row-gap: 1rem;
+  font-family: inherit;
 }
 
 .options-section {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
 }
 
 .options-section-title {
-    font-family: inherit;
-    font-size: 0.95rem;
-    font-weight: normal;
-    color: var(--color-text);
-    margin: 0;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: normal;
+  color: var(--color-text);
+  margin: 0;
 }
 
 .options-section-hint {
-    font-family: inherit;
-    font-size: 0.78rem;
-    font-weight: normal;
-    color: var(--color-text-muted);
-    margin: 0;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: normal;
+  color: var(--color-text-muted);
+  margin: 0;
 }
 
 .options-list {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin-top: 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
 }
 
 .options-row {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    padding: 0.55rem 0.75rem;
-    border: 1px solid var(--color-border, #2C2E33);
-    border-radius: 3px;
-    cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--color-border, #2c2e33);
+  border-radius: 3px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
 }
 
 .options-row:hover,
 .options-row-selected {
-    border-color: var(--color-link-hover, #8AB4F8);
-    background-color: rgba(255, 255, 255, 0.03);
+  border-color: var(--color-link-hover, #8ab4f8);
+  background-color: rgba(255, 255, 255, 0.03);
 }
 
 .options-radio {
-    margin: 0;
-    accent-color: var(--color-link-hover, #8AB4F8);
-    flex-shrink: 0;
+  margin: 0;
+  accent-color: var(--color-link-hover, #8ab4f8);
+  flex-shrink: 0;
 }
 
 .options-row-title {
-    font-family: inherit;
-    font-size: 0.9rem;
-    font-weight: normal;
-    color: var(--color-text);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: normal;
+  color: var(--color-text);
 }
 
 /* --------------------------------------------------------------------------
@@ -788,43 +834,44 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
    -------------------------------------------------------------------------- */
 
 @keyframes fade-in {
-    0% {
-        opacity: 0;
-    }
-    100% {
-        opacity: 1;
-    }
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
 }
 
 @keyframes fade-out {
-    0% {
-        opacity: 1;
-    }
-    100% {
-        opacity: 0;
-    }
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 .delayed-hidden,
 .delayed-hidden * {
-    display: none !important;
-    view-transition-name: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
+  display: none !important;
+  view-transition-name: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
 }
 
 .transition-active {
-    will-change: opacity;
+  will-change: opacity;
 }
 
 /* Authored exit (`out-*`): fade in place, then the Removed phase hides the element. */
 .fade-out-removed {
-    animation: fade-out var(--vt-fade-out, var(--default-fade-out, 1.5s)) cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
-    pointer-events: none;
+  animation: fade-out var(--vt-fade-out, var(--default-fade-out, 1.5s))
+    cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+  pointer-events: none;
 }
 
 .transition-removed {
-    display: none !important;
+  display: none !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -832,12 +879,15 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
    -------------------------------------------------------------------------- */
 
 .page-fade-out {
-    animation: fade-out var(--page-transition-out-duration, 0.6s) var(--page-transition-out-timing, cubic-bezier(0.25, 0.46, 0.45, 0.94)) both;
-    pointer-events: none;
+  animation: fade-out var(--page-transition-out-duration, 0.6s)
+    var(--page-transition-out-timing, cubic-bezier(0.25, 0.46, 0.45, 0.94))
+    both;
+  pointer-events: none;
 }
 
 .page-fade-in {
-    animation: fade-in var(--page-transition-in-duration, 0.4s) var(--page-transition-in-timing, linear) both;
+  animation: fade-in var(--page-transition-in-duration, 0.4s)
+    var(--page-transition-in-timing, linear) both;
 }
 
 /* --------------------------------------------------------------------------
@@ -846,26 +896,26 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
 
 /* Suppress viewport/root level view transitions */
 html, :root {
-    color-scheme: dark;
-    view-transition-name: none;
+  color-scheme: dark;
+  view-transition-name: none;
 }
 
 /* Ensure background does not block page content during transitions */
 ::view-transition {
-    background-color: transparent;
+  background-color: transparent;
 }
 
 /* Element transitions for same-id elements (e.g. alts!, choice morphing) */
 ::view-transition-image-pair(*) {
-    isolation: isolate !important;
+  isolation: isolate !important;
 }
 
 ::view-transition-old(*),
 ::view-transition-new(*) {
-    mix-blend-mode: plus-lighter !important;
-    object-fit: none !important;
-    object-position: top left !important;
-    height: 100% !important;
+  mix-blend-mode: plus-lighter !important;
+  object-fit: none !important;
+  object-position: top left !important;
+  height: 100% !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -881,41 +931,50 @@ html, :root {
 
 /* Items with .fade: stay at old position during fade-out, snap to new position before fade-in */
 ::view-transition-group(.fade) {
-    animation-delay: var(--primary-fade-out-duration, 0.5s) !important;
-    animation-duration: 0.001s !important;
-    animation-fill-mode: both !important;
+  animation-delay: var(--primary-fade-out-duration, 0.5s) !important;
+  animation-duration: 0.001s !important;
+  animation-fill-mode: both !important;
 }
 
 /* Items with .fade: fade out in place */
 ::view-transition-old(.fade) {
-    animation: fade-out var(--primary-fade-out-duration, 0.5s) var(--primary-fade-out-timing, cubic-bezier(0.33, 0.15, 0.6, 0.9)) both !important;
+  animation: fade-out var(--primary-fade-out-duration, 0.5s)
+    var(--primary-fade-out-timing, cubic-bezier(0.33, 0.15, 0.6, 0.9)) both
+    !important;
 }
 
 /* Items with .fade: fade in at final destination */
 ::view-transition-new(.fade) {
-    animation: fade-in var(--primary-fade-in-duration, 0.6s) var(--primary-fade-in-timing, linear) var(--primary-fade-in-offset, 0.5s) both !important;
+  animation: fade-in var(--primary-fade-in-duration, 0.6s)
+    var(--primary-fade-in-timing, linear) var(--primary-fade-in-offset, 0.5s)
+    both !important;
 }
 
 ::view-transition-new(.fade.block-in),
 ::view-transition-new(.block-in) {
-    animation-delay: var(--primary-block-in-delay, 0.9s) !important;
+  animation-delay: var(--primary-block-in-delay, 0.9s) !important;
 }
 
 /* Items with .reflow: repositioning starts after reflow-offset */
 ::view-transition-group(*) {
-    animation-delay: var(--primary-reflow-offset, 0.2s) !important;
-    animation-duration: var(--primary-reflow-duration, 0.5s) !important;
-    animation-timing-function: var(--primary-reflow-timing, cubic-bezier(0.33, 0.15, 0.6, 0.9)) !important;
-    animation-fill-mode: both !important;
+  animation-delay: var(--primary-reflow-offset, 0.2s) !important;
+  animation-duration: var(--primary-reflow-duration, 0.5s) !important;
+  animation-timing-function: var(
+    --primary-reflow-timing,
+    cubic-bezier(0.33, 0.15, 0.6, 0.9)
+  ) !important;
+  animation-fill-mode: both !important;
 }
 
 /* Items with .reflow: simultaneous linear cross-fade that keeps opacity at 1 + slide to final position */
 ::view-transition-old(.reflow) {
-    animation: fade-out var(--primary-reflow-duration, 0.5s) linear var(--primary-reflow-offset, 0.2s) both !important;
+  animation: fade-out var(--primary-reflow-duration, 0.5s) linear
+    var(--primary-reflow-offset, 0.2s) both !important;
 }
 
 ::view-transition-new(.reflow) {
-    animation: fade-in var(--primary-reflow-duration, 0.5s) linear var(--primary-reflow-offset, 0.2s) both !important;
+  animation: fade-in var(--primary-reflow-duration, 0.5s) linear
+    var(--primary-reflow-offset, 0.2s) both !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -928,37 +987,46 @@ html, :root {
    -------------------------------------------------------------------------- */
 
 html.secondary-transition::view-transition-group(*) {
-    animation-delay: 0s !important;
-    animation-duration: var(--secondary-duration, var(--secondary-reflow-duration, 1.5s)) !important;
-    animation-fill-mode: both !important;
-    animation-timing-function: var(--secondary-reflow-timing, cubic-bezier(0.25, 0.46, 0.45, 0.94)) !important;
+  animation-delay: 0s !important;
+  animation-duration: var(
+    --secondary-duration,
+    var(--secondary-reflow-duration, 1.5s)
+  ) !important;
+  animation-fill-mode: both !important;
+  animation-timing-function: var(
+    --secondary-reflow-timing,
+    cubic-bezier(0.25, 0.46, 0.45, 0.94)
+  ) !important;
 }
 
 html.secondary-transition::view-transition-group(.fade) {
-    animation: none !important;
+  animation: none !important;
 }
 
 /* Reflowed unchanged items in secondary transitions: old snapshot hidden, new snapshot opacity 1 */
 html.secondary-transition::view-transition-old(.reflow) {
-    display: none !important;
-    animation: none !important;
-    opacity: 0 !important;
+  display: none !important;
+  animation: none !important;
+  opacity: 0 !important;
 }
 
 html.secondary-transition::view-transition-new(.reflow) {
-    animation: none !important;
-    opacity: 1 !important;
+  animation: none !important;
+  opacity: 1 !important;
 }
 
 /* Affected entering items */
 html.secondary-transition::view-transition-new(.fade) {
-    animation: fade-in var(--secondary-duration, var(--secondary-reflow-duration, 1.5s)) linear 0s both !important;
+  animation: fade-in
+    var(--secondary-duration, var(--secondary-reflow-duration, 1.5s)) linear 0s
+    both !important;
 }
 
 /* Affected exiting items */
 html.secondary-transition::view-transition-old(.fade) {
-    animation: fade-out var(--secondary-duration, var(--secondary-reflow-duration, 1.5s))
-        cubic-bezier(0.25, 0.46, 0.45, 0.94) 0s both !important;
+  animation: fade-out
+    var(--secondary-duration, var(--secondary-reflow-duration, 1.5s))
+    cubic-bezier(0.25, 0.46, 0.45, 0.94) 0s both !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -977,94 +1045,126 @@ html.secondary-transition::view-transition-old(.fade) {
    -------------------------------------------------------------------------- */
 
 html[data-vt-backend="css"] {
-    --css-fade-out-delay: 0s;
-    --css-fade-out: var(--primary-fade-out-duration, 0.5s);
-    --css-fade-out-timing: var(--primary-fade-out-timing, cubic-bezier(0.33, 0.15, 0.6, 0.9));
-    --css-crossfade-delay: var(--primary-reflow-offset, 0.2s);
-    --css-crossfade-duration: var(--primary-reflow-duration, 0.5s);
-    --css-fade-in-delay: var(--primary-fade-in-offset, var(--primary-in-delay, 0.5s));
-    --css-fade-in: var(--primary-fade-in-duration, 0.6s);
-    --css-fade-in-timing: var(--primary-fade-in-timing, linear);
-    --css-reflow-delay: var(--primary-reflow-offset, 0.2s);
-    --css-reflow: var(--primary-reflow-duration, 0.5s);
-    --css-reflow-timing: var(--primary-reflow-timing, cubic-bezier(0.33, 0.15, 0.6, 0.9));
+  --css-fade-out-delay: 0s;
+  --css-fade-out: var(--primary-fade-out-duration, 0.5s);
+  --css-fade-out-timing: var(
+    --primary-fade-out-timing,
+    cubic-bezier(0.33, 0.15, 0.6, 0.9)
+  );
+  --css-crossfade-delay: var(--primary-reflow-offset, 0.2s);
+  --css-crossfade-duration: var(--primary-reflow-duration, 0.5s);
+  --css-fade-in-delay: var(
+    --primary-fade-in-offset,
+    var(--primary-in-delay, 0.5s)
+  );
+  --css-fade-in: var(--primary-fade-in-duration, 0.6s);
+  --css-fade-in-timing: var(--primary-fade-in-timing, linear);
+  --css-reflow-delay: var(--primary-reflow-offset, 0.2s);
+  --css-reflow: var(--primary-reflow-duration, 0.5s);
+  --css-reflow-timing: var(
+    --primary-reflow-timing,
+    cubic-bezier(0.33, 0.15, 0.6, 0.9)
+  );
 }
 
 html.secondary-transition[data-vt-backend="css"] {
-    --css-fade-out-delay: 0s;
-    --css-fade-out: var(--secondary-duration, var(--secondary-reflow-duration, 1.3s));
-    --css-fade-out-timing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    --css-crossfade-delay: 0s;
-    --css-crossfade-duration: var(--secondary-duration, var(--secondary-reflow-duration, 1.3s));
-    --css-fade-in-delay: 0s;
-    --css-fade-in: var(--secondary-duration, var(--secondary-reflow-duration, 1.3s));
-    --css-fade-in-timing: linear;
-    --css-reflow-delay: 0s;
-    --css-reflow: var(--secondary-duration, var(--secondary-reflow-duration, 1.3s));
-    --css-reflow-timing: var(--secondary-reflow-timing, cubic-bezier(0.25, 0.46, 0.45, 0.94));
+  --css-fade-out-delay: 0s;
+  --css-fade-out: var(
+    --secondary-duration,
+    var(--secondary-reflow-duration, 1.3s)
+  );
+  --css-fade-out-timing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --css-crossfade-delay: 0s;
+  --css-crossfade-duration: var(
+    --secondary-duration,
+    var(--secondary-reflow-duration, 1.3s)
+  );
+  --css-fade-in-delay: 0s;
+  --css-fade-in: var(
+    --secondary-duration,
+    var(--secondary-reflow-duration, 1.3s)
+  );
+  --css-fade-in-timing: linear;
+  --css-reflow-delay: 0s;
+  --css-reflow: var(
+    --secondary-duration,
+    var(--secondary-reflow-duration, 1.3s)
+  );
+  --css-reflow-timing: var(
+    --secondary-reflow-timing,
+    cubic-bezier(0.25, 0.46, 0.45, 0.94)
+  );
 }
 
 /* The overlay composites normally: the live page is not hidden, so an additive
    layer would add the backdrop color to every fading pixel. */
 html[data-vt-backend="css"] .vt-clone-overlay {
-    position: fixed;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 9999;
+  position: fixed;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 9999;
 }
 
 /* Clone content is hidden; only elements that are fading out or cross-fading become visible. */
 html[data-vt-backend="css"] .vt-clone {
-    visibility: hidden;
-    position: absolute;
-    background: transparent !important;
+  visibility: hidden;
+  position: absolute;
+  background: transparent !important;
 }
 
 /* Departing elements fade out at 0s (Phase 1) */
 html[data-vt-backend="css"] .vt-clone .vt-leave {
-    visibility: visible;
-    animation: fade-out var(--vt-fade-out, var(--css-fade-out)) var(--css-fade-out-timing) var(--css-fade-out-delay) both;
+  visibility: visible;
+  animation: fade-out var(--vt-fade-out, var(--css-fade-out))
+    var(--css-fade-out-timing) var(--css-fade-out-delay) both;
 }
 
 /* Brand-new entering elements fade in at fade-in delay (Phase 3) */
 html[data-vt-backend="css"] .vt-enter {
-    animation: fade-in var(--vt-fade-in, var(--css-fade-in)) var(--css-fade-in-timing) var(--vt-in-delay, var(--css-fade-in-delay)) both;
+  animation: fade-in var(--vt-fade-in, var(--css-fade-in))
+    var(--css-fade-in-timing) var(--vt-in-delay, var(--css-fade-in-delay)) both;
 }
 
 html[data-vt-backend="css"] .vt-enter.block-in {
-    animation-delay: var(--vt-in-delay, var(--primary-block-in-delay, 0.9s));
+  animation-delay: var(--vt-in-delay, var(--primary-block-in-delay, 0.9s));
 }
 
 /* Only the snapshot animates opacity; the live copy stays opaque underneath, so
    identical pixels keep their exact ink and the old rendering fades out (Phase 2). */
 html[data-vt-backend="css"] .vt-clone .vt-crossfade-out {
-    visibility: visible;
-    animation: fade-out var(--vt-reflow-duration, var(--css-crossfade-duration)) linear var(--vt-reflow-delay, var(--css-crossfade-delay)) both;
+  visibility: visible;
+  animation: fade-out var(--vt-reflow-duration, var(--css-crossfade-duration))
+    linear var(--vt-reflow-delay, var(--css-crossfade-delay)) both;
 }
 
 /* Two-layer reflow: the snapshot travels with the live block and fades out over it. */
 html[data-vt-backend="css"] .vt-clone .vt-layer-out {
-    visibility: visible;
-    animation: fade-out var(--vt-reflow-duration, var(--css-reflow)) linear var(--vt-reflow-delay, var(--css-reflow-delay)) both;
+  visibility: visible;
+  animation: fade-out var(--vt-reflow-duration, var(--css-reflow)) linear
+    var(--vt-reflow-delay, var(--css-reflow-delay)) both;
 }
 
 /* Symmetric crossfades (SYMMETRIC_CROSSFADE): the live copy fades in over the snapshot.
    The pair only sums to 1.0 with additive compositing, so the overlay blends additively
    and every fading pixel picks up the page backdrop; bright ink clips to white. */
 html.vt-symmetric .vt-clone-overlay {
-    mix-blend-mode: plus-lighter;
+  mix-blend-mode: plus-lighter;
 }
 
 html.vt-symmetric .vt-crossfade-in {
-    animation: fade-in var(--vt-reflow-duration, var(--css-crossfade-duration)) linear var(--vt-reflow-delay, var(--css-crossfade-delay)) both;
+  animation: fade-in var(--vt-reflow-duration, var(--css-crossfade-duration))
+    linear var(--vt-reflow-delay, var(--css-crossfade-delay)) both;
 }
 
 html.vt-symmetric .vt-layer-in {
-    animation: fade-in var(--vt-reflow-duration, var(--css-reflow)) linear var(--vt-reflow-delay, var(--css-reflow-delay)) both;
+  animation: fade-in var(--vt-reflow-duration, var(--css-reflow)) linear
+    var(--vt-reflow-delay, var(--css-reflow-delay)) both;
 }
 
 html[data-vt-backend="css"] .vt-slide {
-    transition: transform var(--vt-reflow-duration, var(--css-reflow)) var(--css-reflow-timing, cubic-bezier(0.33, 0.15, 0.6, 0.9)) var(--vt-reflow-delay, var(--css-reflow-delay, 0s));
+  transition: transform var(--vt-reflow-duration, var(--css-reflow))
+    var(--css-reflow-timing, cubic-bezier(0.33, 0.15, 0.6, 0.9))
+    var(--vt-reflow-delay, var(--css-reflow-delay, 0s));
 }
 
 /* --------------------------------------------------------------------------
@@ -1072,21 +1172,21 @@ html[data-vt-backend="css"] .vt-slide {
    -------------------------------------------------------------------------- */
 
 @media screen and (max-width: 768px) {
-    #page {
-        padding: 1rem 1.25rem 0.75rem;
-    }
+  #page {
+    padding: 1rem 1.25rem 0.75rem;
+  }
 
-    html, body {
-        font-size: 17.5px;
-    }
+  html, body {
+    font-size: 17.5px;
+  }
 
-    /* Item padding carries the touch target vertically; the flex gap is folded
-       into it so the text rhythm stays at the desktop spacing. */
-    .choice-container {
-        gap: 0;
-    }
+  /* Item padding carries the touch target vertically; the flex gap is folded
+     into it so the text rhythm stays at the desktop spacing. */
+  .choice-container {
+    gap: 0;
+  }
 
-    .choice-item {
-        padding: 0.4rem 1.1rem;
-    }
+  .choice-item {
+    padding: 0.4rem 1.1rem;
+  }
 }

@@ -13,13 +13,22 @@ pub type Page<C> = fn(&mut Game<C>) -> Response;
 /// The trait which defines a page
 /// Capable of (eventually) producing a [`View`] when (repeatedly) called by [`Game::view`]
 pub trait PageErased: Send + Sync + 'static {
-    fn call(&self, game: &mut dyn Any) -> Response;
+    fn call(
+        &self,
+        game: &mut dyn Any,
+    ) -> Response;
     fn as_any(&self) -> &dyn Any;
-    fn same_page(&self, other: &dyn PageErased) -> bool;
+    fn same_page(
+        &self,
+        other: &dyn PageErased,
+    ) -> bool;
 }
 
 impl<C: GameContext> PageErased for Page<C> {
-    fn call(&self, game: &mut dyn Any) -> Response {
+    fn call(
+        &self,
+        game: &mut dyn Any,
+    ) -> Response {
         let game = game.downcast_mut::<Game<C>>().expect("Game type mismatch");
         self(game)
     }
@@ -28,7 +37,10 @@ impl<C: GameContext> PageErased for Page<C> {
         self
     }
 
-    fn same_page(&self, other: &dyn PageErased) -> bool {
+    fn same_page(
+        &self,
+        other: &dyn PageErased,
+    ) -> bool {
         other
             .as_any()
             .downcast_ref::<Page<C>>()
@@ -74,7 +86,10 @@ pub struct PageHandle {
 }
 
 impl PartialEq for PageHandle {
-    fn eq(&self, other: &Self) -> bool {
+    fn eq(
+        &self,
+        other: &Self,
+    ) -> bool {
         self.id == other.id
     }
 }
@@ -92,14 +107,20 @@ impl iddqd::IdHashItem for PageHandle {
 }
 
 impl PageHandle {
-    pub fn new<C: GameContext>(id: PageId, widget: Page<C>) -> Self {
+    pub fn new<C: GameContext>(
+        id: PageId,
+        widget: Page<C>,
+    ) -> Self {
         Self {
             widget: Arc::new(widget),
             id,
         }
     }
 
-    pub fn is_page<C: GameContext>(&self, target: Page<C>) -> bool {
+    pub fn is_page<C: GameContext>(
+        &self,
+        target: Page<C>,
+    ) -> bool {
         self.widget
             .as_any()
             .downcast_ref::<Page<C>>()
@@ -123,14 +144,20 @@ impl PageHandle {
         self.id.clone()
     }
 
-    pub fn new_erased<T: PageErased>(id: PageId, widget: impl Into<T>) -> Self {
+    pub fn new_erased<T: PageErased>(
+        id: PageId,
+        widget: impl Into<T>,
+    ) -> Self {
         Self {
             widget: Arc::new(widget.into()), // no closure needed
             id,
         }
     }
 
-    pub fn call<C: GameContext>(&self, game: &mut Game<C>) -> Response {
+    pub fn call<C: GameContext>(
+        &self,
+        game: &mut Game<C>,
+    ) -> Response {
         self.widget.call(game as &mut dyn Any)
     }
 }
@@ -138,7 +165,10 @@ impl PageHandle {
 // ----------------------- BOILERPLATE ---------------------------------------------------
 
 impl fmt::Debug for PageHandle {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut fmt::Formatter<'_>,
+    ) -> fmt::Result {
         f.debug_struct("Page").field("name", &self.id).finish()
     }
 }
@@ -184,7 +214,10 @@ mod serde_impl {
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
     impl Serialize for PageId {
-        fn serialize<S>(&self, s: S) -> Result<S::Ok, S::Error>
+        fn serialize<S>(
+            &self,
+            s: S,
+        ) -> Result<S::Ok, S::Error>
         where
             S: Serializer,
         {
@@ -197,18 +230,27 @@ mod serde_impl {
     impl<'de> serde::de::Visitor<'de> for PageIdVisitor {
         type Value = PageId;
 
-        fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
+        fn expecting(
+            &self,
+            formatter: &mut fmt::Formatter,
+        ) -> fmt::Result {
             formatter.write_str("a string representing a page id")
         }
 
-        fn visit_str<E>(self, v: &str) -> Result<Self::Value, E>
+        fn visit_str<E>(
+            self,
+            v: &str,
+        ) -> Result<Self::Value, E>
         where
             E: serde::de::Error,
         {
             Ok(PageId::from(v))
         }
 
-        fn visit_string<E>(self, v: String) -> Result<Self::Value, E>
+        fn visit_string<E>(
+            self,
+            v: String,
+        ) -> Result<Self::Value, E>
         where
             E: serde::de::Error,
         {
@@ -226,7 +268,10 @@ mod serde_impl {
     }
 
     impl Serialize for PageHandle {
-        fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+        fn serialize<S>(
+            &self,
+            serializer: S,
+        ) -> Result<S::Ok, S::Error>
         where
             S: Serializer,
         {
@@ -240,9 +285,8 @@ mod serde_impl {
             D: Deserializer<'de>,
         {
             let id = PageId::deserialize(deserializer)?;
-            crate::core::resolve_page(&id).ok_or_else(|| {
-                serde::de::Error::custom(format!("Failed to resolve page '{id}'"))
-            })
+            crate::core::resolve_page(&id)
+                .ok_or_else(|| serde::de::Error::custom(format!("Failed to resolve page '{id}'")))
         }
     }
 }
@@ -255,7 +299,10 @@ impl std::ops::Deref for PageId {
 }
 
 impl fmt::Display for PageId {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn fmt(
+        &self,
+        f: &mut fmt::Formatter<'_>,
+    ) -> fmt::Result {
         f.write_str(&self.0)
     }
 }

@@ -6,7 +6,10 @@ use syn::{Error, Expr, ItemFn, Lit, LitStr, Token, parse_macro_input};
 use crate::helpers::{expand_line_expr, expand_lines, expand_string_expr};
 use crate::nodes::{LineArgs, ParagraphArgs, is_trailer_next, parse_until_delimiter};
 
-pub fn ifview(_attr: TokenStream, item: TokenStream) -> TokenStream {
+pub fn ifview(
+    _attr: TokenStream,
+    item: TokenStream,
+) -> TokenStream {
     let input = parse_macro_input!(item as ItemFn);
 
     let name = &input.sig.ident;

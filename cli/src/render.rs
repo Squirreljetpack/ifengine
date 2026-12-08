@@ -3,22 +3,33 @@ use ifengine::view::{Object, SpanVariant};
 use ifengine_core::run::Interactable;
 use serde_json::json;
 
-pub fn render_view_to_text(story: &str, status: &[String], view: &View, verbose: bool) -> String {
+pub fn render_view_to_text(
+    story: &str,
+    status: &[String],
+    view: &View,
+    verbose: bool,
+) -> String {
     let mut out = String::new();
 
-    out.push_str("================================================================================\n");
+    out.push_str(
+        "================================================================================\n",
+    );
     out.push_str(&format!("STORY: {story} | PAGE: {}\n", view.pageid.0));
     if !status.is_empty() {
         out.push_str(&status.join(" | "));
         out.push('\n');
     }
-    out.push_str("================================================================================\n\n");
+    out.push_str(
+        "================================================================================\n\n",
+    );
 
     let shown = modal_view(view).unwrap_or(view);
     render_objects_to_text(&shown.inner, &mut out, verbose);
 
     let interactables = shown.interactables_flat::<false>();
-    out.push_str("\n--------------------------------------------------------------------------------\n");
+    out.push_str(
+        "\n--------------------------------------------------------------------------------\n",
+    );
     if interactables.is_empty() {
         out.push_str("NO AVAILABLE INTERACTION: Dead end in game :(\n");
     } else {
@@ -40,7 +51,9 @@ pub fn render_view_to_text(story: &str, status: &[String], view: &View, verbose:
             out.push_str(&format!("  [{i}]{kind} {}\n", item.content().trim()));
         }
     }
-    out.push_str("================================================================================\n");
+    out.push_str(
+        "================================================================================\n",
+    );
 
     out
 }
@@ -122,7 +135,11 @@ pub fn modal_view(view: &View) -> Option<&View> {
     })
 }
 
-pub fn render_view_to_json(story: &str, status: &[String], view: &View) -> serde_json::Value {
+pub fn render_view_to_json(
+    story: &str,
+    status: &[String],
+    view: &View,
+) -> serde_json::Value {
     let modal = modal_view(view);
     let shown = modal.unwrap_or(view);
     let mut prose_lines = Vec::new();
@@ -161,7 +178,10 @@ pub fn render_view_to_json(story: &str, status: &[String], view: &View) -> serde
     })
 }
 
-fn extract_prose(objects: &[ifengine::view::StampedObject], out: &mut Vec<String>) {
+fn extract_prose(
+    objects: &[ifengine::view::StampedObject],
+    out: &mut Vec<String>,
+) {
     for stamped in objects {
         match &stamped.object {
             Object::Heading(span, _) => {

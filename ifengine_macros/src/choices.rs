@@ -30,7 +30,10 @@ pub struct ChoiceInput {
     pub arms: Vec<LineArm>,
 }
 
-fn flatten_bitor_exprs(expr: Expr, out: &mut Vec<Expr>) {
+fn flatten_bitor_exprs(
+    expr: Expr,
+    out: &mut Vec<Expr>,
+) {
     if let Expr::Binary(syn::ExprBinary {
         left,
         op: syn::BinOp::BitOr(_),
@@ -371,7 +374,10 @@ impl syn::parse::Parse for ReplaceInput {
     }
 }
 
-fn expand_replacement_block(expr: &Expr, block: &Option<Expr>) -> proc_macro2::TokenStream {
+fn expand_replacement_block(
+    expr: &Expr,
+    block: &Option<Expr>,
+) -> proc_macro2::TokenStream {
     let line_expr = expand_line_expr(expr);
     match block {
         Some(b) if matches!(unwrap_paren(b), Expr::Closure(_)) => {
@@ -485,7 +491,10 @@ pub fn replace_line(input: TokenStream) -> TokenStream {
     expanded.into()
 }
 
-fn expand_span_replacement_block(expr: &Expr, block: &Option<Expr>) -> proc_macro2::TokenStream {
+fn expand_span_replacement_block(
+    expr: &Expr,
+    block: &Option<Expr>,
+) -> proc_macro2::TokenStream {
     let expr_tokens = expand_string_expr(expr);
     match block {
         Some(b) if matches!(unwrap_paren(b), Expr::Closure(_)) => {

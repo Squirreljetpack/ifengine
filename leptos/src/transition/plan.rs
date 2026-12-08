@@ -129,11 +129,16 @@ pub struct ItemPlan {
 impl ItemPlan {
     /// Whether the author named an `in*` token, which pins the entrance delay.
     pub fn is_authored_in(&self) -> bool {
-        self.tokens.iter().any(|t| t == "in" || t.starts_with("in-"))
+        self.tokens
+            .iter()
+            .any(|t| t == "in" || t.starts_with("in-"))
     }
 }
 
-fn serialize_hash<S: serde::Serializer>(hash: &u64, serializer: S) -> Result<S::Ok, S::Error> {
+fn serialize_hash<S: serde::Serializer>(
+    hash: &u64,
+    serializer: S,
+) -> Result<S::Ok, S::Error> {
     serializer.serialize_str(&hash.to_string())
 }
 
@@ -186,7 +191,11 @@ impl Default for TransitionPlan {
 
 impl TransitionPlan {
     /// Returns the plan entry for `id` when its hash matches the caller's.
-    pub fn entry(&self, id: PageKey, hash: u64) -> Option<&ItemPlan> {
+    pub fn entry(
+        &self,
+        id: PageKey,
+        hash: u64,
+    ) -> Option<&ItemPlan> {
         let &index = self.lookup.get(&id)?;
         let entry = &self.items[index];
         (entry.hash == hash).then_some(entry)
@@ -221,10 +230,7 @@ impl PlanDefaults {
                 "--primary-reflow-offset",
                 fallback.reflow_offset_ms,
             ),
-            primary_in_delay: read_css_time_ms(
-                "--primary-in-delay",
-                fallback.primary_in_delay,
-            ),
+            primary_in_delay: read_css_time_ms("--primary-in-delay", fallback.primary_in_delay),
             primary_block_in_delay: read_css_time_ms(
                 "--primary-block-in-delay",
                 fallback.primary_block_in_delay,
@@ -234,7 +240,10 @@ impl PlanDefaults {
 }
 
 /// Builds a plan for `view`, recording content-change state in `manager`.
-pub(crate) fn build(view: &View, manager: &mut TransitionManager) -> TransitionPlan {
+pub(crate) fn build(
+    view: &View,
+    manager: &mut TransitionManager,
+) -> TransitionPlan {
     build_with(view, manager, PlanDefaults::from_css())
 }
 
@@ -310,27 +319,38 @@ struct Builder<'a> {
 }
 
 impl Builder<'_> {
-    fn view(&mut self, view: &View) {
+    fn view(
+        &mut self,
+        view: &View,
+    ) {
         for stamped in &view.inner {
             self.object(stamped);
         }
     }
 
-    fn object(&mut self, stamped: &StampedObject) {
+    fn object(
+        &mut self,
+        stamped: &StampedObject,
+    ) {
         let is_block_delayed = match &stamped.object {
             Object::Paragraph(line, _) | Object::Note(line, _) => super::is_line_delayed(line),
             Object::Choice(choices) => {
                 !choices.is_empty() && choices.iter().all(|(_, l)| super::is_line_delayed(l))
             }
             Object::Heading(span, _) => {
-                parse_transition_classes(&span.classes).in_delay.unwrap_or(0) > 0
+                parse_transition_classes(&span.classes)
+                    .in_delay
+                    .unwrap_or(0)
+                    > 0
             }
             _ => false,
         };
         // First sight decides whether authored entrance pacing runs at all; only a new
         // delayed item defers being marked seen, because its gate keeps it out of the
         // DOM until the delay elapses. Rewritten content on a visible item is immediate.
-        let entering = stamped.id.is_some_and(|id| !self.manager.was_seen(Some(id)));
+        let entering = stamped
+            .id
+            .is_some_and(|id| !self.manager.was_seen(Some(id)));
         let changed = self.manager.is_content_changed_delayed(
             stamped.id,
             stamped.content_hash(),
@@ -428,7 +448,10 @@ impl Builder<'_> {
         // Only an element that hides itself behind a delay may defer being marked seen:
         // a delayed block (gated in `ObjectView`/`ChoiceView`) or a span entering with
         // its own `in-*` token. Otherwise the new hash is recorded on this render.
-        let own_delay = parse_transition_classes(&span.classes).in_delay.unwrap_or(0) > 0;
+        let own_delay = parse_transition_classes(&span.classes)
+            .in_delay
+            .unwrap_or(0)
+            > 0;
         let entering = !self.manager.was_seen(Some(id));
         let defer_seen = (is_block_delayed && block_entering) || (own_delay && entering);
         let changed = self
@@ -491,7 +514,13 @@ impl Builder<'_> {
         });
     }
 
-    fn track(&mut self, id: Option<PageKey>, hash: u64, changed: bool, entering: bool) {
+    fn track(
+        &mut self,
+        id: Option<PageKey>,
+        hash: u64,
+        changed: bool,
+        entering: bool,
+    ) {
         let Some(id) = id else { return };
         self.push(ItemPlan {
             id,
@@ -509,7 +538,10 @@ impl Builder<'_> {
         });
     }
 
-    fn push(&mut self, item: ItemPlan) {
+    fn push(
+        &mut self,
+        item: ItemPlan,
+    ) {
         if let Some(&index) = self.lookup.get(&item.id) {
             self.items[index] = item;
         } else {
@@ -518,7 +550,10 @@ impl Builder<'_> {
         }
     }
 
-    fn collect_classes(&mut self, classes: &[String]) {
+    fn collect_classes(
+        &mut self,
+        classes: &[String],
+    ) {
         for class in classes {
             if super::is_transition_token(class) {
                 self.classes.insert(class.trim().to_string());
@@ -569,7 +604,10 @@ mod tests {
     use ifengine::core::PageId;
     use ifengine::view::{Line, Object, Span, StampedObject, View};
 
-    fn line_with(spans: Vec<Span>, classes: &[&str]) -> Line {
+    fn line_with(
+        spans: Vec<Span>,
+        classes: &[&str],
+    ) -> Line {
         Line {
             spans,
             classes: classes.iter().map(|c| c.to_string()).collect(),
@@ -587,7 +625,10 @@ mod tests {
         TransitionManager::new(PageId("page".into()))
     }
 
-    fn plan_of(view: &View, manager: &mut TransitionManager) -> TransitionPlan {
+    fn plan_of(
+        view: &View,
+        manager: &mut TransitionManager,
+    ) -> TransitionPlan {
         build_with(view, manager, PlanDefaults::default())
     }
 
@@ -692,8 +733,14 @@ mod tests {
         let plan = plan_of(&second, &mut manager);
         let entry = plan.entry(5, second.inner[0].content_hash()).unwrap();
         assert!(!entry.entering, "rewritten content must not re-enter");
-        assert!(entry.changed, "the new content still classifies as a change");
-        assert!(manager.was_seen(Some(5)), "the new hash is recorded immediately");
+        assert!(
+            entry.changed,
+            "the new content still classifies as a change"
+        );
+        assert!(
+            manager.was_seen(Some(5)),
+            "the new hash is recorded immediately"
+        );
     }
 
     #[test]
@@ -764,8 +811,13 @@ mod tests {
             .with_id(100),
         ]);
         let fresh_plan = plan_of(&fresh_view, &mut manager);
-        let fresh_entry = fresh_plan.entry(10, Span::new("initial").content_hash()).unwrap();
-        assert_eq!(fresh_entry.timing.in_delay, 0, "fresh page must not add in-delay");
+        let fresh_entry = fresh_plan
+            .entry(10, Span::new("initial").content_hash())
+            .unwrap();
+        assert_eq!(
+            fresh_entry.timing.in_delay, 0,
+            "fresh page must not add in-delay"
+        );
         assert!(fresh_entry.tokens.is_empty());
 
         // 2. Same-page interaction (e.g. click reveals new paragraphs)
@@ -791,7 +843,10 @@ mod tests {
             .with_id(200),
             // Newly introduced block with authored timing:
             StampedObject::new(Object::Paragraph(
-                line_with(vec![Span::new("authored paragraph").with_id(30)], &["in-600"]),
+                line_with(
+                    vec![Span::new("authored paragraph").with_id(30)],
+                    &["in-600"],
+                ),
                 "",
             ))
             .with_id(300),
@@ -800,7 +855,9 @@ mod tests {
         let same_page_plan = plan_of(&same_page_view, &mut manager);
 
         // Initial unchanged block keeps no in-delay:
-        let initial_entry = same_page_plan.entry(10, Span::new("initial").content_hash()).unwrap();
+        let initial_entry = same_page_plan
+            .entry(10, Span::new("initial").content_hash())
+            .unwrap();
         assert_eq!(initial_entry.timing.in_delay, 0);
 
         // Span inside existing block does not receive block-in delay:
@@ -816,7 +873,10 @@ mod tests {
         // Nothing leaves, so the wait shortens by the reflow offset instead of waiting out
         // an exit phase that is not there.
         assert!(!same_page_plan.has_exits);
-        assert!(new_block_entry.tokens.is_empty(), "must not gain in- class token");
+        assert!(
+            new_block_entry.tokens.is_empty(),
+            "must not gain in- class token"
+        );
         assert_eq!(new_block_entry.timing.in_delay, 700);
         assert_eq!(same_page_plan.primary_reflow_offset, 0);
         assert_eq!(same_page_plan.primary_in_delay, 300);
@@ -851,8 +911,11 @@ mod tests {
     fn rewriting_a_visible_item_keeps_the_exit_wait() {
         let mut manager = manager();
         let before = view_of(vec![
-            StampedObject::new(Object::Paragraph(line_with(vec![Span::new("before")], &[]), ""))
-                .with_id(10),
+            StampedObject::new(Object::Paragraph(
+                line_with(vec![Span::new("before")], &[]),
+                "",
+            ))
+            .with_id(10),
         ]);
         let first = plan_of(&before, &mut manager);
         assert!(!first.has_exits);
@@ -860,8 +923,11 @@ mod tests {
         assert_eq!(first.primary_in_delay, 300);
 
         let after = view_of(vec![
-            StampedObject::new(Object::Paragraph(line_with(vec![Span::new("after")], &[]), ""))
-                .with_id(10),
+            StampedObject::new(Object::Paragraph(
+                line_with(vec![Span::new("after")], &[]),
+                "",
+            ))
+            .with_id(10),
         ]);
         let rewrite = plan_of(&after, &mut manager);
         assert!(

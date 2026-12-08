@@ -55,7 +55,10 @@ pub struct TransitionRuntime {
 }
 
 impl TransitionRuntime {
-    pub fn new(backend: TransitionBackend, initial_page: PageId) -> Self {
+    pub fn new(
+        backend: TransitionBackend,
+        initial_page: PageId,
+    ) -> Self {
         Self {
             backend,
             manager: TransitionManager::new(initial_page),
@@ -72,17 +75,26 @@ impl TransitionRuntime {
         self.backend
     }
 
-    fn set_backend(&mut self, backend: TransitionBackend) {
+    fn set_backend(
+        &mut self,
+        backend: TransitionBackend,
+    ) {
         self.backend = backend;
     }
 
-    fn build_plan(&mut self, view: &View) -> Arc<TransitionPlan> {
+    fn build_plan(
+        &mut self,
+        view: &View,
+    ) -> Arc<TransitionPlan> {
         let plan = Arc::new(super::plan::build(view, &mut self.manager));
         self.plan = Some(Arc::clone(&plan));
         plan
     }
 
-    fn item_attrs(&mut self, key: ItemKey<'_>) -> ItemAttrs {
+    fn item_attrs(
+        &mut self,
+        key: ItemKey<'_>,
+    ) -> ItemAttrs {
         let entry = self
             .plan
             .as_ref()
@@ -166,7 +178,10 @@ impl TransitionHandle {
 
     /// Switches the motion backend, cancels in-flight effects of the previous one and
     /// stores the choice as the reader's preference.
-    pub fn set_backend(&self, backend: TransitionBackend) {
+    pub fn set_backend(
+        &self,
+        backend: TransitionBackend,
+    ) {
         let previous = self.backend();
         if previous == backend {
             return;
@@ -180,17 +195,27 @@ impl TransitionHandle {
     }
 
     /// Tells the change tracker which page subsequent renders belong to.
-    pub fn on_view_change(&self, page: &PageId) {
+    pub fn on_view_change(
+        &self,
+        page: &PageId,
+    ) {
         self.0.write_untracked().manager.on_view_change(page);
     }
 
     /// Records an item as seen on the current page once its transition begins to run.
-    pub fn mark_seen(&self, id: Option<PageKey>, hash: u64) {
+    pub fn mark_seen(
+        &self,
+        id: Option<PageKey>,
+        hash: u64,
+    ) {
         self.0.write_untracked().manager.mark_seen(id, hash);
     }
 
     /// Builds and stores the plan for `view`, recording content-change state.
-    pub fn build_plan(&self, view: &View) -> Arc<TransitionPlan> {
+    pub fn build_plan(
+        &self,
+        view: &View,
+    ) -> Arc<TransitionPlan> {
         self.0.write_untracked().build_plan(view)
     }
 
@@ -198,13 +223,20 @@ impl TransitionHandle {
     ///
     /// Reads the runtime reactively: the inline style depends on the backend, so items
     /// re-render when the reader switches backends.
-    pub fn item_attrs(&self, key: ItemKey<'_>) -> ItemAttrs {
+    pub fn item_attrs(
+        &self,
+        key: ItemKey<'_>,
+    ) -> ItemAttrs {
         let _ = self.0.read().backend();
         self.0.write_untracked().item_attrs(key)
     }
 
     /// Runs `update` as the primary (same-page) transition.
-    pub fn commit(&self, plan: Arc<TransitionPlan>, update: impl FnOnce() + 'static) {
+    pub fn commit(
+        &self,
+        plan: Arc<TransitionPlan>,
+        update: impl FnOnce() + 'static,
+    ) {
         let epoch = {
             self.0.write_untracked().plan = Some(plan);
             scheduler::with(|scheduler| scheduler.begin_primary())
@@ -213,7 +245,11 @@ impl TransitionHandle {
     }
 
     /// Schedules `update` for `delay_ms` after the primary transition, batched by milestone.
-    pub fn schedule(&self, delay_ms: u64, update: impl FnOnce() + 'static) {
+    pub fn schedule(
+        &self,
+        delay_ms: u64,
+        update: impl FnOnce() + 'static,
+    ) {
         if delay_ms == 0 {
             update();
             return;
@@ -236,12 +272,20 @@ impl TransitionHandle {
         backend::reset(self.backend());
     }
 
-    fn delay_timer_fired(&self, epoch: u64, timer_generation: u64) {
+    fn delay_timer_fired(
+        &self,
+        epoch: u64,
+        timer_generation: u64,
+    ) {
         let action = scheduler::with(|scheduler| scheduler.delay_fired(epoch, timer_generation));
         self.run_action(action);
     }
 
-    fn transition_finished(&self, epoch: u64, is_secondary: bool) {
+    fn transition_finished(
+        &self,
+        epoch: u64,
+        is_secondary: bool,
+    ) {
         if is_secondary {
             set_secondary_transition_class(false);
         }
@@ -251,7 +295,10 @@ impl TransitionHandle {
         self.run_action(action);
     }
 
-    fn run_action(&self, action: Action) {
+    fn run_action(
+        &self,
+        action: Action,
+    ) {
         match action {
             Action::None => {}
             Action::Batch { callbacks, epoch } => self.dispatch(epoch, true, callbacks),
@@ -262,7 +309,12 @@ impl TransitionHandle {
         }
     }
 
-    fn dispatch(&self, epoch: u64, is_secondary: bool, callbacks: Vec<Box<dyn FnOnce()>>) {
+    fn dispatch(
+        &self,
+        epoch: u64,
+        is_secondary: bool,
+        callbacks: Vec<Box<dyn FnOnce()>>,
+    ) {
         set_secondary_transition_class(is_secondary);
         let (backend, plan) = {
             let runtime = self.0.read_untracked();
@@ -274,7 +326,11 @@ impl TransitionHandle {
         });
     }
 
-    fn set_timer(&self, timer_generation: u64, wait_ms: u64) {
+    fn set_timer(
+        &self,
+        timer_generation: u64,
+        wait_ms: u64,
+    ) {
         let epoch = scheduler::with(|scheduler| scheduler.epoch());
         let handle = *self;
         set_timeout(

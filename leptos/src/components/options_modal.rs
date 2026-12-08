@@ -14,7 +14,7 @@ const MOTION_OPTIONS: [(TransitionBackend, &str); 3] = [
 #[component]
 pub fn OptionsModal(
     /// Callback invoked to close the modal.
-    on_close: Callback<()>,
+    on_close: Callback<()>
 ) -> impl IntoView {
     let ctx = use_context::<StoryContext>();
 

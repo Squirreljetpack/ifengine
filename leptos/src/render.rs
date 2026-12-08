@@ -47,7 +47,10 @@ pub fn span_to_css_style(span: &Span) -> String {
 }
 
 /// Generates the CSS class string for a span.
-pub fn span_classes(span: &Span, extra_classes: &[&str]) -> String {
+pub fn span_classes(
+    span: &Span,
+    extra_classes: &[&str],
+) -> String {
     let mut classes = span.classes.clone();
 
     match span.variant {

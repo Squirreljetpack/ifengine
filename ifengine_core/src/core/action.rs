@@ -109,7 +109,10 @@ impl From<Actions> for Vec<Action> {
 }
 
 impl Extend<Action> for Actions {
-    fn extend<T: IntoIterator<Item = Action>>(&mut self, iter: T) {
+    fn extend<T: IntoIterator<Item = Action>>(
+        &mut self,
+        iter: T,
+    ) {
         self.0.extend(iter);
     }
 }

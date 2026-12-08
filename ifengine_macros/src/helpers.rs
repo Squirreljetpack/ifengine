@@ -71,7 +71,10 @@ fn parse_key_tree(expr: &Expr) -> syn::Result<KeyExprTree> {
     }
 }
 
-fn collect_or(expr: &Expr, items: &mut Vec<KeyExprTree>) -> syn::Result<()> {
+fn collect_or(
+    expr: &Expr,
+    items: &mut Vec<KeyExprTree>,
+) -> syn::Result<()> {
     if let Expr::Binary(syn::ExprBinary {
         left,
         op: syn::BinOp::BitOr(_),
@@ -87,7 +90,10 @@ fn collect_or(expr: &Expr, items: &mut Vec<KeyExprTree>) -> syn::Result<()> {
     Ok(())
 }
 
-fn collect_and(expr: &Expr, items: &mut Vec<KeyExprTree>) -> syn::Result<()> {
+fn collect_and(
+    expr: &Expr,
+    items: &mut Vec<KeyExprTree>,
+) -> syn::Result<()> {
     if let Expr::Binary(syn::ExprBinary {
         left,
         op: syn::BinOp::BitAnd(_),

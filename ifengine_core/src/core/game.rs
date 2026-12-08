@@ -81,7 +81,10 @@ pub struct Game<C = StringMap> {
 }
 
 impl<C: GameContext> Game<C> {
-    pub fn new_with_page(page_name: impl Into<PageId>, page: Page<C>) -> Self {
+    pub fn new_with_page(
+        page_name: impl Into<PageId>,
+        page: Page<C>,
+    ) -> Self {
         let last_id = page_name.into();
         let widget = PageHandle::new(last_id.clone(), page);
 
@@ -109,18 +112,28 @@ impl<C: GameContext> Game<C> {
     ///
     /// The context, simulation flag and the embed hooks
     /// ([`pre_embed`](Self::pre_embed), [`post_embed`](Self::post_embed)) are kept.
-    pub fn start_at(&mut self, id: impl Into<PageId>, page: Page<C>) {
+    pub fn start_at(
+        &mut self,
+        id: impl Into<PageId>,
+        page: Page<C>,
+    ) {
         self.inner = Self::new_with_page(id, page).inner;
         self.tags.clear();
     }
 
-    pub fn set_pre_embed(&mut self, page: Page<C>) -> &mut Self {
+    pub fn set_pre_embed(
+        &mut self,
+        page: Page<C>,
+    ) -> &mut Self {
         let id = crate::core::resolve_page_id(page).unwrap_or("").into();
         self.pre_embed = Some(PageHandle::new(id, page));
         self
     }
 
-    pub fn set_post_embed(&mut self, page: Page<C>) -> &mut Self {
+    pub fn set_post_embed(
+        &mut self,
+        page: Page<C>,
+    ) -> &mut Self {
         let id = crate::core::resolve_page_id(page).unwrap_or("").into();
         self.post_embed = Some(PageHandle::new(id, page));
         self
@@ -131,7 +144,12 @@ impl<C: GameContext> Game<C> {
     }
 
     /// Creates a transient [`Game`] instance used for temporary execution during sub-page embedding.
-    pub fn new_transient(context: C, tags: GameTags, simulating: bool, fresh: bool) -> Self {
+    pub fn new_transient(
+        context: C,
+        tags: GameTags,
+        simulating: bool,
+        fresh: bool,
+    ) -> Self {
         Self {
             context,
             tags,
@@ -163,7 +181,10 @@ impl<C: GameContext> Game<C> {
     }
 
     /// Resolves the page identifier.
-    pub fn page_id(&self, fallback: impl Into<PageId>) -> PageId {
+    pub fn page_id(
+        &self,
+        fallback: impl Into<PageId>,
+    ) -> PageId {
         self.inner.page_id(fallback)
     }
 
@@ -265,16 +286,26 @@ impl GameInner {
     }
 
     /// Resolves the page identifier.
-    pub fn page_id(&self, fallback: impl Into<PageId>) -> PageId {
+    pub fn page_id(
+        &self,
+        fallback: impl Into<PageId>,
+    ) -> PageId {
         fallback.into()
     }
 
     // --------------- action handling -----------------------
-    pub fn handle_choice(&mut self, key: PageKey, index: u8) {
+    pub fn handle_choice(
+        &mut self,
+        key: PageKey,
+        index: u8,
+    ) {
         self.state.set_bit(&self.last_id, key, index)
     }
 
-    pub fn handle_action(&mut self, actions: impl Into<Actions>) -> Result<(), GameError> {
+    pub fn handle_action(
+        &mut self,
+        actions: impl Into<Actions>,
+    ) -> Result<(), GameError> {
         for action in actions.into() {
             match action {
                 Action::None => {}
@@ -379,7 +410,10 @@ impl PageStack {
         self.0.last_mut()?.last_mut()
     }
 
-    pub fn push(&mut self, page: PageHandle) -> Result<(), GameError> {
+    pub fn push(
+        &mut self,
+        page: PageHandle,
+    ) -> Result<(), GameError> {
         let stack = self.0.last_mut().ok_or(GameError::NoStack)?;
 
         let fresh = match stack.last() {
@@ -417,7 +451,10 @@ impl PageStack {
     }
 
     /// Errors on n == 0
-    pub fn pop_n(&mut self, n: usize) -> Result<PageHandle, GameError> {
+    pub fn pop_n(
+        &mut self,
+        n: usize,
+    ) -> Result<PageHandle, GameError> {
         let stack = self.0.last_mut().ok_or(GameError::NoStack)?;
 
         if n < stack.len() && n > 0 {
@@ -443,7 +480,10 @@ impl PageStack {
 
 #[cfg(feature = "serde")]
 impl serde::Serialize for PageStack {
-    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    fn serialize<S>(
+        &self,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error>
     where
         S: serde::Serializer,
     {

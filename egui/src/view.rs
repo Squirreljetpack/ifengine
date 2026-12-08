@@ -15,7 +15,11 @@ impl Span {
         self.as_rich_text_with_link(is_link, &content)
     }
 
-    pub fn as_rich_text_with_link(&self, is_link: bool, content: &str) -> RichText {
+    pub fn as_rich_text_with_link(
+        &self,
+        is_link: bool,
+        content: &str,
+    ) -> RichText {
         let mut txt = RichText::new(content);
         let m = self.modifiers;
 
@@ -78,25 +82,29 @@ impl Span {
 
         // ---- variants ----
         if matches!(self.variant, SpanVariant::Secondary)
-            && let Some(col) = global_theme().get_color("secondary") {
-                txt = txt.color(col);
-            }
+            && let Some(col) = global_theme().get_color("secondary")
+        {
+            txt = txt.color(col);
+        }
 
         // ---- style map ------
         if let Some(fg) = self.style.get("color")
-            && let Some(col) = global_theme().get_color(fg) {
-                txt = txt.color(col);
-            }
+            && let Some(col) = global_theme().get_color(fg)
+        {
+            txt = txt.color(col);
+        }
 
         if let Some(bg) = self.style.get("background")
-            && let Some(col) = global_theme().get_color(bg) {
-                txt = txt.background_color(col);
-            }
+            && let Some(col) = global_theme().get_color(bg)
+        {
+            txt = txt.background_color(col);
+        }
         // Font size
         if let Some(size) = self.style.get("font-size")
-            && let Ok(px) = size.parse::<f32>() {
-                txt = txt.size(px);
-            }
+            && let Ok(px) = size.parse::<f32>()
+        {
+            txt = txt.size(px);
+        }
 
         if let Some(hover) = self.style.get("hover")
             && hover == "true"
@@ -111,7 +119,11 @@ impl Span {
         txt
     }
 
-    pub fn add_as_heading(&self, ui: &mut Ui, level: u8) -> Response {
+    pub fn add_as_heading(
+        &self,
+        ui: &mut Ui,
+        level: u8,
+    ) -> Response {
         ui.draw_heading(self.as_rich_text(), level)
     }
 
@@ -123,7 +135,12 @@ impl Span {
     // color: ThemeColor
     // handle underline manually due to egui exaggerating line height offset
     // Link Variant or action-bearing span gets a cursor change
-    pub fn add(&self, ui: &mut Ui, sense: bool, content: &str) -> Response {
+    pub fn add(
+        &self,
+        ui: &mut Ui,
+        sense: bool,
+        content: &str,
+    ) -> Response {
         let is_link = matches!(self.variant, SpanVariant::Link) || self.active() || sense;
         let rich = self
             .as_rich_text_with_link(is_link, content)
@@ -220,7 +237,11 @@ impl Span {
 
 #[ext(RichTextExt)]
 impl RichText {
-    fn with_line_height(mut self, ui: &Ui, factor: f32) -> RichText {
+    fn with_line_height(
+        mut self,
+        ui: &Ui,
+        factor: f32,
+    ) -> RichText {
         self = self.line_height(Some(
             ui.style().text_styles[&egui::TextStyle::Body].size * factor,
         ));
@@ -230,7 +251,11 @@ impl RichText {
 // todo: configurable effect on sensed hover
 #[ext(LineExt)]
 impl Line {
-    pub fn ui(self, ui: &mut Ui, mut game: Option<&mut GameInner>) -> Response {
+    pub fn ui(
+        self,
+        ui: &mut Ui,
+        mut game: Option<&mut GameInner>,
+    ) -> Response {
         let resolved = self.resolve();
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(0.0, 10.0);
@@ -252,7 +277,11 @@ impl Line {
         .response
     }
 
-    pub fn ui_clicked(self, ui: &mut Ui, mut game: Option<&mut GameInner>) -> bool {
+    pub fn ui_clicked(
+        self,
+        ui: &mut Ui,
+        mut game: Option<&mut GameInner>,
+    ) -> bool {
         let resolved = self.resolve();
         let mut clicked = false;
         let ui_resp = ui

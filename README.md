@@ -20,14 +20,15 @@ Note: Leptos uses the View Transitions API heavily. If your browser doesn't supp
 it's cool i like it (todo).
 
 ## Features
+
 - Story analysis: Travel your story through the [API](https://docs.rs/ifengine/latest/ifengine/run/index.html). Generate a [graph](https://ifengine.netlify.app/#graph)!
 - Nice syntax: Weave together your story elements and code with intuitive [macros](#docs).
 - Powerful state management: The full power of the rust language at your behest.
 - Navigable content: Stories link and compose together through elements like [link](#https://docs.rs/ifengine/latest/ifengine/elements/macro.link.html), [tunnel](#https://docs.rs/ifengine/latest/ifengine/elements/macro.tun.html), and [embeds](#https://docs.rs/ifengine/latest/ifengine/elements/macro.emb.html). Jump between them using `Go to definition`.
 - Immediate mode page execution coupled with persisted state enables writing generator-style functions to produce views.
 
-
 # Guide
+
 0. **Initialize your project**
 
 ```shell
@@ -42,15 +43,19 @@ git clone git@github.com:Squirreljetpack/ifengine.git
 mv ifengine/egui .
 rm -rf ifengine
 ```
+
 or with [zsh-dl](https://github.com/Squirreljetpack/zsh-dl/):
+
 ```
 dl - https://github.com/Squirreljetpack/ifengine/tree/main/egui
 ```
+
 Currently, your options are: [egui](./egui) .. and nothing else.
 
 2. **Make a few changes**
 
 `egui/Cargo.toml`:
+
 ```toml
 [package]
 # change me
@@ -63,6 +68,7 @@ story = { path = "../story" }
 ```
 
 3. **Create your library**
+
 ```shell
 cargo init --lib story
 cd story
@@ -79,6 +85,7 @@ cargo add ifengine
 4. **Write your story** (See: [example](./story/src/saltwrack/chap1.rs), [elements](https://docs.rs/ifengine/latest/ifengine/elements/index.html))
 
 `story/src/lib.rs`:
+
 ```rust
 pub mod chap1;
 
@@ -95,6 +102,7 @@ pub struct State {
 ```
 
 `story/src/chap1.rs`:
+
 ```rust
 #[allow(unused_imports)]
 use ifengine::elements::*;
@@ -120,11 +128,11 @@ trunk serve
 - [elements](https://docs.rs/ifengine/latest/ifengine/elements/index.html)
 - [macros](https://docs.rs/ifengine/latest/ifengine/index.html)
 
->[!NOTE]
+> [!NOTE]
 > To use this library, you write functions which produce [`Responses`](https://docs.rs/ifengine/latest/ifengine/core/enum.Response.html), eventually resolving to a [`View`](https://docs.rs/ifengine/latest/ifengine/view/struct.View.html). The view corresponding to the current game state is retrieved by calling [`Game::view`](https://docs.rs/ifengine/latest/ifengine/core/struct.Game.html#method.view).
 >
 > A view is a sequence of [`Objects`](https://docs.rs/ifengine/latest/ifengine/view/enum.Object.html) which you can attach by calling the provided [elements and macros](https://docs.rs/ifengine/latest/ifengine/elements/index.html) within a function decorated by [`#[ifview]`](https://docs.rs/ifengine/latest/ifengine/attr.ifview.html).
 
-
 # Contributions
+
 Ideas and contributions welcome. There is a rough [todo](./TODO.md) as well.

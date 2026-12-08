@@ -17,7 +17,8 @@ pub fn LineView(
     #[prop(optional_no_strip)] choice: Option<ActiveChoiceContext>,
     /// First sight of the enclosing block: line-level entrance and exit pacing only runs
     /// when the line appears, never when its content is rewritten in place.
-    #[prop(default = false)] entering: bool,
+    #[prop(default = false)]
+    entering: bool,
     #[prop(optional_no_strip)] parent_id: Option<PageKey>,
     #[prop(default = 0)] waited_delay: u64,
 ) -> impl IntoView {
@@ -98,7 +99,10 @@ pub fn LineView(
     }
 }
 
-pub(crate) fn assign_auto_keys(spans: &mut [ifengine::view::Span], parent: PageKey) {
+pub(crate) fn assign_auto_keys(
+    spans: &mut [ifengine::view::Span],
+    parent: PageKey,
+) {
     let mut seen: std::collections::HashSet<PageKey> = std::collections::HashSet::new();
     let mut slot = 1u64;
     for span in spans.iter_mut() {

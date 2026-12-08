@@ -21,7 +21,10 @@ pub struct Node {
 
 /// Drops the graph-wide common prefix and a following `::` separator from a page id.
 /// Ids shorter than the prefix or split mid-char are returned untouched.
-fn short<'a>(id: &'a str, prefix_len: usize) -> &'a str {
+fn short<'a>(
+    id: &'a str,
+    prefix_len: usize,
+) -> &'a str {
     let Some(rest) = id.get(prefix_len..) else {
         return id;
     };
@@ -29,7 +32,10 @@ fn short<'a>(id: &'a str, prefix_len: usize) -> &'a str {
 }
 
 // widest body line, so titles can pad the node out to a rectangle
-fn body_width(record: &PageRecord, prefix_len: usize) -> usize {
+fn body_width(
+    record: &PageRecord,
+    prefix_len: usize,
+) -> usize {
     record
         .ends
         .iter()
@@ -45,7 +51,10 @@ fn body_width(record: &PageRecord, prefix_len: usize) -> usize {
 }
 
 // todo: layout, connecting to same pin, disable body showing for empty body
-pub fn new_snarl(width: f32, height: f32) -> (Snarl<Node>, usize) {
+pub fn new_snarl(
+    width: f32,
+    height: f32,
+) -> (Snarl<Node>, usize) {
     let app = new();
     let sim = app.simulate(|s| s.depth <= 20);
 
@@ -148,7 +157,13 @@ pub fn new_snarl(width: f32, height: f32) -> (Snarl<Node>, usize) {
 pub const SCALING: f32 = 1.5; // snarl elements scale
 
 // todo: egui maintains a margin on the initialization positions, which cannot be shifted left
-fn random_pos(p_x: f32, _p_y: f32, width: f32, height: f32, margin: egui::Margin) -> egui::Pos2 {
+fn random_pos(
+    p_x: f32,
+    _p_y: f32,
+    width: f32,
+    height: f32,
+    margin: egui::Margin,
+) -> egui::Pos2 {
     let mut rng = rand::rng();
 
     let half_width = width / 2.0;
@@ -171,7 +186,10 @@ pub struct GraphViewer {
 
 #[allow(unused)]
 impl SnarlViewer<Node> for GraphViewer {
-    fn title(&mut self, node: &Node) -> String {
+    fn title(
+        &mut self,
+        node: &Node,
+    ) -> String {
         let mut s = short(&node.record.id, self.prefix_len).to_string();
         while s.len() < node.display_width {
             s.push(' ');
@@ -197,20 +215,33 @@ impl SnarlViewer<Node> for GraphViewer {
         egui_snarl::ui::PinInfo::circle()
     }
 
-    fn has_graph_menu(&mut self, _pos: egui::Pos2, _snarl: &mut Snarl<Node>) -> bool {
+    fn has_graph_menu(
+        &mut self,
+        _pos: egui::Pos2,
+        _snarl: &mut Snarl<Node>,
+    ) -> bool {
         false
     }
 
     // right click (i.e. remove)
-    fn has_node_menu(&mut self, _node: &Node) -> bool {
+    fn has_node_menu(
+        &mut self,
+        _node: &Node,
+    ) -> bool {
         false
     }
 
-    fn inputs(&mut self, node: &Node) -> usize {
+    fn inputs(
+        &mut self,
+        node: &Node,
+    ) -> usize {
         node.record.incoming.len()
     }
 
-    fn outputs(&mut self, node: &Node) -> usize {
+    fn outputs(
+        &mut self,
+        node: &Node,
+    ) -> usize {
         node.output_count
     }
 
@@ -244,7 +275,10 @@ impl SnarlViewer<Node> for GraphViewer {
         });
     }
 
-    fn has_body(&mut self, node: &Node) -> bool {
+    fn has_body(
+        &mut self,
+        node: &Node,
+    ) -> bool {
         !node.record.is_empty()
     }
 
@@ -260,7 +294,10 @@ impl SnarlViewer<Node> for GraphViewer {
     }
 }
 
-fn format_list<T: Display>(prefix: &str, items: impl Iterator<Item = T>) -> String {
+fn format_list<T: Display>(
+    prefix: &str,
+    items: impl Iterator<Item = T>,
+) -> String {
     let mut out = String::new();
     out.push_str(prefix);
     for (i, item) in items.enumerate() {

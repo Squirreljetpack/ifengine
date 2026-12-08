@@ -1,15 +1,15 @@
 [workspace]
 members = [
-    "ifengine_core",
-    "ifengine",
+    "cli",
     "egui",
+    "ifengine",
+    "ifengine_core",
     "ifengine_macros",
     "leptos",
+    "story/chant",
     "story/forest",
     "story/saltwrack",
     "story/test_story",
-    "story/chant",
-    "cli",
 ]
 resolver = "3"
 

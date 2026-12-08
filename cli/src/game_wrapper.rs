@@ -81,7 +81,10 @@ impl ActiveGame {
         }
     }
 
-    pub fn interact(&mut self, e: Interactable<'_>) -> Result<(), ifengine::GameError> {
+    pub fn interact(
+        &mut self,
+        e: Interactable<'_>,
+    ) -> Result<(), ifengine::GameError> {
         match self {
             Self::Chant(g) => g.interact(e),
             Self::Forest(g) => g.interact(e),
@@ -116,16 +119,25 @@ impl ActiveGame {
         }
     }
 
-    pub fn apply_action(&mut self, action: &str, args: &[String]) -> Result<String, String> {
+    pub fn apply_action(
+        &mut self,
+        action: &str,
+        args: &[String],
+    ) -> Result<String, String> {
         match self {
             Self::Chant(g) => apply_chant_action(g, action, args),
             Self::Forest(g) => apply_forest_action(g, action, args),
-            Self::Saltwrack(_) => Err("Saltwrack does not have custom action cheats configured.".into()),
+            Self::Saltwrack(_) => {
+                Err("Saltwrack does not have custom action cheats configured.".into())
+            }
             Self::TestStory(g) => apply_test_action(g, action, args),
         }
     }
 
-    pub fn simulate(&self, max_depth: Option<usize>) -> SimReport {
+    pub fn simulate(
+        &self,
+        max_depth: Option<usize>,
+    ) -> SimReport {
         let story = self.story_name();
         let mut visited_count = 0;
         let mut endpoints = 0;
@@ -213,11 +225,18 @@ fn find_item_by_name(s: &str) -> Option<chant::ItemId> {
     chant::ItemId::all().find(|item| clean(&format!("{item:?} {}", item.name())).contains(&query))
 }
 
-fn apply_chant_action(g: &mut chant::Game, action: &str, args: &[String]) -> Result<String, String> {
+fn apply_chant_action(
+    g: &mut chant::Game,
+    action: &str,
+    args: &[String],
+) -> Result<String, String> {
     let s = &mut g.context;
     match action.to_lowercase().as_str() {
         "inventory" | "inv" => {
-            let mode = args.first().map(|x| x.to_lowercase()).unwrap_or_else(|| "toggle".to_string());
+            let mode = args
+                .first()
+                .map(|x| x.to_lowercase())
+                .unwrap_or_else(|| "toggle".to_string());
             match mode.as_str() {
                 "open" | "show" | "true" | "1" => {
                     s.inventory_open = true;
@@ -235,31 +254,57 @@ fn apply_chant_action(g: &mut chant::Game, action: &str, args: &[String]) -> Res
                         s.inspected_item_modal = None;
                         s.inspect_action_message = None;
                     }
-                    Ok(format!("Inventory modal is now {}.", if s.inventory_open { "OPEN" } else { "CLOSED" }))
+                    Ok(format!(
+                        "Inventory modal is now {}.",
+                        if s.inventory_open { "OPEN" } else { "CLOSED" }
+                    ))
                 }
                 "list" | "items" => {
                     if s.inventory.is_empty() && s.items_worn.is_empty() {
                         Ok("Inventory and worn items are empty.".into())
                     } else {
-                        let inv_str = s.inventory.iter().map(|i| format!("{} ({}g)", i.name(), i.value_guineas())).collect::<Vec<_>>().join(", ");
-                        let worn_str = s.items_worn.iter().map(|i| i.name()).collect::<Vec<_>>().join(", ");
+                        let inv_str = s
+                            .inventory
+                            .iter()
+                            .map(|i| format!("{} ({}g)", i.name(), i.value_guineas()))
+                            .collect::<Vec<_>>()
+                            .join(", ");
+                        let worn_str = s
+                            .items_worn
+                            .iter()
+                            .map(|i| i.name())
+                            .collect::<Vec<_>>()
+                            .join(", ");
                         Ok(format!("Inventory: [{inv_str}] | Worn: [{worn_str}]"))
                     }
                 }
-                other => Err(format!("Unknown mode '{other}'. Use open, close, toggle, or list.")),
+                other => Err(format!(
+                    "Unknown mode '{other}'. Use open, close, toggle, or list."
+                )),
             }
         }
         "items" => {
             if s.inventory.is_empty() && s.items_worn.is_empty() {
                 Ok("Inventory and worn items are empty.".into())
             } else {
-                let inv_str = s.inventory.iter().map(|i| format!("{} ({}g)", i.name(), i.value_guineas())).collect::<Vec<_>>().join(", ");
-                let worn_str = s.items_worn.iter().map(|i| i.name()).collect::<Vec<_>>().join(", ");
+                let inv_str = s
+                    .inventory
+                    .iter()
+                    .map(|i| format!("{} ({}g)", i.name(), i.value_guineas()))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                let worn_str = s
+                    .items_worn
+                    .iter()
+                    .map(|i| i.name())
+                    .collect::<Vec<_>>()
+                    .join(", ");
                 Ok(format!("Inventory: [{inv_str}] | Worn: [{worn_str}]"))
             }
         }
         "lives" => {
-            let amount: u8 = args.first()
+            let amount: u8 = args
+                .first()
                 .ok_or_else(|| "Usage: action lives <amount>".to_string())?
                 .parse()
                 .map_err(|e| format!("Invalid amount: {e}"))?;
@@ -294,7 +339,8 @@ fn apply_chant_action(g: &mut chant::Game, action: &str, args: &[String]) -> Res
             }
         }
         "money" | "guineas" => {
-            let amount: u32 = args.first()
+            let amount: u32 = args
+                .first()
                 .ok_or_else(|| "Usage: action money <amount>".to_string())?
                 .parse()
                 .map_err(|e| format!("Invalid amount: {e}"))?;
@@ -311,14 +357,28 @@ fn apply_chant_action(g: &mut chant::Game, action: &str, args: &[String]) -> Res
                 "lives" => {
                     let n: u8 = val.parse().map_err(|e| format!("{e}"))?;
                     s.lives = n;
-                    if s.lives <= 7 { s.ghost_sight_active = true; }
+                    if s.lives <= 7 {
+                        s.ghost_sight_active = true;
+                    }
                 }
-                "ghost_sight_active" | "ghost_sight" => { s.ghost_sight_active = parse_bool(val)?; }
-                "nursery_floorboard_open" => { s.nursery_floorboard_open = parse_bool(val)?; }
-                "tacroy_firmed_up" => { s.tacroy_firmed_up = parse_bool(val)?; }
-                "dorm_patrol_bypassed" => { s.dorm_patrol_bypassed = parse_bool(val)?; }
-                "castle_safe_unlocked" => { s.castle_safe_unlocked = parse_bool(val)?; }
-                "eleven_gate_calibrated" => { s.eleven_gate_calibrated = parse_bool(val)?; }
+                "ghost_sight_active" | "ghost_sight" => {
+                    s.ghost_sight_active = parse_bool(val)?;
+                }
+                "nursery_floorboard_open" => {
+                    s.nursery_floorboard_open = parse_bool(val)?;
+                }
+                "tacroy_firmed_up" => {
+                    s.tacroy_firmed_up = parse_bool(val)?;
+                }
+                "dorm_patrol_bypassed" => {
+                    s.dorm_patrol_bypassed = parse_bool(val)?;
+                }
+                "castle_safe_unlocked" => {
+                    s.castle_safe_unlocked = parse_bool(val)?;
+                }
+                "eleven_gate_calibrated" => {
+                    s.eleven_gate_calibrated = parse_bool(val)?;
+                }
                 other => return Err(format!("Field '{other}' not recognized for action set.")),
             }
             Ok(format!("Field '{field}' set to {val}."))
@@ -329,29 +389,51 @@ fn apply_chant_action(g: &mut chant::Game, action: &str, args: &[String]) -> Res
     }
 }
 
-fn apply_forest_action(g: &mut forest::Game, action: &str, args: &[String]) -> Result<String, String> {
+fn apply_forest_action(
+    g: &mut forest::Game,
+    action: &str,
+    args: &[String],
+) -> Result<String, String> {
     let s = &mut g.context;
     match action.to_lowercase().as_str() {
         "days" => {
-            let n: usize = args.first().ok_or("Usage: action days <number>")?.parse().map_err(|e| format!("{e}"))?;
+            let n: usize = args
+                .first()
+                .ok_or("Usage: action days <number>")?
+                .parse()
+                .map_err(|e| format!("{e}"))?;
             s.days = n;
             Ok(format!("Days set to {n}."))
         }
         "miles" => {
-            let n: usize = args.first().ok_or("Usage: action miles <number>")?.parse().map_err(|e| format!("{e}"))?;
+            let n: usize = args
+                .first()
+                .ok_or("Usage: action miles <number>")?
+                .parse()
+                .map_err(|e| format!("{e}"))?;
             s.miles = n;
             Ok(format!("Miles set to {n}."))
         }
         "rations" => {
-            let n: usize = args.first().ok_or("Usage: action rations <number>")?.parse().map_err(|e| format!("{e}"))?;
+            let n: usize = args
+                .first()
+                .ok_or("Usage: action rations <number>")?
+                .parse()
+                .map_err(|e| format!("{e}"))?;
             s.rations = n;
             Ok(format!("Rations set to {n}."))
         }
-        unknown => Err(format!("Unknown action '{unknown}' for forest. Available: days, miles, rations")),
+        unknown => Err(format!(
+            "Unknown action '{unknown}' for forest. Available: days, miles, rations"
+        )),
     }
 }
 
-fn apply_test_action(g: &mut test_story::Game, action: &str, args: &[String]) -> Result<String, String> {
+fn apply_test_action(
+    g: &mut test_story::Game,
+    action: &str,
+    args: &[String],
+) -> Result<String, String> {
     let s = &mut g.context;
     match action.to_lowercase().as_str() {
         "weather" => {
@@ -360,16 +442,26 @@ fn apply_test_action(g: &mut test_story::Game, action: &str, args: &[String]) ->
             Ok(format!("Weather set to '{w}'."))
         }
         "miles" => {
-            let n: usize = args.first().ok_or("Usage: action miles <n>")?.parse().map_err(|e| format!("{e}"))?;
+            let n: usize = args
+                .first()
+                .ok_or("Usage: action miles <n>")?
+                .parse()
+                .map_err(|e| format!("{e}"))?;
             s.miles = n;
             Ok(format!("Miles set to {n}."))
         }
         "rations" => {
-            let n: usize = args.first().ok_or("Usage: action rations <n>")?.parse().map_err(|e| format!("{e}"))?;
+            let n: usize = args
+                .first()
+                .ok_or("Usage: action rations <n>")?
+                .parse()
+                .map_err(|e| format!("{e}"))?;
             s.rations = n;
             Ok(format!("Rations set to {n}."))
         }
-        unknown => Err(format!("Unknown action '{unknown}' for test_story. Available: weather, miles, rations")),
+        unknown => Err(format!(
+            "Unknown action '{unknown}' for test_story. Available: weather, miles, rations"
+        )),
     }
 }
 

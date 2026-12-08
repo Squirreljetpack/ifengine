@@ -107,7 +107,11 @@ static THEME: LazyLock<std::sync::RwLock<Theme>> = LazyLock::new(|| {
 impl Theme {
     /// Change the current theme
     /// Returns: whether theme was set
-    pub fn switch(&mut self, variant: &'static str, ctx: &egui::Context) -> bool {
+    pub fn switch(
+        &mut self,
+        variant: &'static str,
+        ctx: &egui::Context,
+    ) -> bool {
         if !self.colors.contains_key(variant) {
             return false;
         };
@@ -200,15 +204,23 @@ impl Theme {
         first
     }
 
-    pub fn get_color(&self, name_or_hex: &str) -> Option<egui::Color32> {
+    pub fn get_color(
+        &self,
+        name_or_hex: &str,
+    ) -> Option<egui::Color32> {
         self.get_color_from_theme(self.current(), name_or_hex)
     }
 
-    pub fn get_color_from_theme(&self, theme: &str, name_or_hex: &str) -> Option<egui::Color32> {
+    pub fn get_color_from_theme(
+        &self,
+        theme: &str,
+        name_or_hex: &str,
+    ) -> Option<egui::Color32> {
         if let Some(theme_map) = self.colors.get(theme)
-            && let Some(&color) = theme_map.get(name_or_hex) {
-                return Some(color);
-            }
+            && let Some(&color) = theme_map.get(name_or_hex)
+        {
+            return Some(color);
+        }
 
         // Fallback to parsing as hex
         egui::Color32::from_hex(name_or_hex).ok()

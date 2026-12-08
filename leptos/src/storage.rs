@@ -92,7 +92,10 @@ where
 }
 
 /// Creates a new autonamed save slot with current game state.
-pub fn create_save<C>(game: &ifengine::Game<C>, custom_name: Option<String>) -> SaveSlot<C>
+pub fn create_save<C>(
+    game: &ifengine::Game<C>,
+    custom_name: Option<String>,
+) -> SaveSlot<C>
 where
     C: ifengine::core::GameContext + Serialize + for<'de> Deserialize<'de>,
 {
@@ -122,8 +125,10 @@ where
 }
 
 /// Renames a save slot by its ID.
-pub fn rename_save<C>(id: &str, new_name: &str)
-where
+pub fn rename_save<C>(
+    id: &str,
+    new_name: &str,
+) where
     C: ifengine::core::GameContext + Serialize + for<'de> Deserialize<'de>,
 {
     let mut saves = load_saves::<C>();
@@ -134,8 +139,10 @@ where
 }
 
 /// Overwrites an existing save slot with current game state.
-pub fn overwrite_save<C>(id: &str, game: &ifengine::Game<C>)
-where
+pub fn overwrite_save<C>(
+    id: &str,
+    game: &ifengine::Game<C>,
+) where
     C: ifengine::core::GameContext + Serialize + for<'de> Deserialize<'de>,
 {
     let mut saves = load_saves::<C>();

@@ -370,10 +370,13 @@ mod tests {
             "dismiss should set show_popup to false"
         );
 
-        let has_popup_after = view_after_dismiss.inner.iter().any(|obj| match &obj.object {
-            Object::Embed(_, rd) => *rd == "popup" || *rd == "modal",
-            _ => false,
-        });
+        let has_popup_after = view_after_dismiss
+            .inner
+            .iter()
+            .any(|obj| match &obj.object {
+                Object::Embed(_, rd) => *rd == "popup" || *rd == "modal",
+                _ => false,
+            });
         assert!(!has_popup_after, "popup should be gone after dismissal");
 
         // Re-open popup by selecting choice C again

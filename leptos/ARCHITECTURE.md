@@ -9,53 +9,53 @@ This document provides a comprehensive specification of [`ifengine_leptos`](file
 [`ifengine_leptos`](file:///home/archr/gh/OWN/ifengine/leptos/src/lib.rs) provides a reactive web client built on [Leptos 0.8](https://leptos.dev) CSR (Client-Side Rendering) compiled to WebAssembly via Trunk.
 
 ```
-                    ┌────────────────────────────────────────────────────────┐
-                    │                 ifengine Core Engine                   │
-                    │       Game<C> (Immediate-Mode Page Evaluation)         │
-                    └───────────────────────────┬────────────────────────────┘
-                                                │ produces View
-                                                ▼
-                    ┌────────────────────────────────────────────────────────┐
-                    │                 App Component (app.rs)                 │
-                    │       Initializes story game instance & header         │
-                    └───────────────────────────┬────────────────────────────┘
-                                                │ renders
-                                                ▼
-                    ┌────────────────────────────────────────────────────────┐
-                    │               StoryApp<C> (app_impl.rs)                │
-                    │   • TransitionHandle (runtime + plan + scheduler)      │
-                    │   • Provides StoryContext (Actions & Choices)          │
-                    │   • Page transition fade-out/in (CSS keyframes)        │
-                    │   • Backend-selected same-page effects (vt/css/instant)│
-                    │   • LocalStorage autosave triggers                     │
-                    └────────┬──────────────────────┬────────────────────────┘
-                             │                      │
-             renders Header  │                      │ renders Objects
-                             ▼                      ▼
-                ┌─────────────────────────┐    ┌─────────────────────────────┐
-                │   Header (header.rs)    │    │   ObjectView (object.rs)    │
-                │  • Left / Center /      │    │  • Paragraph (dialogue/m-*) │
-                │    Right status values  │    │  • Image (URL / Local)      │
-                │  • Suppressed if empty  │    │  • Choice Container         │
-                └─────────────────────────┘    │  • Heading (h1-h6)          │
-                             │                 │  • Break / Empty / Note     │
-              renders Footer │                 │  • Embed (sub-page / modal) │
-                             ▼                 └──────────────┬──────────────┘
-                ┌─────────────────────────┐                   │
-                │   Footer (footer.rs)    │    renders Lines  ▼
-                │  • Save/Load/Options    │    ┌─────────────────────────────┐
-                │  • Engine attribution   │    │     LineView (line.rs)      │
-                └────────────┬────────────┘    └──────────────┬──────────────┘
-                             │                                │
-            opens when active│                 renders Spans  ▼
-                             ▼                 ┌─────────────────────────────┐
-                ┌─────────────────────────┐    │     SpanView (span.rs)      │
-                │ SaveLoadModal /         │    │  • Modifier Bitflags        │
-                │ OptionsModal            │    │  • Custom .style() Map      │
-                │  • Autosave / named     │    │  • .cls() Class Engine      │
-                │    slots (postcard)     │    │  • CSS Keyframe Timers      │
-                │  • Motion backend       │    │  • data-vt-* Attributes     │
-                └─────────────────────────┘    └─────────────────────────────┘
+        ┌────────────────────────────────────────────────────────┐
+        │                 ifengine Core Engine                   │
+        │       Game<C> (Immediate-Mode Page Evaluation)         │
+        └───────────────────────────┬────────────────────────────┘
+                                    │ produces View
+                                    ▼
+        ┌────────────────────────────────────────────────────────┐
+        │                 App Component (app.rs)                 │
+        │       Initializes story game instance & header         │
+        └───────────────────────────┬────────────────────────────┘
+                                    │ renders
+                                    ▼
+        ┌────────────────────────────────────────────────────────┐
+        │               StoryApp<C> (app_impl.rs)                │
+        │   • TransitionHandle (runtime + plan + scheduler)      │
+        │   • Provides StoryContext (Actions & Choices)          │
+        │   • Page transition fade-out/in (CSS keyframes)        │
+        │   • Backend-selected same-page effects (vt/css/instant)│
+        │   • LocalStorage autosave triggers                     │
+        └────────┬──────────────────────┬────────────────────────┘
+                 │                      │
+ renders Header  │                      │ renders Objects
+                 ▼                      ▼
+    ┌─────────────────────────┐    ┌─────────────────────────────┐
+    │   Header (header.rs)    │    │   ObjectView (object.rs)    │
+    │  • Left / Center /      │    │  • Paragraph (dialogue/m-*) │
+    │    Right status values  │    │  • Image (URL / Local)      │
+    │  • Suppressed if empty  │    │  • Choice Container         │
+    └─────────────────────────┘    │  • Heading (h1-h6)          │
+                 │                 │  • Break / Empty / Note     │
+  renders Footer │                 │  • Embed (sub-page / modal) │
+                 ▼                 └──────────────┬──────────────┘
+    ┌─────────────────────────┐                   │
+    │   Footer (footer.rs)    │    renders Lines  ▼
+    │  • Save/Load/Options    │    ┌─────────────────────────────┐
+    │  • Engine attribution   │    │     LineView (line.rs)      │
+    └────────────┬────────────┘    └──────────────┬──────────────┘
+                 │                                │
+opens when active│                 renders Spans  ▼
+                 ▼                 ┌─────────────────────────────┐
+    ┌─────────────────────────┐    │     SpanView (span.rs)      │
+    │ SaveLoadModal /         │    │  • Modifier Bitflags        │
+    │ OptionsModal            │    │  • Custom .style() Map      │
+    │  • Autosave / named     │    │  • .cls() Class Engine      │
+    │    slots (postcard)     │    │  • CSS Keyframe Timers      │
+    │  • Motion backend       │    │  • data-vt-* Attributes     │
+    └─────────────────────────┘    └─────────────────────────────┘
 ```
 
 The rendering pipeline converts the immediate-mode [`View`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs) produced by `Game::view()` into accessible, semantic DOM nodes inside `<main id="page" aria-live="polite">`.
@@ -68,16 +68,16 @@ Context propagation is managed via [`StoryContext`](file:///home/archr/gh/OWN/if
 
 The frontend dispatches all 8 [`Object`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L20-L43) variants defined in `ifengine_core::view::Object` via [`ObjectView`](file:///home/archr/gh/OWN/ifengine/leptos/src/components/object.rs#L12):
 
-| `Object` Variant | DOM Tag / Component | Features & CSS Classes |
-| :--- | :--- | :--- |
-| [`Object::Paragraph`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L22) | `<p class="passage-paragraph">` | Standard book paragraph rhythm (1.35rem top margin, word break). Collapses margins to `0` when child elements are empty or pending entrance delay. Carries optional `RenderData`: `":speaker"` renders dialogue (`.passage-dialogue` with `<span class="dialogue-speaker">speaker</span>`), `"m-{val}"` / `"mt-{val}"` (e.g. `"m-0"`, `"mt-1.5"`) overrides inline margin to `margin-top: 0;` (or `{val}rem`), `"choice"` renders tight choice spacing (`margin-top: 0.6rem; line-height: 1.6;` on `[data-render="choice"]`), and `"popup"`/`"modal"` wraps the paragraph in a modal dialog (`.passage-popup-backdrop` / `.passage-popup-dialog`). |
-| [`Object::Heading`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L30) | `<h1..h6 class="passage-heading h{level}">` | Serif headings with scaled vertical margins (`h1`=2.1rem, `h2`=1.7rem, `h3`=1.4rem, `h4`=1.2rem, `h5`=1.05rem, `h6`=0.95rem). Encapsulates [`SpanView`](file:///home/archr/gh/OWN/ifengine/leptos/src/components/span.rs#L15). |
-| [`Object::Image`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L28) | `<div class="passage-image-wrapper">` | Responsive centering, max-width/max-height constraints, interactive click actions, view transition names. (See [Section 3](#3-image--media-handling)). |
-| [`Object::Choice`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L26) | `<div class="passage-choices choice-container">` | Flex column list of selectable options. Renders `<button>` for navigation choices or `<div>` for inline interactive links. (See [Section 4](#4-choice-system--smart-container-delay)). |
-| [`Object::Break`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L32) | `<hr class="passage-break">` | Center-aligned section divider displaying Chapbook-style triple asterisks (`*  *  *`) via `::after`. |
-| [`Object::Empty`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L34) | `<div class="passage-empty">` | Configurable vertical whitespace spacer sized dynamically as `style="height: {n * 1.5}em;"`. |
-| [`Object::Note`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L40) | `<aside class="passage-note">` | Dashed border callout (`1px dashed var(--color-border)`) with padding and subtle background (`rgba(255, 255, 255, 0.03)`). Renders child [`LineView`](file:///home/archr/gh/OWN/ifengine/leptos/src/components/line.rs#L15). |
-| [`Object::Embed`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L43) | `<div class="passage-embed" data-page="..." data-render="...">` | Embeds sub-page views with optional `RenderData`. When `data-render` is `"popup"` or `"modal"`, wraps the embedded view in `.passage-popup-backdrop` and `.passage-popup-dialog`. An empty embed (`inner.is_empty()`) receives `.passage-custom` and serves as an extensible custom marker. |
+| `Object` Variant                                                                            | DOM Tag / Component                                             | Features & CSS Classes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| :------------------------------------------------------------------------------------------ | :-------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`Object::Paragraph`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L22) | `<p class="passage-paragraph">`                                 | Standard book paragraph rhythm (1.35rem top margin, word break). Collapses margins to `0` when child elements are empty or pending entrance delay. Carries optional `RenderData`: `":speaker"` renders dialogue (`.passage-dialogue` with `<span class="dialogue-speaker">speaker</span>`), `"m-{val}"` / `"mt-{val}"` (e.g. `"m-0"`, `"mt-1.5"`) overrides inline margin to `margin-top: 0;` (or `{val}rem`), `"choice"` renders tight choice spacing (`margin-top: 0.6rem; line-height: 1.6;` on `[data-render="choice"]`), and `"popup"`/`"modal"` wraps the paragraph in a modal dialog (`.passage-popup-backdrop` / `.passage-popup-dialog`). |
+| [`Object::Heading`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L30)   | `<h1..h6 class="passage-heading h{level}">`                     | Serif headings with scaled vertical margins (`h1`=2.1rem, `h2`=1.7rem, `h3`=1.4rem, `h4`=1.2rem, `h5`=1.05rem, `h6`=0.95rem). Encapsulates [`SpanView`](file:///home/archr/gh/OWN/ifengine/leptos/src/components/span.rs#L15).                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| [`Object::Image`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L28)     | `<div class="passage-image-wrapper">`                           | Responsive centering, max-width/max-height constraints, interactive click actions, view transition names. (See [Section 3](#3-image--media-handling)).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| [`Object::Choice`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L26)    | `<div class="passage-choices choice-container">`                | Flex column list of selectable options. Renders `<button>` for navigation choices or `<div>` for inline interactive links. (See [Section 4](#4-choice-system--smart-container-delay)).                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| [`Object::Break`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L32)     | `<hr class="passage-break">`                                    | Center-aligned section divider displaying Chapbook-style triple asterisks (`*  *  *`) via `::after`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| [`Object::Empty`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L34)     | `<div class="passage-empty">`                                   | Configurable vertical whitespace spacer sized dynamically as `style="height: {n * 1.5}em;"`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| [`Object::Note`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L40)      | `<aside class="passage-note">`                                  | Dashed border callout (`1px dashed var(--color-border)`) with padding and subtle background (`rgba(255, 255, 255, 0.03)`). Renders child [`LineView`](file:///home/archr/gh/OWN/ifengine/leptos/src/components/line.rs#L15).                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| [`Object::Embed`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/mod.rs#L43)     | `<div class="passage-embed" data-page="..." data-render="...">` | Embeds sub-page views with optional `RenderData`. When `data-render` is `"popup"` or `"modal"`, wraps the embedded view in `.passage-popup-backdrop` and `.passage-popup-dialog`. An empty embed (`inner.is_empty()`) receives `.passage-custom` and serves as an extensible custom marker.                                                                                                                                                                                                                                                                                                                                                        |
 
 ---
 
@@ -121,20 +121,20 @@ CSS classes added through DSL builders (`.cls("...")`, `.classes([...])`) on [`L
 
 ### Supported Utility & State Classes
 
-| Class Name | Target Element | Rendered Effect | Typical Story Usage |
-| :--- | :--- | :--- | :--- |
-| `.center` | `Line`, `Span`, `Heading` | `display: block; text-align: center;` | Title cards, chapter intros, dramatic utterances, centered symbols. |
-| `.passage-link` | `Span` (link variant + action) | Clickable anchor styling with underline offset, hover/active states. | Created automatically by link builders (`link!`, `tun!`, `back!`). |
-| `.passage-action` | `Span` (action without link variant) | Clickable anchor styling identical to `.passage-link`. | Interactive action spans (`alts!`, `click!`). |
-| `.passage-link-static` | `Span` (link variant without action) | Underlined link appearance without click handlers. | Static link formatting (`SpanVariant::Link`). |
-| `.variant-link` | `Span` | Marks spans with link variant. | Added automatically by [`span_classes`](file:///home/archr/gh/OWN/ifengine/leptos/src/render.rs#L53-L72). |
-| `.variant-muted` | `Span` | Muted color tone (`--color-text-muted`, ~65% opacity). | Meta text, side remarks, subdued thoughts. |
-| `.variant-secondary` | `Span` | Secondary text color (`--color-text-dim`, `#adb5bd`). | Descriptive annotations, inventory details. |
-| `.interactive-action` | `Span` | Marks spans carrying an interactive callback. | Added automatically by [`span_classes`](file:///home/archr/gh/OWN/ifengine/leptos/src/render.rs#L53-L72). |
-| `.delayed-hidden` | `Line`, `Span` | `display: none !important; margin: 0 !important; padding: 0 !important;` | Applied during entrance delay to prevent layout shifts. |
-| `.fade-out-removed` | `Line`, `Span` | Fade-out keyframe over `--vt-fade-out` (or `--default-fade-out`). | Applied while an authored `out-*` exit fades. |
-| `.transition-removed` | `Line`, `Span` | `display: none !important;` | Applied after the exit fade completes. |
-| `.transition-active` | `Line`, `Span` | `will-change: opacity;` | Applied while CSS keyframe opacity transitions are active. |
+| Class Name             | Target Element                       | Rendered Effect                                                          | Typical Story Usage                                                                                       |
+| :--------------------- | :----------------------------------- | :----------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| `.center`              | `Line`, `Span`, `Heading`            | `display: block; text-align: center;`                                    | Title cards, chapter intros, dramatic utterances, centered symbols.                                       |
+| `.passage-link`        | `Span` (link variant + action)       | Clickable anchor styling with underline offset, hover/active states.     | Created automatically by link builders (`link!`, `tun!`, `back!`).                                        |
+| `.passage-action`      | `Span` (action without link variant) | Clickable anchor styling identical to `.passage-link`.                   | Interactive action spans (`alts!`, `click!`).                                                             |
+| `.passage-link-static` | `Span` (link variant without action) | Underlined link appearance without click handlers.                       | Static link formatting (`SpanVariant::Link`).                                                             |
+| `.variant-link`        | `Span`                               | Marks spans with link variant.                                           | Added automatically by [`span_classes`](file:///home/archr/gh/OWN/ifengine/leptos/src/render.rs#L53-L72). |
+| `.variant-muted`       | `Span`                               | Muted color tone (`--color-text-muted`, ~65% opacity).                   | Meta text, side remarks, subdued thoughts.                                                                |
+| `.variant-secondary`   | `Span`                               | Secondary text color (`--color-text-dim`, `#adb5bd`).                    | Descriptive annotations, inventory details.                                                               |
+| `.interactive-action`  | `Span`                               | Marks spans carrying an interactive callback.                            | Added automatically by [`span_classes`](file:///home/archr/gh/OWN/ifengine/leptos/src/render.rs#L53-L72). |
+| `.delayed-hidden`      | `Line`, `Span`                       | `display: none !important; margin: 0 !important; padding: 0 !important;` | Applied during entrance delay to prevent layout shifts.                                                   |
+| `.fade-out-removed`    | `Line`, `Span`                       | Fade-out keyframe over `--vt-fade-out` (or `--default-fade-out`).        | Applied while an authored `out-*` exit fades.                                                             |
+| `.transition-removed`  | `Line`, `Span`                       | `display: none !important;`                                              | Applied after the exit fade completes.                                                                    |
+| `.transition-active`   | `Line`, `Span`                       | `will-change: opacity;`                                                  | Applied while CSS keyframe opacity transitions are active.                                                |
 
 `.variant-link`, `.interactive-action` and `.passage-custom` are marker classes: the frontend emits them for story-authoring hooks, but the stylesheet does not target them, so they carry no styling of their own.
 
@@ -145,6 +145,7 @@ CSS classes added through DSL builders (`.cls("...")`, `.classes([...])`) on [`L
 [`ifengine_leptos`](file:///home/archr/gh/OWN/ifengine/leptos/src/lib.rs) converts span metadata to inline CSS styles via [`span_to_css_style`](file:///home/archr/gh/OWN/ifengine/leptos/src/render.rs#L6-L50).
 
 ### 1. The `.style(key, value)` Map
+
 Story authors can set arbitrary CSS properties directly on any `Span` using `.style("property", "value")`:
 
 ```rust
@@ -156,26 +157,29 @@ s!("SALTWRACK")
 ```
 
 [`span_to_css_style`](file:///home/archr/gh/OWN/ifengine/leptos/src/render.rs#L6-L50) maps key-value pairs into the element's inline `style="..."` attribute:
+
 - `"color"` &rarr; `color: {v};`
 - `"background"` &rarr; `background-color: {v};`
 - `"font-size"` &rarr; `font-size: {v};`
 - **Arbitrary CSS properties** &rarr; passed through directly as `{k}: {v};` (e.g. `margin-top`, `margin-bottom`, `letter-spacing`, `display`, `opacity`, `transform`).
 
 ### 2. Semantic Modifiers ([`Modifier`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/line.rs) Bitflags)
+
 When modifier flags are set on a `Span`, the frontend generates corresponding CSS declarations:
 
-| Flag | Generated Inline CSS |
-| :--- | :--- |
-| `Modifier::BOLD` | `font-weight: bold;` |
-| `Modifier::ITALIC` | `font-style: italic;` |
-| `Modifier::DIM` | `opacity: 0.65;` |
-| `Modifier::UNDERLINE` | `text-decoration: underline; text-underline-offset: 3px;` |
-| `Modifier::STRIKETHROUGH` | `text-decoration: line-through;` |
-| `Modifier::HIDDEN` | `display: none;` |
-| `Modifier::SUPER_SCRIPT` | `vertical-align: super; font-size: 0.8em;` |
-| `Modifier::SUBSCRIPT` | `vertical-align: sub; font-size: 0.8em;` |
+| Flag                      | Generated Inline CSS                                      |
+| :------------------------ | :-------------------------------------------------------- |
+| `Modifier::BOLD`          | `font-weight: bold;`                                      |
+| `Modifier::ITALIC`        | `font-style: italic;`                                     |
+| `Modifier::DIM`           | `opacity: 0.65;`                                          |
+| `Modifier::UNDERLINE`     | `text-decoration: underline; text-underline-offset: 3px;` |
+| `Modifier::STRIKETHROUGH` | `text-decoration: line-through;`                          |
+| `Modifier::HIDDEN`        | `display: none;`                                          |
+| `Modifier::SUPER_SCRIPT`  | `vertical-align: super; font-size: 0.8em;`                |
+| `Modifier::SUBSCRIPT`     | `vertical-align: sub; font-size: 0.8em;`                  |
 
 ### 3. Variants ([`SpanVariant`](file:///home/archr/gh/OWN/ifengine/ifengine_core/src/view/line.rs))
+
 - `SpanVariant::Link`: Injects underline styling (`text-decoration: underline; text-underline-offset: 3px;`) and `.variant-link`.
 - `SpanVariant::Muted`: Injects `opacity: 0.65;` and `.variant-muted`.
 - `SpanVariant::Secondary`: Injects `color: var(--color-secondary, #adb5bd);` and `.variant-secondary`.
@@ -195,14 +199,14 @@ Transitions are planned in Rust and effected by a selectable backend under [`tra
 
 Elements declare entrance and exit transitions directly in their class list. The delay decides which clock animates the item: a delay of `0` keeps it on the **primary** (same-commit) transition, a positive delay moves it to the **wait clock** (a scheduler milestone that runs as its own batch after the primary settles — see §8).
 
-| Pattern | Behavior | Clock |
-| :--- | :--- | :--- |
-| `"in"`, `"in-0"`, `"in-0-{t}"` | visible in the commit that introduces it; fades in with that transition | primary |
-| `"in-{d}"` | held hidden for `{d}` ms, then fades in | wait clock |
-| `"in-{d}-{t}"` | held hidden for `{d}` ms, then fades in over `{t}` ms | wait clock |
-| `"out"`, `"out-0"`, `"out-0-{t}"` | still rendered by the commit, starts fading out with it | primary |
-| `"out-{d}"` | stays visible for `{d}` ms, then fades out | wait clock |
-| `"out-{d}-{t}"` | stays visible for `{d}` ms, then fades out over `{t}` ms | wait clock |
+| Pattern                           | Behavior                                                                | Clock      |
+| :-------------------------------- | :---------------------------------------------------------------------- | :--------- |
+| `"in"`, `"in-0"`, `"in-0-{t}"`    | visible in the commit that introduces it; fades in with that transition | primary    |
+| `"in-{d}"`                        | held hidden for `{d}` ms, then fades in                                 | wait clock |
+| `"in-{d}-{t}"`                    | held hidden for `{d}` ms, then fades in over `{t}` ms                   | wait clock |
+| `"out"`, `"out-0"`, `"out-0-{t}"` | still rendered by the commit, starts fading out with it                 | primary    |
+| `"out-{d}"`                       | stays visible for `{d}` ms, then fades out                              | wait clock |
+| `"out-{d}-{t}"`                   | stays visible for `{d}` ms, then fades out over `{t}` ms                | wait clock |
 
 Fade durations come from the token's `-{t}` part when authored, otherwise from `--default-fade-in` / `--default-fade-out`. Inside a secondary batch a fade instead runs at the batch's own length (`--secondary-reflow-duration`), so fades and movement end together (§8). A delay-0 exit with an authored duration means "this item is gone `{t}` ms from now": `{t}` sizes the live fade (`.fade-out-removed` reads `--vt-fade-out`) and the timeout that hides the element, so `out-0-800` fades out over 800 ms while staying in charge of its own removal.
 
@@ -234,11 +238,11 @@ delayed-hidden          transition-active       fade-out-removed           trans
 
 `backend.rs` detects the engine once at startup and annotates `<html data-vt-backend="vt|css|instant">`:
 
-| Engine | Backend | Rationale |
-| :--- | :--- | :--- |
-| Blink (Chrome, Chromium, Edge) with full capability support | `ViewTransition` | Native snapshot morphing reproduces the authored timeline exactly. |
-| Gecko (Firefox, Zen) | `Css` | View Transitions capture mishandles inline elements broken across line boxes (Mozilla bug 2080048). |
-| Everything else (including WebKit) and any Blink without required capabilities | `Instant` | No same-page animation; updates apply directly. |
+| Engine                                                                         | Backend          | Rationale                                                                                           |
+| :----------------------------------------------------------------------------- | :--------------- | :-------------------------------------------------------------------------------------------------- |
+| Blink (Chrome, Chromium, Edge) with full capability support                    | `ViewTransition` | Native snapshot morphing reproduces the authored timeline exactly.                                  |
+| Gecko (Firefox, Zen)                                                           | `Css`            | View Transitions capture mishandles inline elements broken across line boxes (Mozilla bug 2080048). |
+| Everything else (including WebKit) and any Blink without required capabilities | `Instant`        | No same-page animation; updates apply directly.                                                     |
 
 Selection precedence is the `?vt=vt|css|instant` query parameter (QA and development), then the reader's stored preference, then the engine default above. `prefers-reduced-motion` deliberately does not participate: the reader decides, via the options modal.
 
@@ -262,12 +266,12 @@ Delayed content runs on two independent clocks.
 
 **Animation clock (CSS/JS).** Every animation in a batch starts at delay `0s`: the wait was paid on the first clock, and re-adding it would double it. A whole batch therefore plays at once — there is no intra-batch stagger.
 
-| Participant | Rendering | Animation | Duration |
-| :--- | :--- | :--- | :--- |
-| Appeared (`fade`, no old snapshot) | new snapshot | fade-in | `--secondary-reflow-duration`, or the token's `-{t}` |
-| Disappeared (`fade`, old snapshot only) | old snapshot | fade-out | `--secondary-reflow-duration`, or the token's `-{t}` |
-| Rewritten in place (hash or box changed) | both snapshots | in-place cross-fade | `--secondary-reflow-duration` |
-| Moved (`reflow`) | old hidden, new opaque | group slide | `--secondary-reflow-duration` |
+| Participant                              | Rendering              | Animation           | Duration                                             |
+| :--------------------------------------- | :--------------------- | :------------------ | :--------------------------------------------------- |
+| Appeared (`fade`, no old snapshot)       | new snapshot           | fade-in             | `--secondary-reflow-duration`, or the token's `-{t}` |
+| Disappeared (`fade`, old snapshot only)  | old snapshot           | fade-out            | `--secondary-reflow-duration`, or the token's `-{t}` |
+| Rewritten in place (hash or box changed) | both snapshots         | in-place cross-fade | `--secondary-reflow-duration`                        |
+| Moved (`reflow`)                         | old hidden, new opaque | group slide         | `--secondary-reflow-duration`                        |
 
 Every rule above falls back through `var(--secondary-duration, var(--secondary-reflow-duration, 1.5s))`, and `--secondary-duration` is only ever written by the opt-in stretch described below — so with the const off (the default) the whole batch runs on the reflow duration.
 
@@ -284,6 +288,7 @@ The duration part of an authored `in-{d}-{t}` / `out-{d}-{t}` is injected into `
 Game state persistence is handled by [`storage.rs`](file:///home/archr/gh/OWN/ifengine/leptos/src/storage.rs) and the [`SaveLoadModal`](file:///home/archr/gh/OWN/ifengine/leptos/src/components/save_load_modal.rs#L15-L205) component:
 
 ### 1. Storage Pipeline
+
 - **Data Structure**: [`SaveSlot<C>`](file:///home/archr/gh/OWN/ifengine/leptos/src/storage.rs#L11) contains slot ID, display name, timestamp, current page ID, and the full `ifengine::Game<C>` state.
 - **Serialization**: Compact binary encoding using `postcard::to_allocvec`, encoded into standard `base64` strings for browser `localStorage`.
 - **Autosave**: On every page view refresh in [`StoryApp`](file:///home/archr/gh/OWN/ifengine/leptos/src/app_impl.rs#L169), [`save_autosave`](file:///home/archr/gh/OWN/ifengine/leptos/src/storage.rs#L43) records state under `ifengine_autosave` ([`AUTOSAVE_KEY`](file:///home/archr/gh/OWN/ifengine/leptos/src/storage.rs#L6)).
@@ -291,7 +296,9 @@ Game state persistence is handled by [`storage.rs`](file:///home/archr/gh/OWN/if
 - **Preferences**: [`Preferences`](file:///home/archr/gh/OWN/ifengine/leptos/src/storage.rs) holds reader settings (currently the motion backend) as JSON under `ifengine_preferences` ([`PREFERENCES_KEY`](file:///home/archr/gh/OWN/ifengine/leptos/src/storage.rs)).
 
 ### 2. Unified Modal Interface ([`SaveLoadModal`](file:///home/archr/gh/OWN/ifengine/leptos/src/components/save_load_modal.rs#L15-L205))
+
 Opened via [`StoryContext`](file:///home/archr/gh/OWN/ifengine/leptos/src/context.rs#L11-L25) in either [`ModalMode::Save`](file:///home/archr/gh/OWN/ifengine/leptos/src/components/save_load_modal.rs#L9) or [`ModalMode::Load`](file:///home/archr/gh/OWN/ifengine/leptos/src/components/save_load_modal.rs#L10):
+
 - **Save Mode**: Displays current autosave timestamp, slot rename inputs, overwrite buttons, delete buttons, and a "+ New Save" button.
 - **Load Mode**: Clickable links for the autosave slot and manual save slots, plus delete buttons.
 - **Interaction**: Clicking the backdrop closes the modal; clicks inside the dialog are stopped from propagating.
@@ -301,40 +308,45 @@ Opened via [`StoryContext`](file:///home/archr/gh/OWN/ifengine/leptos/src/contex
 ## 10. Status Header, Footer & Theming Architecture
 
 ### 1. Status Header ([`Header`](file:///home/archr/gh/OWN/ifengine/leptos/src/components/header.rs#L16))
+
 Renders metadata above story passages extracted via [`HeaderExtractor<C>`](file:///home/archr/gh/OWN/ifengine/leptos/src/app_impl.rs#L26):
+
 - **Columns**: `.header-left`, `.header-center`, and `.header-right` (e.g. Day, Miles, Rations).
 - **Auto-Hiding**: If no header items are produced, the component returns `None`, omitting `<header>` from the DOM entirely.
 
 ### 2. Passage Footer ([`Footer`](file:///home/archr/gh/OWN/ifengine/leptos/src/components/footer.rs#L7))
+
 Renders at the bottom of the reading column:
+
 - **Left Actions**: "Save", "Load", and "Options" buttons invoking modal dispatchers in [`StoryContext`](file:///home/archr/gh/OWN/ifengine/leptos/src/context.rs#L11-L25).
 - **Attribution**: "Made with IfEngine" link referencing the engine repository.
 
 ### 3. Design Tokens & CSS Variables
+
 Centrally configured in [`public/style.css`](file:///home/archr/gh/OWN/ifengine/leptos/public/style.css):
 
-| CSS Variable | Default Value | Description |
-| :--- | :--- | :--- |
-| `--color-backdrop` / `--color-page-bg` | `#1A1B1D` | Canvas and page background color. |
-| `--color-text` | `#F1F3F5` | Primary body font color. |
-| `--color-text-dim` | `#ADB5BD` | Secondary text color. |
-| `--color-text-muted` | `#868E96` | Muted notes, status markers, and borders. |
-| `--color-link` / `--color-link-hover` | `#F1F3F5` / `#FFFFFF` | Interactive link foreground colors. |
-| `--font-serif` | Iowan Old Style, Constantia, Georgia, serif | Primary passage reading typography. |
-| `--font-sans` | system-ui, -apple-system, Segoe UI, sans-serif | Header, button, and metadata typography. |
-| `--page-width` | `44rem` | Maximum reading column width. |
-| `--page-transition-out-duration` | `0.6s` | Page navigation: fade-out before the view swaps (read back by the Rust timer). |
-| `--page-transition-in-duration` | `0.4s` | Page navigation: fade-in of the new view. |
-| `--primary-fade-out-duration` | `0.3s` | Primary transition: fade-out duration of departed content. |
-| `--primary-reflow-offset` | `0.2s` | Primary transition: delay before reflow begins (both movers sliding and stationary links cross-fading; = fade-out duration / 2). |
-| `--primary-reflow-duration` | `0.6s` | Primary transition: duration of reflow slide and stationary cross-fade morph. |
-| `--primary-in-delay` | `0.4s` | Primary transition: span-level fade-in delay after reflow starts. |
-| `--primary-block-in-delay` | `0.9s` | Primary transition: block-level fade-in delay for newly introduced blocks without authored timing overrides. |
-| `--primary-fade-in-offset` | `0.4s` | Primary transition: delay before new content fades in, aligned to the slide's end. |
-| `--primary-fade-in-duration` | `0.4s` | Primary transition: fade-in duration of new content. |
-| `--secondary-reflow-duration` | `0.6s` | Secondary batch: slide *and* fades (fallback `1.5s`). |
-| `--secondary-duration` | *(unset)* | Optional per-batch stretch to cover an authored fade, written by `vt.js` only when `STRETCH_SECONDARY_TO_AUTHORED_FADE` is on. |
-| `--default-fade-in` | `0.6s` | Fade length for `"in"` tokens without a `-{t}` (fallback `1.5s`); also how an authored entrance enters the batch length. |
-| `--default-fade-out` | `0.6s` | Same for `"out"` tokens. |
+| CSS Variable                           | Default Value                                  | Description                                                                                                                      |
+| :------------------------------------- | :--------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- |
+| `--color-backdrop` / `--color-page-bg` | `#1A1B1D`                                      | Canvas and page background color.                                                                                                |
+| `--color-text`                         | `#F1F3F5`                                      | Primary body font color.                                                                                                         |
+| `--color-text-dim`                     | `#ADB5BD`                                      | Secondary text color.                                                                                                            |
+| `--color-text-muted`                   | `#868E96`                                      | Muted notes, status markers, and borders.                                                                                        |
+| `--color-link` / `--color-link-hover`  | `#F1F3F5` / `#FFFFFF`                          | Interactive link foreground colors.                                                                                              |
+| `--font-serif`                         | Iowan Old Style, Constantia, Georgia, serif    | Primary passage reading typography.                                                                                              |
+| `--font-sans`                          | system-ui, -apple-system, Segoe UI, sans-serif | Header, button, and metadata typography.                                                                                         |
+| `--page-width`                         | `44rem`                                        | Maximum reading column width.                                                                                                    |
+| `--page-transition-out-duration`       | `0.6s`                                         | Page navigation: fade-out before the view swaps (read back by the Rust timer).                                                   |
+| `--page-transition-in-duration`        | `0.4s`                                         | Page navigation: fade-in of the new view.                                                                                        |
+| `--primary-fade-out-duration`          | `0.3s`                                         | Primary transition: fade-out duration of departed content.                                                                       |
+| `--primary-reflow-offset`              | `0.2s`                                         | Primary transition: delay before reflow begins (both movers sliding and stationary links cross-fading; = fade-out duration / 2). |
+| `--primary-reflow-duration`            | `0.6s`                                         | Primary transition: duration of reflow slide and stationary cross-fade morph.                                                    |
+| `--primary-in-delay`                   | `0.4s`                                         | Primary transition: span-level fade-in delay after reflow starts.                                                                |
+| `--primary-block-in-delay`             | `0.9s`                                         | Primary transition: block-level fade-in delay for newly introduced blocks without authored timing overrides.                     |
+| `--primary-fade-in-offset`             | `0.4s`                                         | Primary transition: delay before new content fades in, aligned to the slide's end.                                               |
+| `--primary-fade-in-duration`           | `0.4s`                                         | Primary transition: fade-in duration of new content.                                                                             |
+| `--secondary-reflow-duration`          | `0.6s`                                         | Secondary batch: slide *and* fades (fallback `1.5s`).                                                                            |
+| `--secondary-duration`                 | *(unset)*                                      | Optional per-batch stretch to cover an authored fade, written by `vt.js` only when `STRETCH_SECONDARY_TO_AUTHORED_FADE` is on.   |
+| `--default-fade-in`                    | `0.6s`                                         | Fade length for `"in"` tokens without a `-{t}` (fallback `1.5s`); also how an authored entrance enters the batch length.         |
+| `--default-fade-out`                   | `0.6s`                                         | Same for `"out"` tokens.                                                                                                         |
 
 These live in `:root`; the parenthesised fallbacks are what the code uses when a variable is unset. Both the Native View Transition backend (`vt.js`) and the CSS Clone backend (`css.js`) share and respect these exact same design system knobs. The primary offsets are derived rather than independent: `reflow-offset = fade-out / 2` and `fade-in-offset = reflow - (fade-out - reflow-offset)`.

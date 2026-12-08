@@ -168,26 +168,38 @@ impl TransitionManager {
     ///
     /// Seen items are indexed by `(PageId, PageKey)`, ensuring entrance animations and delays
     /// do not re-trigger when revisiting previously seen passages unless content changes.
-    pub fn on_view_change(&mut self, new_page_id: &PageId) {
+    pub fn on_view_change(
+        &mut self,
+        new_page_id: &PageId,
+    ) {
         self.current_page = new_page_id.clone();
     }
 
     /// Returns true if any items have been recorded for the current page.
     pub fn has_seen_page(&self) -> bool {
-        self.seen_page_items.keys().any(|(page, _)| page == &self.current_page)
+        self.seen_page_items
+            .keys()
+            .any(|(page, _)| page == &self.current_page)
     }
 
     /// Returns true if `id` was already recorded on the current page.
-    pub fn was_seen(&self, id: Option<PageKey>) -> bool {
+    pub fn was_seen(
+        &self,
+        id: Option<PageKey>,
+    ) -> bool {
         let Some(key) = id else {
             return false;
         };
-        self.seen_page_items.contains_key(&(self.current_page.clone(), key))
+        self.seen_page_items
+            .contains_key(&(self.current_page.clone(), key))
     }
 
     /// Returns true when an item recorded for the current page is absent from `present`,
     /// i.e. the upcoming render removes something that is currently on screen.
-    pub fn has_seen_outside(&self, present: impl Fn(PageKey) -> bool) -> bool {
+    pub fn has_seen_outside(
+        &self,
+        present: impl Fn(PageKey) -> bool,
+    ) -> bool {
         self.seen_page_items
             .keys()
             .filter(|(page, _)| page == &self.current_page)
@@ -200,7 +212,11 @@ impl TransitionManager {
     /// On same-page interactions (`is_fresh == false`), newly seen or content-changed items return `true`.
     /// If previously seen with the exact same hash: returns `false`.
     #[allow(dead_code)]
-    pub fn is_content_changed(&mut self, id: Option<PageKey>, hash: u64) -> bool {
+    pub fn is_content_changed(
+        &mut self,
+        id: Option<PageKey>,
+        hash: u64,
+    ) -> bool {
         self.is_content_changed_delayed(id, hash, false)
     }
 
@@ -240,7 +256,11 @@ impl TransitionManager {
     }
 
     /// Explicitly records an item as seen on the current page once its transition begins to run.
-    pub fn mark_seen(&mut self, id: Option<PageKey>, hash: u64) {
+    pub fn mark_seen(
+        &mut self,
+        id: Option<PageKey>,
+        hash: u64,
+    ) {
         let Some(key) = id else {
             return;
         };
@@ -263,7 +283,10 @@ pub enum TransitionPhase {
 }
 
 /// Determines the initial transition phase for an element.
-pub fn compute_initial_phase(config: &TransitionConfig, should_animate: bool) -> TransitionPhase {
+pub fn compute_initial_phase(
+    config: &TransitionConfig,
+    should_animate: bool,
+) -> TransitionPhase {
     if !config.has_transition() || !should_animate {
         TransitionPhase::Active
     } else {
@@ -322,7 +345,10 @@ pub fn setup_transition_timers_keyed(
 }
 
 /// Generates active transition styles when an element is in the `Active` phase.
-pub fn generate_active_transition_style(config: &TransitionConfig, should_animate: bool) -> String {
+pub fn generate_active_transition_style(
+    config: &TransitionConfig,
+    should_animate: bool,
+) -> String {
     if !config.has_transition() {
         return String::new();
     }
@@ -341,7 +367,10 @@ pub fn is_transition_token(class: &str) -> bool {
 }
 
 /// Authored `in-*`/`out-*` tokens for an element: its own, or the inherited line's when it has none.
-pub fn effective_transition_classes(classes: &[String], inherited: &[String]) -> Vec<String> {
+pub fn effective_transition_classes(
+    classes: &[String],
+    inherited: &[String],
+) -> Vec<String> {
     let mut tokens: Vec<String> = classes
         .iter()
         .filter(|class| is_transition_token(class))
@@ -359,7 +388,10 @@ pub fn effective_transition_classes(classes: &[String], inherited: &[String]) ->
 }
 
 /// Parent key for auto-generated span ids inside a choice arm.
-pub fn choice_item_parent_id(key: PageKey, index: u8) -> PageKey {
+pub fn choice_item_parent_id(
+    key: PageKey,
+    index: u8,
+) -> PageKey {
     (key.rotate_left(16) ^ ((index as u64) + 1)) | ifengine::core::key::HASH_KEY_BIT
 }
 

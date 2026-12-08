@@ -6,33 +6,21 @@ edition = "2024"
 publish = false
 
 [dependencies]
-ifengine = { path = "../ifengine", features = ["serde"] }
-forest = { path = "../story/forest", optional = true, features = ["serde"] }
-saltwrack = { path = "../story/saltwrack", optional = true, features = ["serde"] }
-test_story = { path = "../story/test_story", optional = true, features = ["serde"] }
-chant = { path = "../story/chant", optional = true, features = ["serde"] }
-leptos = { version = "0.8", features = ["csr"] }
-cfg-if = "1.0"
-console_error_panic_hook = "0.1.7"
-wasm-bindgen = "0.2"
-js-sys = "0.3"
-serde = { version = "1.0", features = ["derive"] }
-postcard = { version = "1.0", features = ["alloc"] }
 base64 = "0.22"
+cfg-if = "1.0"
+chant = { path = "../story/chant", optional = true, features = ["serde"] }
+console_error_panic_hook = "0.1.7"
+forest = { path = "../story/forest", optional = true, features = ["serde"] }
+ifengine = { path = "../ifengine", features = ["serde"] }
+js-sys = "0.3"
+leptos = { version = "0.8", features = ["csr"] }
+postcard = { version = "1.0", features = ["alloc"] }
+saltwrack = { path = "../story/saltwrack", optional = true, features = ["serde"] }
+serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
-web-sys = { version = "0.3.70", default-features = false, features = [
-    "Window",
-    "Document",
-    "Element",
-    "HtmlElement",
-    "DomTokenList",
-    "ScrollToOptions",
-    "ScrollBehavior",
-    "Storage",
-    "Location",
-    "css",
-    "Navigator",
-] }
+test_story = { path = "../story/test_story", optional = true, features = ["serde"] }
+wasm-bindgen = "0.2"
+web-sys = { version = "0.3.70", default-features = false, features = ["Window", "Document", "Element", "HtmlElement", "DomTokenList", "ScrollToOptions", "ScrollBehavior", "Storage", "Location", "css", "Navigator"] }
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 getrandom = { version = "0.3", features = ["wasm_js"] }
@@ -45,7 +33,7 @@ test = ["dep:test_story"]
 chant = ["dep:chant"]
 
 [build-dependencies]
-image = { version = "0.25", default-features = false, features = [ "png", "jpeg", "ico" ] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "ico"] }
 
 [lints]
 workspace = true
