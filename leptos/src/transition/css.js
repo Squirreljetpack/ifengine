@@ -4,17 +4,20 @@
 // placed in a fixed overlay, not from prediction. Per item:
 //   removed                        -> clone copy fades out at old geometry
 //   changed / new                  -> clone copy (if any) fades out; live copy fades in
-//   styling changed in place       -> snapshot dissolves over the opaque live copy
+//   styling changed in place       -> snapshot fades out over the opaque live copy
 //   moved block (tag/style differ) -> hidden snapshot travels with the live block; it
-//                                     dissolves over the opaque live copy
+//                                     fades out over the opaque live copy
 //   moved block (position only)    -> live node transform-FLIPs; snapshot follows invisibly
 //                                     so nested departing copies keep the block's geometry
 //   unchanged + unmoved            -> nothing (clone content is hidden by default)
 //   spacers                        -> never animated
 // Inline spans fade rather than slide: `transform` is inert on `display: inline`.
 // With CROSSFADE_REFLOW a moved block whose tag or styling changed is layered instead:
-// its snapshot travels with the live node (inverse FLIP) and dissolves over it. Pure
-// position moves slide without a dissolving layer.
+// its snapshot travels with the live node (inverse FLIP) and fades out over it. Pure
+// position moves slide without a snapshot fade.
+// With SYMMETRIC_CROSSFADE the live copy fades in too and the overlay blends additively,
+// so the pair sums to 1.0; off by default because additive ink over the painted page
+// brightens every fading pixel.
 const DEFAULT_TOLERANCE_PX = 2.5;
 const OVERLAY_PAD = 240; // travel room around the snapshot, so a layer is not clipped
 const CONTAINER_SELECTOR = '.passage-paragraph, .choice-item, .passage-image-wrapper, .passage-heading, .passage-break, .passage-empty, .passage-note';
@@ -43,6 +46,9 @@ export function run_css_transition(planJson, isSecondary, updateFn, onFinished) 
     const gen = ++generation;
 
     if (!isSecondary) {
+        if (plan.primaryReflowOffset != null) {
+            document.documentElement.style.setProperty('--primary-reflow-offset', plan.primaryReflowOffset + 'ms');
+        }
         if (plan.primaryInDelay != null) {
             document.documentElement.style.setProperty('--primary-in-delay', plan.primaryInDelay + 'ms');
         }
@@ -124,6 +130,7 @@ function tagAfterUpdate(plan, byName, oldMap, cloneByName, isSecondary) {
 function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
     const tolerancePx = plan.tolerancePx || DEFAULT_TOLERANCE_PX;
     const crossfadeReflow = !isSecondary && !!plan.crossfadeReflow;
+    const symmetric = !isSecondary && !!plan.symmetricCrossfade;
     const slides = new Map(); // targetElement -> { dx, dy, duration }
     const layers = new Map(); // targetElement -> { dx, dy, oldLayer, duration, fade }
     const enters = [];
@@ -220,7 +227,9 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
                     if (fadeOutMs) maxAuthored = Math.max(maxAuthored, crossfadeDelay + fadeOutMs);
 
                     crossfades.push({
+                        el,
                         cloneEl,
+                        fadeInMs,
                         fadeOutMs,
                     });
                 }
@@ -262,6 +271,7 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
         enters,
         crossfades,
         leaves,
+        symmetric,
         maxAuthored,
         hasEnters: enters.length > 0,
         hasLeaves: leaves.length > 0,
@@ -276,9 +286,11 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
 /// Phase 2: Pure writes (batch DOM mutations and animations).
 function applyActions(actions, isSecondary) {
     const flips = [];
+    const symmetric = actions.symmetric;
+    if (symmetric) document.documentElement.classList.add('vt-symmetric');
 
     // 1. Reflow layers: the live block slides while its hidden snapshot does the inverse
-    //    FLIP; the snapshot dissolves only for a style-changing move
+    //    FLIP; the snapshot fades out only for a style-changing move
     for (const [target, l] of actions.layers) {
         if (l.duration) {
             target.style.setProperty('--vt-reflow-duration', l.duration + 'ms');
@@ -289,6 +301,10 @@ function applyActions(actions, isSecondary) {
         if (l.fade) {
             l.oldLayer.classList.add('vt-layer-out');
             track(l.oldLayer);
+            if (symmetric) {
+                target.classList.add('vt-layer-in');
+                track(target);
+            }
         }
         queueFlip(flips, l.oldLayer, 0, 0, -l.dx, -l.dy);
     }
@@ -325,8 +341,15 @@ function applyActions(actions, isSecondary) {
         }
     }
 
-    // 4. Stationary crossfades: the live copy stays opaque, its snapshot dissolves over it
+    // 4. Stationary style changes: only the snapshot fades out; symmetric mode fades the live copy in too
     for (const item of actions.crossfades) {
+        if (symmetric) {
+            item.el.classList.add('vt-crossfade-in');
+            track(item.el);
+            if (item.fadeInMs) {
+                item.el.style.setProperty('--vt-reflow-duration', item.fadeInMs + 'ms');
+            }
+        }
         if (item.cloneEl) {
             item.cloneEl.classList.add('vt-crossfade-out');
             track(item.cloneEl);
@@ -478,7 +501,7 @@ function cleanupEffects() {
     timers = [];
 
     for (const el of cleanupEls) {
-        el.classList.remove('vt-enter', 'vt-slide', 'vt-leave', 'vt-crossfade-out', 'vt-layer-out', 'block-in');
+        el.classList.remove('vt-enter', 'vt-slide', 'vt-leave', 'vt-crossfade-in', 'vt-crossfade-out', 'vt-layer-in', 'vt-layer-out', 'block-in');
         el.style.removeProperty('--vt-fade-in');
         el.style.removeProperty('--vt-in-delay');
         el.style.removeProperty('--vt-fade-out');
@@ -493,9 +516,11 @@ function cleanupEffects() {
         overlay.remove();
         overlay = null;
     }
+    document.documentElement.classList.remove('vt-symmetric');
     document.documentElement.style.removeProperty('--secondary-duration');
     document.documentElement.style.removeProperty('--primary-in-delay');
     document.documentElement.style.removeProperty('--primary-block-in-delay');
+    document.documentElement.style.removeProperty('--primary-reflow-offset');
 }
 
 function cssMs(name, fallback) {

@@ -21,6 +21,9 @@ export function run_view_transition(planJson, isSecondary, updateFn, onFinished)
         return;
     }
     if (!isSecondary) {
+        if (plan.primaryReflowOffset != null) {
+            document.documentElement.style.setProperty('--primary-reflow-offset', plan.primaryReflowOffset + 'ms');
+        }
         if (plan.primaryInDelay != null) {
             document.documentElement.style.setProperty('--primary-in-delay', plan.primaryInDelay + 'ms');
         }
@@ -65,6 +68,7 @@ export function run_view_transition(planJson, isSecondary, updateFn, onFinished)
     function cleanup() {
         document.documentElement.style.removeProperty('--primary-in-delay');
         document.documentElement.style.removeProperty('--primary-block-in-delay');
+        document.documentElement.style.removeProperty('--primary-reflow-offset');
         onFinished();
     }
 

@@ -29,14 +29,14 @@
        1. Fade-Out
        2. Reflow / Cross-Fade: Morphed, state-changed, or repositioned elements).
        3. Fade-In */
-    --primary-fade-out-duration: 0.5s;
+    --primary-fade-out-duration: 0.7s;
     --primary-fade-out-timing: cubic-bezier(0.33, 0.15, 0.6, 0.9);
-    --primary-reflow-offset: 0.2s; /* delay before reflow/crossfade begins */
+    --primary-reflow-offset: 0.4s; /* delay before reflow/crossfade begins */
     --primary-reflow-duration: 0.5s; /* duration of reflow/crossfade */
     --primary-reflow-timing: cubic-bezier(0.33, 0.15, 0.6, 0.9);
-    --primary-in-delay: var(--primary-fade-out-duration, 0.5s); /* entrance begins as the departing copy clears */
-    --primary-block-in-delay: 0.9s; /* whole blocks wait out the reflow before entering */
-    --primary-fade-in-offset: var(--primary-in-delay, 0.5s);
+    --primary-in-delay: var(--primary-fade-out-duration, 0.7s); /* entrance begins as the departing copy clears */
+    --primary-block-in-delay: 1.1s; /* whole blocks wait out the reflow before entering */
+    --primary-fade-in-offset: var(--primary-in-delay, 0.7s);
     --primary-fade-in-duration: 0.6s;
     --primary-fade-in-timing: linear;
 
@@ -954,8 +954,10 @@ html.secondary-transition::view-transition-old(.fade) {
    1. Primary transitions (same-page interactions):
       - Phase 1 (0s delay): Departing elements (.vt-leave) fade out.
       - Phase 2 (--primary-reflow-offset delay): Morphed, state-changed, or moved
-        identified elements dissolve their snapshot over the live copy
+        identified elements fade their snapshot out over the live copy
         (.vt-crossfade-out / .vt-layer-out).
+      - Symmetric mode (SYMMETRIC_CROSSFADE) additionally fades the live copy in
+        (.vt-crossfade-in / .vt-layer-in) and blends the overlay additively.
       - Phase 3 (--primary-fade-in-offset delay): Brand new entering elements (.vt-enter) fade in.
    2. Secondary transitions (delayed batches after page transitions):
       - All batch animations start simultaneously at 0s with no stagger.
@@ -1021,16 +1023,31 @@ html[data-vt-backend="css"] .vt-enter.block-in {
 }
 
 /* Only the snapshot animates opacity; the live copy stays opaque underneath, so
-   identical pixels keep their exact ink and the old rendering dissolves away (Phase 2). */
+   identical pixels keep their exact ink and the old rendering fades out (Phase 2). */
 html[data-vt-backend="css"] .vt-clone .vt-crossfade-out {
     visibility: visible;
     animation: fade-out var(--vt-reflow-duration, var(--css-crossfade-duration)) linear var(--vt-reflow-delay, var(--css-crossfade-delay)) both;
 }
 
-/* Two-layer reflow: the snapshot travels with the live block and dissolves over it. */
+/* Two-layer reflow: the snapshot travels with the live block and fades out over it. */
 html[data-vt-backend="css"] .vt-clone .vt-layer-out {
     visibility: visible;
     animation: fade-out var(--vt-reflow-duration, var(--css-reflow)) linear var(--vt-reflow-delay, var(--css-reflow-delay)) both;
+}
+
+/* Symmetric crossfades (SYMMETRIC_CROSSFADE): the live copy fades in over the snapshot.
+   The pair only sums to 1.0 with additive compositing, so the overlay blends additively
+   and every fading pixel picks up the page backdrop; bright ink clips to white. */
+html.vt-symmetric .vt-clone-overlay {
+    mix-blend-mode: plus-lighter;
+}
+
+html.vt-symmetric .vt-crossfade-in {
+    animation: fade-in var(--vt-reflow-duration, var(--css-crossfade-duration)) linear var(--vt-reflow-delay, var(--css-crossfade-delay)) both;
+}
+
+html.vt-symmetric .vt-layer-in {
+    animation: fade-in var(--vt-reflow-duration, var(--css-reflow)) linear var(--vt-reflow-delay, var(--css-reflow-delay)) both;
 }
 
 html[data-vt-backend="css"] .vt-slide {

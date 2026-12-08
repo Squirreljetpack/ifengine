@@ -1,8 +1,8 @@
 use super::State;
 use ifengine::{
     elements::{
-        EMBED, alts, back, choice, click, dchoice, dynamic_choice, img, l, link, mchoice, once, p,
-        replace, s,
+        EMBED, alts, back, br, choice, click, dchoice, dynamic_choice, img, l, link, mchoice, once,
+        p, replace, s,
     },
     ifview,
 };
@@ -59,6 +59,8 @@ pub fn rainy_day(s: &mut State) {
             p!("Job: {job}");
         }
     }
+
+    br!();
 
     let weathers = ["sunny", "cloudy", "rainy"];
     p!(

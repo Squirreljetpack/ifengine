@@ -21,7 +21,7 @@ use super::{
 };
 use crate::consts::{
     AUTO_SPAN_TRANSITIONS, CROSSFADE_REFLOW, REFLOW_TOLERANCE_PX,
-    STRETCH_SECONDARY_TO_AUTHORED_FADE,
+    STRETCH_SECONDARY_TO_AUTHORED_FADE, SYMMETRIC_CROSSFADE,
 };
 
 /// Hash-based classification for an item, before any geometry upgrade.
@@ -144,13 +144,20 @@ pub struct TransitionPlan {
     pub items: Vec<ItemPlan>,
     pub tolerance_px: f64,
     pub secondary_reflow_ms: u64,
+    /// Delay before the reflow phase starts, shortened together with the entrances when
+    /// nothing leaves, so every stage keeps its spacing relative to the ones before it.
+    pub primary_reflow_offset: u64,
     pub primary_in_delay: u64,
     pub primary_block_in_delay: u64,
-    /// Whether the upcoming render removes an item that is currently on screen. When
-    /// nothing leaves there is no exit phase to wait for, so entrance defaults drop to 0.
+    /// Whether the upcoming render replaces or removes anything that is currently on
+    /// screen. A rewritten item keeps its identity but still leaves an old snapshot
+    /// behind, so it opens an exit phase too; only first-sight items have nothing to
+    /// fade out. Without an exit phase the primary phases start one reflow offset
+    /// earlier instead of waiting out an exit that is not there.
     pub has_exits: bool,
     pub stretch_secondary: bool,
     pub crossfade_reflow: bool,
+    pub symmetric_crossfade: bool,
     #[serde(skip)]
     pub duration_rules: Vec<DurationRule>,
     #[serde(skip)]
@@ -164,11 +171,13 @@ impl Default for TransitionPlan {
             items: Vec::new(),
             tolerance_px: REFLOW_TOLERANCE_PX,
             secondary_reflow_ms: defaults.secondary_reflow_ms,
+            primary_reflow_offset: defaults.reflow_offset_ms,
             primary_in_delay: defaults.primary_in_delay,
             primary_block_in_delay: defaults.primary_block_in_delay,
             has_exits: false,
             stretch_secondary: STRETCH_SECONDARY_TO_AUTHORED_FADE,
             crossfade_reflow: CROSSFADE_REFLOW,
+            symmetric_crossfade: SYMMETRIC_CROSSFADE,
             duration_rules: Vec::new(),
             lookup: HashMap::new(),
         }
@@ -248,12 +257,20 @@ pub(crate) fn build_with(
     let duration_rules = builder.duration_rules();
 
     // Items recorded for this page that the new view no longer contains are about to
-    // leave, so the entrance phase has an exit to wait on. With nothing leaving the wait
-    // shortens by the reflow offset: the reflow still needs its head start, the empty
-    // exit phase does not.
+    // leave, so the entrance phase has an exit to wait on. A named item rewritten in
+    // place leaves its old snapshot behind just the same: that copy fades out over the
+    // whole exit phase, so the replacement must not start fading in before it is gone.
+    // Tracked containers carry no view-transition-name and are never snapshotted. With
+    // nothing leaving, the whole primary schedule starts one reflow offset earlier: the
+    // reflow and both entrance delays move together, so the stages keep their spacing
+    // relative to one another and only the empty exit phase is dropped.
     let has_exits = builder
         .manager
-        .has_seen_outside(|id| builder.lookup.contains_key(&id));
+        .has_seen_outside(|id| builder.lookup.contains_key(&id))
+        || builder
+            .items
+            .iter()
+            .any(|item| item.changed && !item.entering && item.name.is_some());
     let shift = if has_exits {
         0
     } else {
@@ -271,11 +288,13 @@ pub(crate) fn build_with(
         items,
         tolerance_px: REFLOW_TOLERANCE_PX,
         secondary_reflow_ms: defaults.secondary_reflow_ms,
+        primary_reflow_offset: defaults.reflow_offset_ms.saturating_sub(shift),
         primary_in_delay: defaults.primary_in_delay.saturating_sub(shift),
         primary_block_in_delay: defaults.primary_block_in_delay.saturating_sub(shift),
         has_exits,
         stretch_secondary: STRETCH_SECONDARY_TO_AUTHORED_FADE,
         crossfade_reflow: CROSSFADE_REFLOW,
+        symmetric_crossfade: SYMMETRIC_CROSSFADE,
         duration_rules,
         lookup: builder.lookup,
     }
@@ -798,6 +817,7 @@ mod tests {
         assert!(!same_page_plan.has_exits);
         assert!(new_block_entry.tokens.is_empty(), "must not gain in- class token");
         assert_eq!(new_block_entry.timing.in_delay, 700);
+        assert_eq!(same_page_plan.primary_reflow_offset, 0);
         assert_eq!(same_page_plan.primary_in_delay, 300);
         assert_eq!(same_page_plan.primary_block_in_delay, 700);
 
@@ -821,7 +841,34 @@ mod tests {
         let replacement = with_exit_plan
             .entry(40, Span::new("replacement block").content_hash())
             .unwrap();
-        assert_eq!(replacement.timing.in_delay, 900);
-        assert_eq!(with_exit_plan.primary_block_in_delay, 900);
+        assert_eq!(replacement.timing.in_delay, 1100);
+        assert_eq!(with_exit_plan.primary_reflow_offset, 400);
+        assert_eq!(with_exit_plan.primary_block_in_delay, 1100);
+    }
+
+    #[test]
+    fn rewriting_a_visible_item_keeps_the_exit_wait() {
+        let mut manager = manager();
+        let before = view_of(vec![
+            StampedObject::new(Object::Paragraph(line_with(vec![Span::new("before")], &[]), ""))
+                .with_id(10),
+        ]);
+        let first = plan_of(&before, &mut manager);
+        assert!(!first.has_exits);
+        assert_eq!(first.primary_reflow_offset, 0);
+        assert_eq!(first.primary_in_delay, 300);
+
+        let after = view_of(vec![
+            StampedObject::new(Object::Paragraph(line_with(vec![Span::new("after")], &[]), ""))
+                .with_id(10),
+        ]);
+        let rewrite = plan_of(&after, &mut manager);
+        assert!(
+            rewrite.has_exits,
+            "the rewritten item's old rendering still fades out"
+        );
+        assert_eq!(rewrite.primary_reflow_offset, 400);
+        assert_eq!(rewrite.primary_in_delay, 700);
+        assert_eq!(rewrite.primary_block_in_delay, 1100);
     }
 }

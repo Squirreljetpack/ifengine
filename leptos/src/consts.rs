@@ -31,9 +31,9 @@ impl Default for PlanDefaults {
             fade_in: 1500,               // --default-fade-in
             fade_out: 1500,              // --default-fade-out
             secondary_reflow_ms: 1500,   // --secondary-reflow-duration
-            reflow_offset_ms: 200,       // --primary-reflow-offset
-            primary_in_delay: 500,       // --primary-in-delay
-            primary_block_in_delay: 900, // --primary-block-in-delay
+            reflow_offset_ms: 400,       // --primary-reflow-offset
+            primary_in_delay: 700,       // --primary-in-delay
+            primary_block_in_delay: 1100, // --primary-block-in-delay
         }
     }
 }
@@ -44,3 +44,8 @@ impl Default for PlanDefaults {
 /// it travels. Position-only moves never dissolve. Off: every move just slides.
 pub const CROSSFADE_REFLOW: bool = true;
 
+/// Whether style-changed elements cross-fade both copies instead of fading the old
+/// snapshot out over the opaque live copy. Symmetric fading needs additive compositing,
+/// so every fading snapshot adds the page backdrop to its ink and bright text clips to
+/// white; the default dissolve composites normally and never brightens.
+pub const SYMMETRIC_CROSSFADE: bool = false;
