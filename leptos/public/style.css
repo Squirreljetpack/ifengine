@@ -950,11 +950,12 @@ html.secondary-transition::view-transition-old(.fade) {
 
 /* --------------------------------------------------------------------------
    CSS CLONE BACKEND (Gecko; html[data-vt-backend="css"])
-   Compatibility mode for View Transitions (cross-fade instead of reflow):
+   Snapshot-overlay fallback for View Transitions (the live page stays painted):
    1. Primary transitions (same-page interactions):
       - Phase 1 (0s delay): Departing elements (.vt-leave) fade out.
       - Phase 2 (--primary-reflow-offset delay): Morphed, state-changed, or moved
-        identified elements cross-fade simultaneously (.vt-crossfade-out / .vt-crossfade-in).
+        identified elements dissolve their snapshot over the live copy
+        (.vt-crossfade-out / .vt-layer-out).
       - Phase 3 (--primary-fade-in-offset delay): Brand new entering elements (.vt-enter) fade in.
    2. Secondary transitions (delayed batches after page transitions):
       - All batch animations start simultaneously at 0s with no stagger.
@@ -988,16 +989,13 @@ html.secondary-transition[data-vt-backend="css"] {
     --css-reflow-timing: var(--secondary-reflow-timing, cubic-bezier(0.25, 0.46, 0.45, 0.94));
 }
 
-html[data-vt-backend="css"] #backdrop {
-    isolation: isolate;
-}
-
+/* The overlay composites normally: the live page is not hidden, so an additive
+   layer would add the backdrop color to every fading pixel. */
 html[data-vt-backend="css"] .vt-clone-overlay {
     position: fixed;
     overflow: hidden;
     pointer-events: none;
     z-index: 9999;
-    mix-blend-mode: plus-lighter;
 }
 
 /* Clone content is hidden; only elements that are fading out or cross-fading become visible. */
@@ -1022,22 +1020,14 @@ html[data-vt-backend="css"] .vt-enter.block-in {
     animation-delay: var(--vt-in-delay, var(--primary-block-in-delay, 0.9s));
 }
 
-/* Identified elements cross-fade: simultaneous linear cross-fade preserving total opacity = 1.0 (Phase 2) */
+/* Only the snapshot animates opacity; the live copy stays opaque underneath, so
+   identical pixels keep their exact ink and the old rendering dissolves away (Phase 2). */
 html[data-vt-backend="css"] .vt-clone .vt-crossfade-out {
     visibility: visible;
     animation: fade-out var(--vt-reflow-duration, var(--css-crossfade-duration)) linear var(--vt-reflow-delay, var(--css-crossfade-delay)) both;
 }
 
-html[data-vt-backend="css"] .vt-crossfade-in {
-    animation: fade-in var(--vt-reflow-duration, var(--css-crossfade-duration)) linear var(--vt-reflow-delay, var(--css-crossfade-delay)) both;
-}
-
-/* Two-layer reflow: the live block arrives while its snapshot leaves, both over the
-   reflow window. Additive blending keeps unchanged pixels at their full ink. */
-html[data-vt-backend="css"] .vt-layer-in {
-    animation: fade-in var(--vt-reflow-duration, var(--css-reflow)) linear var(--vt-reflow-delay, var(--css-reflow-delay)) both;
-}
-
+/* Two-layer reflow: the snapshot travels with the live block and dissolves over it. */
 html[data-vt-backend="css"] .vt-clone .vt-layer-out {
     visibility: visible;
     animation: fade-out var(--vt-reflow-duration, var(--css-reflow)) linear var(--vt-reflow-delay, var(--css-reflow-delay)) both;

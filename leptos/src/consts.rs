@@ -38,9 +38,9 @@ impl Default for PlanDefaults {
     }
 }
 
-/// Whether a reflowed block cross-fades while it slides: the old clone copy does an
-/// inverse FLIP in lockstep with the live node and the two layers cross-fade over the
-/// reflow window, so a style-only change (an underline appearing, a link going plain)
-/// dissolves while it travels. Off: the live node slides alone, clone copy stays hidden.
+/// Whether a moved block whose tag or classes changed dissolves while it slides: its
+/// snapshot does an inverse FLIP in lockstep with the live node and fades out over it,
+/// so a style-only change (an underline appearing, a link going plain) dissolves while
+/// it travels. Position-only moves never dissolve. Off: every move just slides.
 pub const CROSSFADE_REFLOW: bool = true;
 

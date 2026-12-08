@@ -2,14 +2,19 @@
 //
 // The update is applied immediately; old rendering comes from a DOM clone snapshot
 // placed in a fixed overlay, not from prediction. Per item:
-//   removed                      -> clone copy fades out at old geometry
-//   changed / new / moved inline -> clone copy (if any) fades out; live node fades in
-//   moved image                  -> live node transform-FLIPs; clone copy stays hidden
-//   unchanged + unmoved          -> nothing (clone content is hidden by default)
-//   spacers                      -> never animated
+//   removed                        -> clone copy fades out at old geometry
+//   changed / new                  -> clone copy (if any) fades out; live copy fades in
+//   styling changed in place       -> snapshot dissolves over the opaque live copy
+//   moved block (tag/style differ) -> hidden snapshot travels with the live block; it
+//                                     dissolves over the opaque live copy
+//   moved block (position only)    -> live node transform-FLIPs; snapshot follows invisibly
+//                                     so nested departing copies keep the block's geometry
+//   unchanged + unmoved            -> nothing (clone content is hidden by default)
+//   spacers                        -> never animated
 // Inline spans fade rather than slide: `transform` is inert on `display: inline`.
-// With CROSSFADE_REFLOW a moved block is layered instead: its clone copy travels with
-// the live node (inverse FLIP) while the pair cross-fades over the reflow window.
+// With CROSSFADE_REFLOW a moved block whose tag or styling changed is layered instead:
+// its snapshot travels with the live node (inverse FLIP) and dissolves over it. Pure
+// position moves slide without a dissolving layer.
 const DEFAULT_TOLERANCE_PX = 2.5;
 const OVERLAY_PAD = 240; // travel room around the snapshot, so a layer is not clipped
 const CONTAINER_SELECTOR = '.passage-paragraph, .choice-item, .passage-image-wrapper, .passage-heading, .passage-break, .passage-empty, .passage-note';
@@ -120,7 +125,7 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
     const tolerancePx = plan.tolerancePx || DEFAULT_TOLERANCE_PX;
     const crossfadeReflow = !isSecondary && !!plan.crossfadeReflow;
     const slides = new Map(); // targetElement -> { dx, dy, duration }
-    const layers = new Map(); // targetElement -> { dx, dy, oldLayer, duration }
+    const layers = new Map(); // targetElement -> { dx, dy, oldLayer, duration, fade }
     const enters = [];
     const crossfades = [];
     const leaves = [];
@@ -177,14 +182,17 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
             const dx = old.rect.left - el.getBoundingClientRect().left;
             const moved = Math.abs(dy) > tolerancePx || Math.abs(dx) > tolerancePx;
 
+            const styleChanged = el.tagName !== old.tag || cleanClasses(el.className) !== cleanClasses(old.cls);
+
             if (moved) {
                 // Case 2A: Moved reflow -> FLIP Slide the block container
                 const target = el.closest(CONTAINER_SELECTOR) || el;
                 const fadeInMs = entry?.fadeInMs || 0;
                 const oldLayer = crossfadeReflow ? layerRoot(cloneByName.get(name)) : null;
                 if (oldLayer) {
-                    // Two layers travel together: the clone leaves the snapshot position
-                    // while the live node arrives at it, both cross-fading over the reflow.
+                    // The hidden snapshot follows the live block so nested departing copies
+                    // keep the block's geometry; it dissolves only when the block's own tag
+                    // or styling changed.
                     upsertReflow(layers, target, () => {
                         const targetRect = target.getBoundingClientRect();
                         const layerRect = oldLayer.getBoundingClientRect();
@@ -193,15 +201,16 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
                             dy: layerRect.top - targetRect.top,
                             oldLayer,
                             duration: fadeInMs,
+                            fade: false,
                         };
                     }, fadeInMs);
+                    layers.get(target).fade ||= styleChanged;
                 } else {
                     upsertReflow(slides, target, () => ({ dx, dy, duration: fadeInMs }), fadeInMs);
                 }
                 if (fadeInMs) maxAuthored = Math.max(maxAuthored, cssMs('--css-reflow-delay', 200) + fadeInMs);
             } else if (!isSecondary) {
                 // Case 2B: Stationary reflow -> Cross-fade in place if tag or semantic styling changed
-                const styleChanged = el.tagName !== old.tag || cleanClasses(el.className) !== cleanClasses(old.cls);
                 if (styleChanged) {
                     const cloneEl = cloneByName.get(name) || null;
                     const fadeInMs = entry?.fadeInMs || 0;
@@ -211,9 +220,7 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
                     if (fadeOutMs) maxAuthored = Math.max(maxAuthored, crossfadeDelay + fadeOutMs);
 
                     crossfades.push({
-                        el,
                         cloneEl,
-                        fadeInMs,
                         fadeOutMs,
                     });
                 }
@@ -237,11 +244,14 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
         });
     }
 
-    // One layer per subtree: a nested layer root would fade the same pixels twice.
+    // One layer per subtree: a nested layer root would fade the same pixels twice; a
+    // style-changing descendant promotes its carrier ancestors so the change still dissolves.
     const nested = new Set();
-    for (const target of layers.keys()) {
+    for (const [target, layer] of layers) {
         for (const other of layers.keys()) {
-            if (other !== target && other.contains(target)) nested.add(target);
+            if (other === target || !other.contains(target)) continue;
+            nested.add(target);
+            if (layer.fade) layers.get(other).fade = true;
         }
     }
     for (const target of nested) layers.delete(target);
@@ -267,17 +277,19 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
 function applyActions(actions, isSecondary) {
     const flips = [];
 
-    // 1. Two-layer reflows: both copies travel, the pair cross-fades over the reflow
+    // 1. Reflow layers: the live block slides while its hidden snapshot does the inverse
+    //    FLIP; the snapshot dissolves only for a style-changing move
     for (const [target, l] of actions.layers) {
         if (l.duration) {
             target.style.setProperty('--vt-reflow-duration', l.duration + 'ms');
             l.oldLayer.style.setProperty('--vt-reflow-duration', l.duration + 'ms');
         }
         queueFlip(flips, target, l.dx, l.dy, 0, 0);
-        target.classList.add('vt-layer-in');
         track(target);
-        l.oldLayer.classList.add('vt-layer-out');
-        track(l.oldLayer);
+        if (l.fade) {
+            l.oldLayer.classList.add('vt-layer-out');
+            track(l.oldLayer);
+        }
         queueFlip(flips, l.oldLayer, 0, 0, -l.dx, -l.dy);
     }
 
@@ -313,19 +325,14 @@ function applyActions(actions, isSecondary) {
         }
     }
 
-    // 4. Stationary crossfades
+    // 4. Stationary crossfades: the live copy stays opaque, its snapshot dissolves over it
     for (const item of actions.crossfades) {
-        item.el.classList.add('vt-crossfade-in');
-        track(item.el);
         if (item.cloneEl) {
             item.cloneEl.classList.add('vt-crossfade-out');
             track(item.cloneEl);
             if (item.fadeOutMs) {
                 item.cloneEl.style.setProperty('--vt-reflow-duration', item.fadeOutMs + 'ms');
             }
-        }
-        if (item.fadeInMs) {
-            item.el.style.setProperty('--vt-reflow-duration', item.fadeInMs + 'ms');
         }
     }
 
@@ -471,7 +478,7 @@ function cleanupEffects() {
     timers = [];
 
     for (const el of cleanupEls) {
-        el.classList.remove('vt-enter', 'vt-slide', 'vt-leave', 'vt-crossfade-in', 'vt-crossfade-out', 'vt-layer-in', 'vt-layer-out', 'block-in');
+        el.classList.remove('vt-enter', 'vt-slide', 'vt-leave', 'vt-crossfade-out', 'vt-layer-out', 'block-in');
         el.style.removeProperty('--vt-fade-in');
         el.style.removeProperty('--vt-in-delay');
         el.style.removeProperty('--vt-fade-out');
