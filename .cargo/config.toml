@@ -1,0 +1,6 @@
+[alias]
+# Grammar-check the chant story with harper-core.
+#   cargo @grammar                 every page
+#   cargo @grammar -- --page p_x   one page
+#   cargo @grammar -- --all        include spelling and long-sentence lints
+"@grammar" = "run --quiet -p ifengine_cli --features harper-core --bin chant-grammar"
