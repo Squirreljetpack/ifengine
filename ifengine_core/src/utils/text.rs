@@ -83,6 +83,49 @@ pub fn default_prose(text: &str) -> String {
     final_text
 }
 
+/// Characters which frame a run of text without being part of it, such as the
+/// period in `go home.` or the parentheses in `(optional)`.
+///
+/// Renderers use this to keep link styling off the punctuation that hugs a span.
+/// Unlike [`is_attaching_punctuation`], `%` and the dashes stay in the text.
+pub fn is_frame_punctuation(c: char) -> bool {
+    c.is_whitespace()
+        || matches!(
+            c,
+            ',' | '.'
+                | ';'
+                | ':'
+                | '!'
+                | '?'
+                | ')'
+                | ']'
+                | '}'
+                | '(' | '[' | '{'
+                | '\''
+                | '"'
+                | '”'
+                | '’'
+                | '“'
+                | '‘'
+                | '»'
+                | '›'
+                | '«'
+                | '‹'
+                | '…'
+        )
+}
+
+pub fn split_frame(s: &str) -> (&str, &str, &str) {
+    let rest = s.trim_start_matches(is_frame_punctuation);
+    let core = rest.trim_end_matches(is_frame_punctuation);
+    if core.is_empty() {
+        return ("", s, "");
+    }
+
+    let start = s.len() - rest.len();
+    (&s[..start], core, &rest[core.len()..])
+}
+
 /// trim start and end of each line, and empty lines around
 pub fn trim_lines(s: &str) -> String {
     let lines: Vec<&str> = s

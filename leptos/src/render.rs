@@ -16,9 +16,6 @@ pub fn span_to_css_style(span: &Span) -> String {
     if m.contains(Modifier::DIM) || matches!(span.variant, SpanVariant::Muted) {
         styles.push("opacity: 0.65;".to_string());
     }
-    if m.contains(Modifier::UNDERLINE) || matches!(span.variant, SpanVariant::Link) {
-        styles.push("text-decoration: underline; text-underline-offset: 3px;".to_string());
-    }
     if m.contains(Modifier::STRIKETHROUGH) {
         styles.push("text-decoration: line-through;".to_string());
     }
@@ -62,6 +59,12 @@ pub fn span_classes(span: &Span, extra_classes: &[&str]) -> String {
 
     if span.active() {
         classes.push("interactive-action".into());
+    }
+
+    // Underlines are drawn on the text run inside the span so that the
+    // punctuation framing it stays clear.
+    if span.modifiers.contains(Modifier::UNDERLINE) {
+        classes.push("span-underline".into());
     }
 
     for &extra in extra_classes {

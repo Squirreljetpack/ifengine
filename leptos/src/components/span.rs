@@ -1,4 +1,4 @@
-use ifengine::view::{Span, SpanVariant};
+use ifengine::view::{Modifier, Span, SpanVariant};
 use leptos::prelude::*;
 
 use crate::components::choice::ActiveChoiceContext;
@@ -111,6 +111,17 @@ pub fn SpanView(
     };
 
     let content = span.content().to_string();
+    // Underlines cover the text run only, so punctuation framing the span is
+    // left out of them.
+    let (frame_head, frame_text, frame_tail) = if matches!(span.variant, SpanVariant::Link)
+        || span.active()
+        || span.modifiers.contains(Modifier::UNDERLINE)
+    {
+        let (head, text, tail) = ifengine::utils::split_frame(&content);
+        (head.to_string(), text.to_string(), tail.to_string())
+    } else {
+        (String::new(), content.clone(), String::new())
+    };
     let vt_name = attrs.name;
     let vt_hash = attrs.hash.to_string();
     let vt_effect = attrs.effect.as_str();
@@ -142,7 +153,9 @@ pub fn SpanView(
                     }
                 }
             >
-                {content}
+                {frame_head}
+                <span class="span-text">{frame_text}</span>
+                {frame_tail}
             </a>
         }
         .into_any()
@@ -156,7 +169,9 @@ pub fn SpanView(
                 data-vt-effect=vt_effect
                 data-vt-kind=vt_kind
             >
-                {content}
+                {frame_head}
+                <span class="span-text">{frame_text}</span>
+                {frame_tail}
             </span>
         }
         .into_any()

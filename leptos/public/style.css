@@ -252,8 +252,6 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
 .passage-link,
 .passage-action {
     color: var(--color-link);
-    text-decoration: underline;
-    text-underline-offset: 3px;
     cursor: pointer;
     background: none;
     border: none;
@@ -263,11 +261,28 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
     transition: color 0.15s ease, text-decoration-color 0.15s ease;
 }
 
+/* Underlines cover the text run only, so punctuation framing a link or an
+   underlined span stays clear of them. */
+.passage-link .span-text,
+.passage-action .span-text,
+.passage-link-static .span-text,
+.span-underline .span-text {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    transition: text-decoration-color 0.15s ease;
+}
+
 .passage-link:hover,
 .passage-link:focus,
 .passage-action:hover,
 .passage-action:focus {
     color: var(--color-link-hover);
+}
+
+.passage-link:hover .span-text,
+.passage-link:focus .span-text,
+.passage-action:hover .span-text,
+.passage-action:focus .span-text {
     text-decoration-color: var(--color-link-hover);
 }
 
@@ -278,8 +293,6 @@ h6.passage-heading { font-size: 0.95rem; text-transform: uppercase; color: var(-
 
 .passage-link-static {
     color: var(--color-link);
-    text-decoration: underline;
-    text-underline-offset: 3px;
 }
 
 .variant-muted {

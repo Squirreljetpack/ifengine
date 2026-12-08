@@ -11,11 +11,11 @@ use ifengine::{
 impl Span {
     pub fn as_rich_text(&self) -> RichText {
         let is_link = matches!(self.variant, SpanVariant::Link) || self.active();
-        self.as_rich_text_with_link(is_link)
+        self.as_rich_text_with_link(is_link, &self.content())
     }
 
-    pub fn as_rich_text_with_link(&self, is_link: bool) -> RichText {
-        let mut txt = RichText::new(self.content());
+    pub fn as_rich_text_with_link(&self, is_link: bool, content: &str) -> RichText {
+        let mut txt = RichText::new(content);
         let m = self.modifiers;
 
         // ---- font variants (True Italic/Bold) ----
@@ -124,7 +124,10 @@ impl Span {
     // Link Variant or action-bearing span gets a cursor change
     pub fn add(&self, ui: &mut Ui, sense: bool) -> Response {
         let is_link = matches!(self.variant, SpanVariant::Link) || self.active() || sense;
-        let rich = self.as_rich_text_with_link(is_link).with_line_height(ui, 1.6);
+        let content = self.content();
+        let rich = self
+            .as_rich_text_with_link(is_link, &content)
+            .with_line_height(ui, 1.6);
         let needs_underline = self.modifiers.contains(Modifier::UNDERLINE);
 
         let mut lbl = egui::Label::new(rich);
@@ -144,9 +147,31 @@ impl Span {
             let color = ui.visuals().text_color();
             let stroke = egui::Stroke::new(1.0_f32, color);
 
+            // Underlines stop at the frame punctuation, so a sentence-final period
+            // is not underlined along with the text itself.
+            let (frame_head, frame_text, _) = ifengine::utils::split_frame(&content);
+            let core_start = frame_head.chars().count();
+            let core_end = core_start + frame_text.chars().count();
+            let mut row_start = 0usize;
+
             for r in galley.rows.iter() {
-                let x_start = r.rect_without_leading_space().min.x + pos.x + 1.0;
-                let w = r.rect_without_leading_space().width() - 2.0;
+                let row_len = r.glyphs.len();
+                let from = row_start.max(core_start);
+                let to = (row_start + row_len).min(core_end);
+                let core = (from < to).then(|| &r.glyphs[from - row_start..to - row_start]);
+                row_start += row_len + usize::from(r.ends_with_newline);
+
+                let row_rect = r.rect_without_leading_space();
+                let (x_start, x_end) = match core.and_then(|g| g.first().zip(g.last())) {
+                    Some((first, last)) => (
+                        r.pos.x + first.pos.x,
+                        r.pos.x + last.pos.x + last.advance_width,
+                    ),
+                    None => (row_rect.min.x, row_rect.max.x),
+                };
+                // A hair of padding keeps the rule from touching the glyphs.
+                let x_start = x_start + pos.x + 1.0;
+                let x_end = (x_end + pos.x - 1.0).max(x_start);
 
                 // Anchor row positions to text_pos.y, (instead of pos.y)
                 // This ensures moving the text moves the underline and hover zone with it.
@@ -159,7 +184,7 @@ impl Span {
                 ui.painter().line_segment(
                     [
                         egui::pos2(x_start, underline_y),
-                        egui::pos2(x_start + w, underline_y),
+                        egui::pos2(x_end, underline_y),
                     ],
                     stroke,
                 );
@@ -168,7 +193,7 @@ impl Span {
                 if is_link {
                     let text_rect = egui::Rect::from_min_max(
                         egui::pos2(x_start, row_top),
-                        egui::pos2(x_start + w, row_bottom),
+                        egui::pos2(x_end, row_bottom),
                     );
 
                     let interact_id = ui.id().with(r.pos.x.to_bits()).with(r.pos.y.to_bits());
