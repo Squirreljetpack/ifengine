@@ -9,10 +9,16 @@ publish = false
 name = "ifengine-cli"
 path = "src/main.rs"
 
+[[bin]]
+name = "chant-grammar"
+path = "src/bin/grammar.rs"
+required-features = ["harper-core"]
+
 [dependencies]
 chant = { path = "../story/chant", features = ["serde"] }
 clap = { version = "4", features = ["derive", "env"] }
 forest = { path = "../story/forest", features = ["serde"] }
+harper-core = { version = "3", optional = true }
 ifengine = { path = "../ifengine", features = ["macros", "serde"] }
 ifengine_core = { path = "../ifengine_core", features = ["serde"] }
 saltwrack = { path = "../story/saltwrack", features = ["serde"] }
@@ -22,3 +28,6 @@ test_story = { path = "../story/test_story", features = ["serde"] }
 
 [lints]
 workspace = true
+
+[features]
+harper-core = ["dep:harper-core"]
