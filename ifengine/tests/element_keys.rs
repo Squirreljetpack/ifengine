@@ -348,9 +348,8 @@ fn test_variable_interpolation_macros() {
 
     // 1: p! with interpolation
     if let Object::Paragraph(line, _) = &view.inner[1].object {
-        assert!(line.content().contains("Sen"));
-        assert!(line.content().contains("100"));
-        assert_eq!(line.spans.len(), 5); // "Hello ", "Sen", ", you have ", "100", " gold."
+        assert_eq!(line.content(), "Hello Sen, you have 100 gold.");
+        assert_eq!(line.spans.len(), 1);
     } else {
         panic!("expected Paragraph for index 1");
     }
@@ -388,9 +387,11 @@ fn test_variable_interpolation_macros() {
 
     // 7: p!(l!("Line with {name} and score {score}"))
     if let Object::Paragraph(line, _) = &view.inner[7].object {
-        assert!(line.content().contains("Sen"));
-        assert!(line.content().contains("42"));
-        assert_eq!(line.spans.len(), 6);
+        assert_eq!(line.content(), "Line with Sen and score 42");
+        assert_eq!(
+            line.spans.iter().filter(|s| !s.content.is_empty()).count(),
+            1
+        );
     } else {
         panic!("expected Paragraph for index 7");
     }

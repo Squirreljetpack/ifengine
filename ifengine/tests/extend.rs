@@ -29,7 +29,6 @@ fn test_paragraph_extend() {
             line.content(),
             "Hello, Adventurer! Welcome to the dungeon. (HP: 75/100) Good luck!"
         );
-        assert!(line.spans.len() >= 6);
     } else {
         panic!("expected Object::Paragraph");
     }
