@@ -31,10 +31,14 @@ Inside the interactive session:
 > inv                   # Toggle inventory pocket view
 > action money 100      # Cheat: grant 100 guineas
 > action items          # List all items in inventory and worn
-> save my_save.json     # Save game progress
+> undo                  # Roll back the last choice, action, or load
+> save my_save.json     # Save a checkpoint to a file
 > help                  # List available interactive commands
 > quit                  # Save state and exit
 ```
+
+`undo` keeps a stack of pre-interaction snapshots for the running session only; it is not
+persisted, so one-shot commands (`choose`, `action`) start a fresh session with empty history.
 
 ### 2. One-Shot / Scriptable CLI Commands
 Every interaction can be executed as a standalone command. State is persisted between invocations in `.ifengine_state.json` (or via `--state <path>`):
@@ -57,6 +61,7 @@ cargo run --bin ifengine-cli -- choose 0
 ### Global Options
 - `--state <path>`: Path to game state file (default: `.ifengine_state.json`). Also configurable via the `IFENGINE_STATE` environment variable.
 - `--json`: Outputs structured JSON instead of formatted terminal text. Ideal for automated tools and assertions.
+- `-v`, `--verbose`: Labels links and actions in the interactable list, and brackets embedded sub-pages in the prose. Without it only indices, content, and prose are shown.
 - `-h`, `--help`, `help`: Displays CLI usage.
 
 ---
@@ -94,6 +99,10 @@ cargo run --bin ifengine-cli -- choose 1
 
 #### `view`
 Re-renders the current page, status bar, and list of available choices.
+
+When the page has an open modal (for example chant's inventory), only the modal's content and
+its interactions are rendered; the indices accepted by `choose` are the modal's, not the
+underlying page's.
 
 #### `action <name> [args...]` *(Aliases: `act`, `do`)*
 Applies a state action, cheat, or inspection command to the active game.
@@ -168,6 +177,7 @@ Sample output:
 {
   "story": "chant",
   "page_id": "chant::act1::p_nursery_intro",
+  "modal": false,
   "status": [
     "Lives: 9/9",
     "Guineas: 0",

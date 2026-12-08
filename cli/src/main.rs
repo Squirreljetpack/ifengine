@@ -11,6 +11,13 @@ use game_wrapper::ActiveGame;
 
 const DEFAULT_STATE_FILE: &str = ".ifengine_state.json";
 
+/// How much detail rendered text output carries.
+#[derive(Clone, Copy)]
+struct Output {
+    json: bool,
+    verbose: bool,
+}
+
 #[derive(Parser)]
 #[command(
     name = "ifengine-cli",
@@ -32,6 +39,10 @@ struct Cli {
     /// Output raw structured JSON instead of formatted text
     #[arg(long, global = true)]
     json: bool,
+
+    /// Label links and actions in text output
+    #[arg(short, long, global = true)]
+    verbose: bool,
 
     #[command(subcommand)]
     command: Option<Command>,
@@ -115,14 +126,14 @@ fn save_state(path: &Path, game: &ActiveGame) -> Result<(), String> {
     Ok(())
 }
 
-fn output_game_view(game: &mut ActiveGame, json: bool, notice: Option<&str>) -> Result<(), String> {
+fn output_game_view(game: &mut ActiveGame, out: Output, notice: Option<&str>) -> Result<(), String> {
     let story = game.story_name();
     let view = game
         .view()
         .map_err(|e| format!("Error rendering page view: {e:?}"))?;
     let status = game.status_summary();
 
-    if json {
+    if out.json {
         let mut val = render::render_view_to_json(story, &status, &view);
         if let Some(msg) = notice {
             val["notice"] = serde_json::Value::String(msg.to_string());
@@ -132,7 +143,7 @@ fn output_game_view(game: &mut ActiveGame, json: bool, notice: Option<&str>) -> 
         if let Some(msg) = notice {
             println!(">>> {msg}\n");
         }
-        let rendered = render::render_view_to_text(story, &status, &view);
+        let rendered = render::render_view_to_text(story, &status, &view, out.verbose);
         print!("{rendered}");
     }
 
@@ -140,8 +151,13 @@ fn output_game_view(game: &mut ActiveGame, json: bool, notice: Option<&str>) -> 
 }
 
 /// Renders the current page with `notice` and persists the game to `state_file`.
-fn finish_turn(game: &mut ActiveGame, state_file: &Path, json: bool, notice: &str) -> ExitCode {
-    if let Err(err) = output_game_view(game, json, Some(notice)) {
+fn finish_turn(
+    game: &mut ActiveGame,
+    state_file: &Path,
+    out: Output,
+    notice: Option<&str>,
+) -> ExitCode {
+    if let Err(err) = output_game_view(game, out, notice) {
         eprintln!("{err}");
         return ExitCode::FAILURE;
     }
@@ -154,12 +170,13 @@ fn finish_turn(game: &mut ActiveGame, state_file: &Path, json: bool, notice: &st
     ExitCode::SUCCESS
 }
 
-fn perform_choice(game: &mut ActiveGame, chosen_index: usize) -> Result<String, String> {
+fn perform_choice(game: &mut ActiveGame, chosen_index: usize) -> Result<(), String> {
     let view = game
         .view()
         .map_err(|e| format!("Error rendering view: {e:?}"))?;
 
-    let interactables = view.interactables_flat::<false>();
+    let shown = render::modal_view(&view).unwrap_or(&view);
+    let interactables = shown.interactables_flat::<false>();
     if interactables.is_empty() {
         return Err(format!(
             "No interactable choices or links available on current page '{}'.",
@@ -175,15 +192,58 @@ fn perform_choice(game: &mut ActiveGame, chosen_index: usize) -> Result<String, 
     }
 
     let chosen_interactable = interactables[chosen_index];
-    let chosen_label = chosen_interactable.content().to_string();
 
     game.interact(chosen_interactable)
-        .map_err(|e| format!("Error executing interaction: {e:?}"))?;
-
-    Ok(format!("Chose [{chosen_index}]: '{chosen_label}'"))
+        .map_err(|e| format!("Error executing interaction: {e:?}"))
 }
 
-fn run_repl(state_file: &Path, json: bool, story: &str) -> ExitCode {
+/// A pre-interaction snapshot of the session, labeled with the notice that interaction produced.
+struct Snapshot {
+    label: Option<String>,
+    game: ActiveGame,
+}
+
+/// Applies `step` to `game`, keeping the pre-step state so `undo` can restore it, then renders
+/// and persists the result. A failed step leaves the history untouched.
+fn run_step<F>(
+    game: &mut ActiveGame,
+    history: &mut Vec<Snapshot>,
+    state_file: &Path,
+    out: Output,
+    step: F,
+) where
+    F: FnOnce(&mut ActiveGame) -> Result<Option<String>, String>,
+{
+    let snapshot = game.clone();
+    match step(game) {
+        Ok(notice) => {
+            history.push(Snapshot {
+                label: notice.clone(),
+                game: snapshot,
+            });
+            let _ = output_game_view(game, out, notice.as_deref());
+            let _ = save_state(state_file, game);
+        }
+        Err(err) => println!("Error: {err}"),
+    }
+}
+
+/// Restores the most recent snapshot, rolling back the interaction that produced the current state.
+fn undo_last(game: &mut ActiveGame, history: &mut Vec<Snapshot>, state_file: &Path, out: Output) {
+    let Some(snapshot) = history.pop() else {
+        println!("Nothing to undo.");
+        return;
+    };
+    *game = snapshot.game;
+    let notice = match &snapshot.label {
+        Some(label) => format!("Undid: {label}"),
+        None => "Undid the last choice.".to_string(),
+    };
+    let _ = output_game_view(game, out, Some(&notice));
+    let _ = save_state(state_file, game);
+}
+
+fn run_repl(state_file: &Path, out: Output, story: &str) -> ExitCode {
     use std::io::{self, BufRead, Write};
 
     let mut game = match load_state(state_file) {
@@ -199,12 +259,13 @@ fn run_repl(state_file: &Path, json: bool, story: &str) -> ExitCode {
 
     println!("=== Welcome to ifengine-cli Interactive Session ===");
     println!("Type an integer choice index. Type 'help' for commands, 'quit' to exit.\n");
-    if let Err(e) = output_game_view(&mut game, json, None) {
+    if let Err(e) = output_game_view(&mut game, out, None) {
         eprintln!("{e}");
     }
 
     let stdin = io::stdin();
     let mut lines = stdin.lock().lines();
+    let mut history: Vec<Snapshot> = Vec::new();
 
     loop {
         print!("> ");
@@ -236,91 +297,70 @@ fn run_repl(state_file: &Path, json: bool, story: &str) -> ExitCode {
                 println!("Interactive Commands:");
                 println!("  <index>             Make a choice or follow link");
                 println!("  view                Reprint current page and choices");
+                println!("  undo                Undo the last choice or action");
                 println!("  inventory / i [...] Toggle or view inventory");
                 println!("  action / a <name>   Run cheat or state action (lives, money, give, take)");
                 println!("  new [story]         Restart game");
-                println!("  save [path]         Save progress");
-                println!("  load [path]         Load progress");
+                println!("  save <path>         Save a checkpoint to a file");
+                println!("  load <path>         Load a checkpoint from a file");
                 println!("  quit                Save progress and exit\n");
             }
             "view" => {
-                let _ = output_game_view(&mut game, json, None);
+                let _ = output_game_view(&mut game, out, None);
             }
+            "undo" | "u" => undo_last(&mut game, &mut history, state_file, out),
             "inventory" | "i" => {
-                let mode = parts.get(1).copied().unwrap_or("toggle");
-                match game.apply_action("inventory", &[mode.to_string()]) {
-                    Ok(msg) => {
-                        let _ = output_game_view(&mut game, json, Some(&msg));
-                        let _ = save_state(state_file, &game);
-                    }
-                    Err(err) => println!("Error: {err}"),
-                }
+                let mode = parts.get(1).copied().unwrap_or("toggle").to_string();
+                run_step(&mut game, &mut history, state_file, out, |g| {
+                    g.apply_action("inventory", &[mode]).map(Some)
+                });
             }
             "new" => {
                 let story = parts.get(1).copied().unwrap_or_else(|| game.story_name());
-                match ActiveGame::new_story(story) {
-                    Ok(new_g) => {
-                        game = new_g;
-                        let notice = format!("Started new game of '{story}'");
-                        let _ = output_game_view(&mut game, json, Some(&notice));
-                        let _ = save_state(state_file, &game);
-                    }
-                    Err(e) => println!("Error: {e}"),
-                }
+                run_step(&mut game, &mut history, state_file, out, |g| {
+                    *g = ActiveGame::new_story(story)?;
+                    Ok(Some(format!("Started new game of '{story}'")))
+                });
             }
             "save" => {
-                let path = parts
-                    .get(1)
-                    .map(PathBuf::from)
-                    .unwrap_or_else(|| state_file.to_path_buf());
+                let Some(path) = parts.get(1).map(PathBuf::from) else {
+                    println!("Usage: save <path>");
+                    continue;
+                };
                 match save_state(&path, &game) {
                     Ok(()) => println!("Saved to '{}'.", path.display()),
                     Err(e) => println!("Error saving: {e}"),
                 }
             }
             "load" => {
-                let path = parts
-                    .get(1)
-                    .map(PathBuf::from)
-                    .unwrap_or_else(|| state_file.to_path_buf());
-                match load_state(&path) {
-                    Ok(loaded) => {
-                        game = loaded;
-                        let notice = format!("Loaded state from '{}'", path.display());
-                        let _ = output_game_view(&mut game, json, Some(&notice));
-                    }
-                    Err(e) => println!("Error loading: {e}"),
-                }
+                let Some(path) = parts.get(1).map(PathBuf::from) else {
+                    println!("Usage: load <path>");
+                    continue;
+                };
+                run_step(&mut game, &mut history, state_file, out, |g| {
+                    *g = load_state(&path)?;
+                    Ok(Some(format!("Loaded state from '{}'", path.display())))
+                });
             }
             "action" | "a" => {
                 if parts.len() < 2 {
                     println!("Usage: action <name> [args...]");
                 } else {
-                    let name = parts[1];
+                    let name = parts[1].to_string();
                     let args: Vec<String> = parts[2..].iter().map(|s| s.to_string()).collect();
-                    match game.apply_action(name, &args) {
-                        Ok(msg) => {
-                            let _ = output_game_view(&mut game, json, Some(&msg));
-                            let _ = save_state(state_file, &game);
-                        }
-                        Err(e) => println!("Action error: {e}"),
-                    }
+                    run_step(&mut game, &mut history, state_file, out, |g| {
+                        g.apply_action(&name, &args).map(Some)
+                    });
                 }
             }
             _ => {
                 if let Ok(idx) = line.parse::<usize>() {
-                    match perform_choice(&mut game, idx) {
-                        Ok(notice) => {
-                            let _ = output_game_view(&mut game, json, Some(&notice));
-                            let _ = save_state(state_file, &game);
-                        }
-                        Err(err) => {
-                            println!("Error: {err}");
-                        }
-                    }
+                    run_step(&mut game, &mut history, state_file, out, |g| {
+                        perform_choice(g, idx).map(|()| None)
+                    });
                 } else {
                     println!(
-                        "Invalid input: enter an integer choice index [0, 1...] or a command like 'view', 'inventory', 'action', 'quit'."
+                        "Invalid input: enter a choice index or a command like 'help' or 'quit'."
                     );
                 }
             }
@@ -330,7 +370,7 @@ fn run_repl(state_file: &Path, json: bool, story: &str) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn command_new(state_file: &Path, json: bool, story: Option<String>) -> ExitCode {
+fn command_new(state_file: &Path, out: Output, story: Option<String>) -> ExitCode {
     let story = match story {
         Some(story) => story,
         None => load_state(state_file)
@@ -350,10 +390,10 @@ fn command_new(state_file: &Path, json: bool, story: Option<String>) -> ExitCode
         "Started new game of '{story}' (saved to {})",
         state_file.display()
     );
-    finish_turn(&mut game, state_file, json, &notice)
+    finish_turn(&mut game, state_file, out, Some(&notice))
 }
 
-fn command_start(state_file: &Path, json: bool, page: &str) -> ExitCode {
+fn command_start(state_file: &Path, out: Output, page: &str) -> ExitCode {
     let mut game = match ActiveGame::new_story_at(page) {
         Ok(game) => game,
         Err(err) => {
@@ -367,10 +407,10 @@ fn command_start(state_file: &Path, json: bool, page: &str) -> ExitCode {
         game.story_name(),
         state_file.display()
     );
-    finish_turn(&mut game, state_file, json, &notice)
+    finish_turn(&mut game, state_file, out, Some(&notice))
 }
 
-fn command_view(state_file: &Path, json: bool) -> ExitCode {
+fn command_view(state_file: &Path, out: Output) -> ExitCode {
     let mut game = match load_state(state_file) {
         Ok(game) => game,
         Err(err) => {
@@ -379,7 +419,7 @@ fn command_view(state_file: &Path, json: bool) -> ExitCode {
         }
     };
 
-    if let Err(err) = output_game_view(&mut game, json, None) {
+    if let Err(err) = output_game_view(&mut game, out, None) {
         eprintln!("{err}");
         return ExitCode::FAILURE;
     }
@@ -387,7 +427,7 @@ fn command_view(state_file: &Path, json: bool) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn command_choose(state_file: &Path, json: bool, chosen_index: usize) -> ExitCode {
+fn command_choose(state_file: &Path, out: Output, chosen_index: usize) -> ExitCode {
     let mut game = match load_state(state_file) {
         Ok(game) => game,
         Err(err) => {
@@ -396,18 +436,15 @@ fn command_choose(state_file: &Path, json: bool, chosen_index: usize) -> ExitCod
         }
     };
 
-    let notice = match perform_choice(&mut game, chosen_index) {
-        Ok(notice) => notice,
-        Err(err) => {
-            eprintln!("{err}");
-            return ExitCode::FAILURE;
-        }
-    };
+    if let Err(err) = perform_choice(&mut game, chosen_index) {
+        eprintln!("{err}");
+        return ExitCode::FAILURE;
+    }
 
-    finish_turn(&mut game, state_file, json, &notice)
+    finish_turn(&mut game, state_file, out, None)
 }
 
-fn command_action(state_file: &Path, json: bool, name: &str, args: &[String]) -> ExitCode {
+fn command_action(state_file: &Path, out: Output, name: &str, args: &[String]) -> ExitCode {
     let mut game = match load_state(state_file) {
         Ok(game) => game,
         Err(err) => {
@@ -424,7 +461,7 @@ fn command_action(state_file: &Path, json: bool, name: &str, args: &[String]) ->
         }
     };
 
-    finish_turn(&mut game, state_file, json, &notice)
+    finish_turn(&mut game, state_file, out, Some(&notice))
 }
 
 fn command_save(state_file: &Path, dest: &Path) -> ExitCode {
@@ -445,7 +482,7 @@ fn command_save(state_file: &Path, dest: &Path) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn command_load(state_file: &Path, json: bool, src: &Path) -> ExitCode {
+fn command_load(state_file: &Path, out: Output, src: &Path) -> ExitCode {
     let mut game = match load_state(src) {
         Ok(game) => game,
         Err(err) => {
@@ -455,7 +492,7 @@ fn command_load(state_file: &Path, json: bool, src: &Path) -> ExitCode {
     };
 
     let notice = format!("Loaded game state from '{}'", src.display());
-    finish_turn(&mut game, state_file, json, &notice)
+    finish_turn(&mut game, state_file, out, Some(&notice))
 }
 
 fn command_simulate(story: &str, depth: Option<usize>) -> ExitCode {
@@ -501,18 +538,21 @@ fn main() -> ExitCode {
     };
 
     let state_file = cli.state;
-    let json = cli.json;
+    let out = Output {
+        json: cli.json,
+        verbose: cli.verbose,
+    };
 
     match cli.command {
-        None => command_view(&state_file, json),
-        Some(Command::Play { story }) => run_repl(&state_file, json, &story),
-        Some(Command::New { story }) => command_new(&state_file, json, story),
-        Some(Command::Start { page }) => command_start(&state_file, json, &page),
-        Some(Command::Choose { index }) => command_choose(&state_file, json, index),
-        Some(Command::View) => command_view(&state_file, json),
-        Some(Command::Action { name, args }) => command_action(&state_file, json, &name, &args),
+        None => command_view(&state_file, out),
+        Some(Command::Play { story }) => run_repl(&state_file, out, &story),
+        Some(Command::New { story }) => command_new(&state_file, out, story),
+        Some(Command::Start { page }) => command_start(&state_file, out, &page),
+        Some(Command::Choose { index }) => command_choose(&state_file, out, index),
+        Some(Command::View) => command_view(&state_file, out),
+        Some(Command::Action { name, args }) => command_action(&state_file, out, &name, &args),
         Some(Command::Save { path }) => command_save(&state_file, &path),
-        Some(Command::Load { path }) => command_load(&state_file, json, &path),
+        Some(Command::Load { path }) => command_load(&state_file, out, &path),
         Some(Command::Simulate { story, depth }) => command_simulate(&story, depth),
     }
 }

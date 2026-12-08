@@ -4,7 +4,7 @@ use ifengine::View;
 use ifengine::core::{PageHandle, RegisteredPage};
 use ifengine_core::run::Interactable;
 
-#[derive(Serialize, Deserialize)]
+#[derive(Serialize, Deserialize, Clone)]
 pub enum ActiveGame {
     Chant(chant::Game),
     Forest(forest::Game),
