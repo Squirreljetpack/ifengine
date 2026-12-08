@@ -21,7 +21,8 @@ pub struct Image {
 #[derive(Debug, Clone)]
 pub enum ImageVariant {
     Url(String),
-    Local(Cow<'static, str>, &'static [u8]), // unimplemented
+    /// Bytes embedded at compile time, keyed by their source path; renderers draw them directly.
+    Local(Cow<'static, str>, &'static [u8]),
 }
 
 impl Image {

@@ -1,5 +1,38 @@
+use base64::prelude::*;
 use ifengine::view::{ImageVariant, Object, StampedObject};
 use leptos::prelude::*;
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+/// Data URL for an image whose bytes were embedded at compile time by `img!`.
+///
+/// Encoded once per source path; a page re-renders on every interaction.
+fn local_image_src(
+    uri: &str,
+    bytes: &'static [u8],
+) -> String {
+    thread_local! {
+        static CACHE: RefCell<HashMap<String, String>> = RefCell::new(HashMap::new());
+    }
+
+    CACHE.with(|cache| {
+        if let Some(src) = cache.borrow().get(uri) {
+            return src.clone();
+        }
+
+        let mime = match uri.rsplit('.').next() {
+            Some("png") => "image/png",
+            Some("jpg" | "jpeg") => "image/jpeg",
+            Some("gif") => "image/gif",
+            Some("webp") => "image/webp",
+            Some("svg") => "image/svg+xml",
+            _ => "application/octet-stream",
+        };
+        let src = format!("data:{mime};base64,{}", BASE64_STANDARD.encode(bytes));
+        cache.borrow_mut().insert(uri.to_string(), src.clone());
+        src
+    })
+}
 
 use crate::components::choice::ChoiceView;
 use crate::components::line::LineView;
@@ -142,7 +175,7 @@ pub fn ObjectView(stamped: StampedObject) -> impl IntoView {
         Object::Image(img) => {
             let src = match &img.variant {
                 ImageVariant::Url(url) => url.clone(),
-                ImageVariant::Local(uri, _bytes) => uri.to_string(),
+                ImageVariant::Local(uri, bytes) => local_image_src(uri, bytes),
             };
 
             let mut style_parts = Vec::new();
