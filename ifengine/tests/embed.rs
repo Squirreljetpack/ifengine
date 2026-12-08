@@ -78,7 +78,7 @@ fn test_embed_propagates_transitions() {
     // View should have transitioned to target_destination!
     assert_eq!(view.inner.len(), 1);
     if let Object::Paragraph(line, _) = &view.inner[0].object {
-        assert_eq!(line.content(), "Destination page arrived!");
+        assert_eq!(line.text(), "Destination page arrived!");
     } else {
         panic!("expected destination paragraph");
     }

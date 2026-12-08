@@ -54,10 +54,10 @@ fn render_objects_to_text(
         match &stamped.object {
             Object::Heading(span, level) => {
                 let hashes = "#".repeat((*level).clamp(1, 6) as usize);
-                out.push_str(&format!("\n{hashes} {}\n\n", span.content()));
+                out.push_str(&format!("\n{hashes} {}\n\n", span.text()));
             }
             Object::Paragraph(line, render_data) => {
-                let content = line.content();
+                let content = line.text();
                 if content.trim().is_empty() {
                     continue;
                 }
@@ -71,7 +71,7 @@ fn render_objects_to_text(
             }
             Object::Choice(choices) => {
                 for (_, line) in choices {
-                    out.push_str(&format!("• {}\n", line.content()));
+                    out.push_str(&format!("• {}\n", line.text()));
                 }
                 out.push('\n');
             }
@@ -84,7 +84,7 @@ fn render_objects_to_text(
                 }
             }
             Object::Note(line, _) => {
-                out.push_str(&format!("[Note: {}]\n\n", line.content()));
+                out.push_str(&format!("[Note: {}]\n\n", line.text()));
             }
             Object::Embed(sub_view, render_data) => {
                 if verbose {
@@ -165,10 +165,10 @@ fn extract_prose(objects: &[ifengine::view::StampedObject], out: &mut Vec<String
     for stamped in objects {
         match &stamped.object {
             Object::Heading(span, _) => {
-                out.push(span.content().to_string());
+                out.push(span.text().to_string());
             }
             Object::Paragraph(line, render_data) => {
-                let content = line.content();
+                let content = line.text();
                 if let Some(speaker) = render_data.strip_prefix(':') {
                     out.push(format!("[{speaker}] {content}"));
                 } else {

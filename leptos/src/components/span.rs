@@ -14,6 +14,7 @@ use crate::transition::{
 #[component]
 pub fn SpanView(
     span: Span,
+    #[prop(optional)] content: Option<String>,
     #[prop(optional_no_strip)] choice: Option<ActiveChoiceContext>,
     #[prop(default = false)] is_changed: bool,
     #[prop(optional_no_strip)] inherited_config: Option<crate::transition::TransitionConfig>,
@@ -110,7 +111,7 @@ pub fn SpanView(
         span_classes(&span_for_class, &extra)
     };
 
-    let content = span.content().to_string();
+    let content = content.unwrap_or_else(|| span.text().to_string());
     // Underlines cover the text run only, so punctuation framing the span is
     // left out of them.
     let (frame_head, frame_text, frame_tail) = if matches!(span.variant, SpanVariant::Link)

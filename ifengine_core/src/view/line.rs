@@ -1,8 +1,11 @@
 use bitflags::bitflags;
+use std::borrow::Cow;
 use std::collections::HashMap;
 use std::ops::{Add, AddAssign, Sub, SubAssign};
-
-use crate::{Action, Actions, PageKey, utils::prose};
+use crate::{
+    Action, Actions, PageKey,
+    utils::{join, prose},
+};
 
 /// Abstract span. Similar in principle to an HTML element/egui TextFormat.
 #[derive(Debug, Clone, Default)]
@@ -57,12 +60,15 @@ impl Span {
         self
     }
 
-    /// Returns the text content, applying prose typesetting if enabled.
-    pub fn content(&self) -> std::borrow::Cow<'_, str> {
+    /// Returns the text content with prose typesetting applied.
+    ///
+    /// This is the span in isolation; spacing between spans is a property of
+    /// the line. Use [`Line::resolve`] for text ready to render.
+    pub fn text(&self) -> Cow<'_, str> {
         if self.prose {
-            std::borrow::Cow::Owned(prose(&self.content))
+            prose(&self.content)
         } else {
-            std::borrow::Cow::Borrowed(&self.content)
+            Cow::Borrowed(self.content.as_str())
         }
     }
 
@@ -167,11 +173,68 @@ impl std::hash::Hash for Span {
     }
 }
 
-/// A collection of [`Span`]'s, rendered in a wrapped line, joined without spacing.
-#[derive(Debug, Clone, Default)]
+/// A [`Span`] paired with its final text.
+///
+/// [`text`](Self::text) has prose typesetting and inter-span spacing applied,
+/// so renderers can display it without consulting neighbouring spans.
+#[derive(Debug)]
+pub struct ResolvedSpan<'a> {
+    pub span: &'a Span,
+    pub text: Cow<'a, str>,
+}
+
+/// Iterator over a [`Line`]'s spans with their final text.
+///
+/// Created by [`Line::resolve`].
+#[derive(Debug, Clone)]
+pub struct ResolvedSpans<'a> {
+    spans: std::slice::Iter<'a, Span>,
+    join_with_spaces: bool,
+    previous: Option<char>,
+}
+
+impl<'a> Iterator for ResolvedSpans<'a> {
+    type Item = ResolvedSpan<'a>;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        let span = self.spans.next()?;
+        let text = span.text();
+        let text = if self.join_with_spaces {
+            let (text, previous) = join::join(self.previous, text);
+            self.previous = previous;
+            text
+        } else {
+            text
+        };
+        Some(ResolvedSpan { span, text })
+    }
+
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.spans.size_hint()
+    }
+}
+
+/// A collection of [`Span`]s, rendered in a wrapped line.
+///
+/// [`Line::resolve`] applies prose typesetting and inter-span spacing, yielding
+/// each span's final text.
+#[derive(Debug, Clone)]
 pub struct Line {
     pub spans: Vec<Span>,
     pub classes: Vec<String>,
+    /// Whether [`Line::resolve`] inserts a space between adjacent spans that would
+    /// otherwise run together.
+    ///
+    /// Defaults to [`join::default_enabled`]. Concatenation ([`Add`], [`AddAssign`],
+    /// [`Extend`], [`FromIterator`]) clears it when any operand has it cleared, as does
+    /// [`Line::trim`].
+    pub join_with_spaces: bool,
+}
+
+impl Default for Line {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl Line {
@@ -179,6 +242,7 @@ impl Line {
         Self {
             spans: Vec::new(),
             classes: Vec::new(),
+            join_with_spaces: join::default_enabled(),
         }
     }
 
@@ -201,6 +265,35 @@ impl Line {
         self
     }
 
+    /// Trims whitespace from the line's edge spans and disables inter-span space
+    /// insertion so the line's exact spacing is preserved.
+    ///
+    /// Empty spans are kept. Trimming continues inward past spans that become
+    /// empty until a non-empty span is reached from each end.
+    pub fn trim(mut self) -> Self {
+        self.join_with_spaces = false;
+
+        let mut start = 0;
+        while start < self.spans.len() {
+            self.spans[start].content = self.spans[start].content.trim_start().to_string();
+            if !self.spans[start].content.is_empty() {
+                break;
+            }
+            start += 1;
+        }
+
+        let mut end = self.spans.len();
+        while end > start {
+            end -= 1;
+            self.spans[end].content = self.spans[end].content.trim_end().to_string();
+            if !self.spans[end].content.is_empty() {
+                break;
+            }
+        }
+
+        self
+    }
+
     pub fn push(&mut self, span: impl Into<Span>) {
         self.spans.push(span.into());
     }
@@ -217,12 +310,22 @@ impl Line {
         self
     }
 
-    pub fn content(&self) -> String {
-        let mut s = String::new();
-        for span in &self.spans {
-            s.push_str(&span.content())
+    /// Typesets the line in span order, applying prose and inter-span spacing.
+    ///
+    /// The iterator yields final text: renderers do not need another spacing
+    /// pass. Spans are concatenated as written when
+    /// [`join_with_spaces`](Self::join_with_spaces) is cleared.
+    pub fn resolve(&self) -> ResolvedSpans<'_> {
+        ResolvedSpans {
+            spans: self.spans.iter(),
+            join_with_spaces: self.join_with_spaces,
+            previous: None,
         }
-        s
+    }
+
+    /// Returns the line's final text, with prose and inter-span spacing applied.
+    pub fn text(&self) -> String {
+        self.resolve().map(|resolved| resolved.text).collect()
     }
 
     /// Subtracts a string suffix from the line, truncating or popping trailing spans.
@@ -394,10 +497,9 @@ impl From<&Span> for Span {
 
 impl<T: Into<Span>> From<T> for Line {
     fn from(item: T) -> Self {
-        Line {
-            spans: vec![item.into()],
-            classes: Vec::new(),
-        }
+        let mut line = Line::new();
+        line.spans.push(item.into());
+        line
     }
 }
 
@@ -460,6 +562,7 @@ impl<T: Into<Line>> FromIterator<T> for Line {
         let mut out = Line::new();
         for item in iter {
             let mut line = item.into();
+            out.join_with_spaces &= line.join_with_spaces;
             if !line.classes.is_empty() {
                 for span in &mut line.spans {
                     span.classes.extend(line.classes.clone());
@@ -475,6 +578,7 @@ impl<T: Into<Line>> Add<T> for Line {
     type Output = Self;
     fn add(mut self, rhs: T) -> Self {
         let mut line = rhs.into();
+        self.join_with_spaces &= line.join_with_spaces;
         if !line.classes.is_empty() {
             for span in &mut line.spans {
                 span.classes.extend(line.classes.clone());
@@ -502,6 +606,7 @@ impl<T: Into<Line>> Add<T> for &Span {
 impl<T: Into<Line>> AddAssign<T> for Line {
     fn add_assign(&mut self, rhs: T) {
         let mut line = rhs.into();
+        self.join_with_spaces &= line.join_with_spaces;
         if !line.classes.is_empty() {
             for span in &mut line.spans {
                 span.classes.extend(line.classes.clone());
@@ -515,6 +620,7 @@ impl<T: Into<Line>> Extend<T> for Line {
     fn extend<I: IntoIterator<Item = T>>(&mut self, iter: I) {
         for item in iter {
             let mut line = item.into();
+            self.join_with_spaces &= line.join_with_spaces;
             if !line.classes.is_empty() {
                 for span in &mut line.spans {
                     span.classes.extend(line.classes.clone());
@@ -743,6 +849,19 @@ mod tests {
     }
 
     #[test]
+    fn test_line_trim_preserves_empty_spans() {
+        let trimmed = Line::from_iter(["  ", " \tHello ", "", " world  ", "  "]).trim();
+
+        assert!(!trimmed.join_with_spaces);
+        assert_eq!(trimmed.spans.len(), 5);
+        assert_eq!(trimmed.spans[0].content, "");
+        assert_eq!(trimmed.spans[1].content, "Hello ");
+        assert_eq!(trimmed.spans[2].content, "");
+        assert_eq!(trimmed.spans[3].content, " world");
+        assert_eq!(trimmed.spans[4].content, "");
+    }
+
+    #[test]
     fn test_content_hash() {
         let s1 = Span::new("hello");
         let s2 = Span::new("hello");
@@ -866,7 +985,7 @@ mod tests {
     fn test_line_add_and_add_assign() {
         let l1 = Line::from("Hello");
         let l2 = l1 + ", " + "world!";
-        assert_eq!(l2.content(), "Hello, world!");
+        assert_eq!(l2.text(), "Hello, world!");
         assert_eq!(l2.spans.len(), 3);
 
         let mut l3 = Line::from("Base");
@@ -875,10 +994,10 @@ mod tests {
         l3 += Span::new(" and Span");
         let l4 = Line::from(" and Line");
         l3 += l4;
-        assert_eq!(l3.content(), "Base string with String and Span and Line");
+        assert_eq!(l3.text(), "Base string with String and Span and Line");
 
         let l5 = Line::from("Part 1") + Line::from(" Part 2");
-        assert_eq!(l5.content(), "Part 1 Part 2");
+        assert_eq!(l5.text(), "Part 1 Part 2");
     }
 
     #[test]
@@ -895,52 +1014,52 @@ mod tests {
         let cleaned_line = line.clean();
         assert!(cleaned_line.classes.is_empty());
         assert!(cleaned_line.spans[0].classes.is_empty());
-        assert_eq!(cleaned_line.content(), "Inner");
+        assert_eq!(cleaned_line.text(), "Inner");
     }
 
     #[test]
     fn test_span_and_line_prose_and_raw() {
         let span_prose = Span::from("''Hello... world--test''");
-        assert_eq!(span_prose.content(), "“Hello… world—test”");
+        assert_eq!(span_prose.text(), "“Hello… world—test”");
         assert_eq!(span_prose.content, "''Hello... world--test''");
         assert_eq!(
-            span_prose.without_prose().content(),
+            span_prose.without_prose().text(),
             "''Hello... world--test''"
         );
 
         let line_prose = Line::from("''Hello... world--test''");
-        assert_eq!(line_prose.content(), "“Hello… world—test”");
+        assert_eq!(line_prose.text(), "“Hello… world—test”");
     }
 
     #[test]
     fn test_from_iterator_and_extend() {
         // Collect from &str
         let l1: Line = vec!["Hello", ", ", "world!"].into_iter().collect();
-        assert_eq!(l1.content(), "Hello, world!");
+        assert_eq!(l1.text(), "Hello, world!");
         assert_eq!(l1.spans.len(), 3);
 
         // Collect from String
         let l2: Line = vec!["A".to_string(), "B".to_string()].into_iter().collect();
-        assert_eq!(l2.content(), "AB");
+        assert_eq!(l2.text(), "A B");
 
         // Collect from Span
         let spans = vec![Span::new("Span1"), Span::new("Span2")];
         let l3: Line = spans.iter().collect();
-        assert_eq!(l3.content(), "Span1Span2");
+        assert_eq!(l3.text(), "Span1 Span2");
 
         // Collect from Line and &Line
         let lines = vec![Line::from("Line1 "), Line::from("Line2")];
         let l4: Line = lines.iter().collect();
-        assert_eq!(l4.content(), "Line1 Line2");
+        assert_eq!(l4.text(), "Line1 Line2");
 
         // Extend with &Span, &Line, and &str
         let mut base = Line::from("Base: ");
         base.extend(&spans);
-        assert_eq!(base.content(), "Base: Span1Span2");
+        assert_eq!(base.text(), "Base: Span1 Span2");
         base.extend(&lines);
-        assert_eq!(base.content(), "Base: Span1Span2Line1 Line2");
+        assert_eq!(base.text(), "Base: Span1 Span2 Line1 Line2");
         base.extend([" - extra", " items"]);
-        assert_eq!(base.content(), "Base: Span1Span2Line1 Line2 - extra items");
+        assert_eq!(base.text(), "Base: Span1 Span2 Line1 Line2 - extra items");
     }
 
     #[test]
@@ -970,17 +1089,17 @@ mod tests {
         // Non-matching suffix does nothing
         let l6 = line.clone() - "foo";
         assert_eq!(l6.spans.len(), 2);
-        assert_eq!(l6.content(), "Hello world!");
+        assert_eq!(l6.text(), "Hello world!");
 
         // SubAssign
         line -= "!";
-        assert_eq!(line.content(), "Hello world");
+        assert_eq!(line.text(), "Hello world");
         line -= " world";
-        assert_eq!(line.content(), "Hello");
+        assert_eq!(line.text(), "Hello");
         assert_eq!(line.spans.len(), 1);
 
         // Span - &str
         let span_sub = Span::new("testing") - "ing";
-        assert_eq!(span_sub.content(), "test");
+        assert_eq!(span_sub.text(), "test");
     }
 }

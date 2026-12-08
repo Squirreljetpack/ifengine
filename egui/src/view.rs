@@ -4,14 +4,15 @@ use easy_ext::ext;
 use egui::{Color32, FontFamily, Response, RichText, Ui};
 use ifengine::{
     core::GameInner,
-    view::{Line, Modifier, Span, SpanVariant},
+    view::{Line, Modifier, ResolvedSpan, Span, SpanVariant},
 };
 
 #[ext(ElementExt)]
 impl Span {
     pub fn as_rich_text(&self) -> RichText {
         let is_link = matches!(self.variant, SpanVariant::Link) || self.active();
-        self.as_rich_text_with_link(is_link, &self.content())
+        let content = self.text();
+        self.as_rich_text_with_link(is_link, &content)
     }
 
     pub fn as_rich_text_with_link(&self, is_link: bool, content: &str) -> RichText {
@@ -122,11 +123,10 @@ impl Span {
     // color: ThemeColor
     // handle underline manually due to egui exaggerating line height offset
     // Link Variant or action-bearing span gets a cursor change
-    pub fn add(&self, ui: &mut Ui, sense: bool) -> Response {
+    pub fn add(&self, ui: &mut Ui, sense: bool, content: &str) -> Response {
         let is_link = matches!(self.variant, SpanVariant::Link) || self.active() || sense;
-        let content = self.content();
         let rich = self
-            .as_rich_text_with_link(is_link, &content)
+            .as_rich_text_with_link(is_link, content)
             .with_line_height(ui, 1.6);
         let needs_underline = self.modifiers.contains(Modifier::UNDERLINE);
 
@@ -231,19 +231,20 @@ impl RichText {
 #[ext(LineExt)]
 impl Line {
     pub fn ui(self, ui: &mut Ui, mut game: Option<&mut GameInner>) -> Response {
+        let resolved = self.resolve();
         ui.scope(|ui| {
             ui.spacing_mut().item_spacing = egui::vec2(0.0, 10.0);
 
             ui.horizontal_wrapped(|ui| {
-                for mut element in self.spans {
-                    if let Some(action) = element.action.take()
+                for ResolvedSpan { span, text } in resolved {
+                    if span.active()
                         && let Some(game) = game.as_mut()
                     {
-                        if element.add(ui, true).clicked() {
-                            let _ = game.handle_action(action);
+                        if span.add(ui, true, &text).clicked() {
+                            let _ = game.handle_action(span.action.clone());
                         };
                     } else {
-                        element.add(ui, false);
+                        span.add(ui, false, &text);
                     }
                 }
             })
@@ -252,20 +253,19 @@ impl Line {
     }
 
     pub fn ui_clicked(self, ui: &mut Ui, mut game: Option<&mut GameInner>) -> bool {
+        let resolved = self.resolve();
         let mut clicked = false;
         let ui_resp = ui
             .horizontal_wrapped(|ui| {
-                for mut element in self.spans {
-                    if let Some(action) = element.action.take()
+                for ResolvedSpan { span, text } in resolved {
+                    if span.active()
                         && let Some(game) = game.as_mut()
                     {
-                        if element.add(ui, true).clicked() {
-                            let _ = game.handle_action(action);
+                        if span.add(ui, true, &text).clicked() {
+                            let _ = game.handle_action(span.action.clone());
                         };
-                    } else {
-                        if element.add(ui, false).clicked() {
-                            clicked = true
-                        }
+                    } else if span.add(ui, false, &text).clicked() {
+                        clicked = true
                     }
                 }
             })

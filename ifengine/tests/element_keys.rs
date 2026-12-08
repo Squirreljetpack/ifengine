@@ -171,7 +171,7 @@ fn test_choice_and_element_ids() {
         "replacement paragraph must share the choice's key"
     );
     if let Object::Paragraph(line, _) = &updated_view.inner[4].object {
-        assert_eq!(line.content(), "Chose A");
+        assert_eq!(line.text(), "Chose A");
     } else {
         panic!("expected replacement Object::Paragraph");
     }
@@ -273,7 +273,7 @@ fn test_replace_macro() {
     assert_eq!(view3.inner.len(), 3);
     assert_eq!(view3.inner[0].id, Some(200));
     if let Object::Paragraph(line, _) = &view3.inner[0].object {
-        assert_eq!(line.content(), "The door is open.");
+        assert_eq!(line.text(), "The door is open.");
     } else {
         panic!("expected Object::Paragraph for door");
     }
@@ -286,7 +286,7 @@ fn test_replace_macro() {
     // Magic is now replaced with the block's evaluated result
     assert_eq!(view4.inner[1].id, Some(300));
     if let Object::Paragraph(line, _) = &view4.inner[1].object {
-        assert_eq!(line.content(), "Magic number is 4");
+        assert_eq!(line.text(), "Magic number is 4");
     } else {
         panic!("expected Object::Paragraph for magic");
     }
@@ -298,7 +298,7 @@ fn test_replace_macro() {
 
     assert_eq!(view5.inner[2].id, Some(400));
     if let Object::Paragraph(line, _) = &view5.inner[2].object {
-        assert_eq!(line.content(), "You moved forward.");
+        assert_eq!(line.text(), "You moved forward.");
     } else {
         panic!("expected Object::Paragraph for key 400");
     }
@@ -348,7 +348,7 @@ fn test_variable_interpolation_macros() {
 
     // 1: p! with interpolation
     if let Object::Paragraph(line, _) = &view.inner[1].object {
-        assert_eq!(line.content(), "Hello Sen, you have 100 gold.");
+        assert_eq!(line.text(), "Hello Sen, you have 100 gold.");
         assert_eq!(line.spans.len(), 1);
     } else {
         panic!("expected Paragraph for index 1");
@@ -356,38 +356,38 @@ fn test_variable_interpolation_macros() {
 
     // 2 & 3: ps! with interpolation
     if let Object::Paragraph(line, _) = &view.inner[2].object {
-        assert!(line.content().contains("42"));
+        assert!(line.text().contains("42"));
     } else {
         panic!("expected Paragraph for index 2");
     }
     if let Object::Paragraph(line, _) = &view.inner[3].object {
-        assert!(line.content().contains("Sen"));
+        assert!(line.text().contains("Sen"));
     } else {
         panic!("expected Paragraph for index 3");
     }
 
     // 4: p! with interpolation
     if let Object::Paragraph(line, _) = &view.inner[4].object {
-        assert!(line.content().contains("100"));
+        assert!(line.text().contains("100"));
     } else {
         panic!("expected Paragraph for index 4");
     }
 
     // 5 & 6: ps! with interpolation
     if let Object::Paragraph(line, _) = &view.inner[5].object {
-        assert!(line.content().contains("100"));
+        assert!(line.text().contains("100"));
     } else {
         panic!("expected Paragraph for index 5");
     }
     if let Object::Paragraph(line, _) = &view.inner[6].object {
-        assert!(line.content().contains("42"));
+        assert!(line.text().contains("42"));
     } else {
         panic!("expected Paragraph for index 6");
     }
 
     // 7: p!(l!("Line with {name} and score {score}"))
     if let Object::Paragraph(line, _) = &view.inner[7].object {
-        assert_eq!(line.content(), "Line with Sen and score 42");
+        assert_eq!(line.text(), "Line with Sen and score 42");
         assert_eq!(
             line.spans.iter().filter(|s| !s.content.is_empty()).count(),
             1
@@ -410,26 +410,26 @@ fn test_variable_interpolation_macros() {
 
     // 9 & 10: non-copy string borrowing
     if let Object::Paragraph(line, _) = &view.inner[9].object {
-        assert!(line.content().contains("Unmoved"));
+        assert!(line.text().contains("Unmoved"));
     } else {
         panic!("expected Paragraph for index 9");
     }
     if let Object::Paragraph(line, _) = &view.inner[10].object {
-        assert!(line.content().contains("Unmoved"));
+        assert!(line.text().contains("Unmoved"));
     } else {
         panic!("expected Paragraph for index 10");
     }
 
     // 11: paragraph! with interpolation (key 500)
     if let Object::Paragraph(line, _) = &view.inner[11].object {
-        assert!(line.content().contains("Sen"));
+        assert!(line.text().contains("Sen"));
     } else {
         panic!("expected Paragraph for index 11");
     }
 
     // 12: paragraph! with interpolation (key 600)
     if let Object::Paragraph(line, _) = &view.inner[12].object {
-        assert!(line.content().contains("Sen"));
+        assert!(line.text().contains("Sen"));
     } else {
         panic!("expected Paragraph for index 12");
     }
@@ -831,7 +831,7 @@ fn test_get_set_page(_: &mut ()) {
 
     // Multiple spans come from a single `Into<Line>` expression:
     let span_multi = get!("door_open", l!("Part A", ", ", "Part B"));
-    assert_eq!(span_multi.content(), "Part A, Part B");
+    assert_eq!(span_multi.text(), "Part A, Part B");
 
     // String interpolation in get!
     let player_level = 5;
@@ -1443,7 +1443,7 @@ fn test_trait_based_keys_page(_: &mut ()) {
     );
 
     let line_with_key = l!(("line_key"), "line");
-    assert_eq!(line_with_key.content(), "line");
+    assert_eq!(line_with_key.text(), "line");
 
     p!("Trait-based keys tested successfully");
 }

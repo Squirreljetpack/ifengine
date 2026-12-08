@@ -152,7 +152,7 @@ mod tests {
 
         let has_replacement = updated_sub_view.inner.iter().any(|obj| {
             if let Object::Paragraph(line, _) = &obj.object {
-                line.content().contains("barometric pressure is 982 hPa")
+                line.text().contains("barometric pressure is 982 hPa")
             } else {
                 false
             }
@@ -174,7 +174,7 @@ mod tests {
         let mut replace_link_action = None;
         for obj in &view.inner {
             if let Object::Paragraph(line, _) = &obj.object {
-                if line.content().contains("wanted criminal") {
+                if line.text().contains("wanted criminal") {
                     for span in &line.spans {
                         if span.content.contains("wanted criminal") {
                             replace_link_action = span.action.clone().take();
@@ -192,8 +192,8 @@ mod tests {
         let has_treasure_hunter = view.inner.iter().any(|obj| match &obj.object {
             Object::Choice(choices) => choices
                 .iter()
-                .any(|(_, l)| l.content().contains("treasure hunter")),
-            Object::Paragraph(l, _) => l.content().contains("treasure hunter"),
+                .any(|(_, l)| l.text().contains("treasure hunter")),
+            Object::Paragraph(l, _) => l.text().contains("treasure hunter"),
             _ => false,
         });
         assert!(
@@ -211,7 +211,7 @@ mod tests {
         // Verify link was replaced with cover story paragraph
         let has_obviously = view2.inner.iter().any(|obj| {
             if let Object::Paragraph(line, _) = &obj.object {
-                line.content().contains("cover story")
+                line.text().contains("cover story")
             } else {
                 false
             }
@@ -226,7 +226,7 @@ mod tests {
                 if let Object::Choice(choices) = &stamped.object {
                     if choices
                         .iter()
-                        .any(|(_, l)| l.content().contains("treasure hunter"))
+                        .any(|(_, l)| l.text().contains("treasure hunter"))
                     {
                         Some((stamped.id.unwrap(), choices.clone()))
                     } else {
@@ -262,7 +262,7 @@ mod tests {
         // Verify job is displayed after the choice
         let has_job_display = view3.inner.iter().any(|obj| {
             if let Object::Paragraph(line, _) = &obj.object {
-                line.content().contains("Job: treasure hunter")
+                line.text().contains("Job: treasure hunter")
             } else {
                 false
             }
@@ -296,7 +296,7 @@ mod tests {
             .iter()
             .find(|obj| {
                 if let Object::Choice(choices) = &obj.object {
-                    choices.iter().any(|(_, l)| l.content() == "C")
+                    choices.iter().any(|(_, l)| l.text() == "C")
                 } else {
                     false
                 }
@@ -309,7 +309,7 @@ mod tests {
         };
         let c_index = choices
             .iter()
-            .position(|(_, l)| l.content() == "C")
+            .position(|(_, l)| l.text() == "C")
             .expect("index of C");
 
         // Select Choice C
@@ -382,7 +382,7 @@ mod tests {
             .iter()
             .find(|obj| {
                 if let Object::Choice(choices) = &obj.object {
-                    choices.iter().any(|(_, l)| l.content() == "C")
+                    choices.iter().any(|(_, l)| l.text() == "C")
                 } else {
                     false
                 }
@@ -395,7 +395,7 @@ mod tests {
         };
         let reopen_c_index = reopen_choices
             .iter()
-            .position(|(_, l)| l.content() == "C")
+            .position(|(_, l)| l.text() == "C")
             .expect("index of C");
 
         game.inner
@@ -510,7 +510,7 @@ mod tests {
         let Object::Paragraph(p, _) = &sunny_view.inner[0].object else {
             panic!("first object in sunny_day must be Paragraph");
         };
-        assert_eq!(p.content(), weather);
+        assert_eq!(p.text(), weather);
     }
 
     #[cfg(feature = "serde")]

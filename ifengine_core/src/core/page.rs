@@ -106,7 +106,8 @@ impl PageHandle {
             .is_some_and(|f| std::ptr::fn_addr_eq(*f, target))
     }
 
-    /// Returns the wrapped page function when this handle was created for context `C`.
+    /// Returns the wrapped page function when this handle was created for context `C`,
+    /// and `None` for a handle created under another context type.
     pub fn as_page<C: GameContext>(&self) -> Option<Page<C>> {
         self.widget.as_any().downcast_ref::<Page<C>>().copied()
     }

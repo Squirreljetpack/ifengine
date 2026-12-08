@@ -53,7 +53,7 @@ fn test_mchoice_eval_paragraphs_and_order() {
     let Object::Paragraph(p0, _) = &view2.inner[0].object else {
         panic!("expected Object::Paragraph for arm 0");
     };
-    assert!(p0.content().contains("blacksmith"));
+    assert!(p0.text().contains("blacksmith"));
     assert!(game.context.asked_key);
 
     let Object::Choice(choices2) = &view2.inner[1].object else {
@@ -88,11 +88,11 @@ fn test_mchoice_eval_paragraphs_and_order() {
     let Object::Paragraph(p_arm1, _) = &view4.inner[1].object else {
         panic!("expected arm 1 paragraph");
     };
-    assert!(p_arm1.content().contains("coins"));
+    assert!(p_arm1.text().contains("coins"));
     assert_eq!(game.context.coins, 5);
 
     let Object::Paragraph(p_all, _) = &view4.inner[2].object else {
         panic!("expected completed.all paragraph");
     };
-    assert!(p_all.content().contains("exhausted"));
+    assert!(p_all.text().contains("exhausted"));
 }

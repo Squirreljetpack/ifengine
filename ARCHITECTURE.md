@@ -38,16 +38,16 @@ graph TD
 
 | Crate | Responsibility |
 | :--- | :--- |
-| [`ifengine_core`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_core) | Foundation crate containing pure engine data models, history stacks, the [`Game`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_core/src/core/game.rs) object, [`PageState`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_core/src/core/page_state.rs), [`View`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_core/src/view/mod.rs) tree, simulation runner, and declarative navigation macros. Has zero dependencies on proc-macros. |
-| [`ifengine_macros`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_macros) | Procedural macro library implementing `#[ifview]`, element builders (`s!`, `l!`), choice constructs (`choice!`, `mchoice!`, `dchoice!`, `alts!`), and state operations (`get!`, `set!`, `click!`, `paragraph!`). Directly depends on `ifengine_core` to resolve documentation links and type bindings without cycles. |
-| [`ifengine`](file:///Users/absinthe/gh/OWN/ifengine/ifengine) | Facade crate. Re-exports core types (`Game`, `Action`, `View`, `GameError`, `SimEnd`), the page attribute `#[ifview]`, and groups all interactive macros and elements under [`ifengine::elements`](file:///Users/absinthe/gh/OWN/ifengine/ifengine/src/elements/mod.rs). |
-| [`ifengine_egui`](file:///Users/absinthe/gh/OWN/ifengine/egui) | Frontend application using [egui](https://github.com/emilk/egui) that renders `View` objects into immediate-mode GUI components and visualizes story simulation graphs. |
+| [`ifengine_core`](ifengine_core) | Foundation crate containing pure engine data models, history stacks, the [`Game`](ifengine_core/src/core/game.rs) object, [`PageState`](ifengine_core/src/core/page_state.rs), [`View`](ifengine_core/src/view/mod.rs) tree, simulation runner, and declarative navigation macros. Has zero dependencies on proc-macros. |
+| [`ifengine_macros`](ifengine_macros) | Procedural macro library implementing `#[ifview]`, element builders (`s!`, `l!`), choice constructs (`choice!`, `mchoice!`, `dchoice!`, `alts!`), and state operations (`get!`, `set!`, `click!`, `paragraph!`). Directly depends on `ifengine_core` to resolve documentation links and type bindings without cycles. |
+| [`ifengine`](ifengine) | Facade crate. Re-exports core types (`Game`, `Action`, `View`, `GameError`, `SimEnd`), the page attribute `#[ifview]`, and groups all interactive macros and elements under [`ifengine::elements`](ifengine/src/lib.rs). |
+| [`ifengine_egui`](egui) | Frontend application using [egui](https://github.com/emilk/egui) that renders `View` objects into immediate-mode GUI components and visualizes story simulation graphs. |
 
 ---
 
 ## 2. Core Execution Model & Lifecycle
 
-`ifengine` treats pages as functions executed in an immediate-mode loop. When the active page is evaluated, it yields a [`Response`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_core/src/core/page.rs). If the response is a navigation transition, the engine updates its internal page stack and continues evaluation until a [`Response::View`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_core/src/view/mod.rs) is produced.
+`ifengine` treats pages as functions executed in an immediate-mode loop. When the active page is evaluated, it yields a [`Response`](ifengine_core/src/core/page.rs). If the response is a navigation transition, the engine updates its internal page stack and continues evaluation until a [`Response::View`](ifengine_core/src/core/page.rs) is produced.
 
 ```mermaid
 sequenceDiagram
@@ -92,7 +92,7 @@ sequenceDiagram
 
 ## 3. View Tree & Object Hierarchy
 
-A [`View`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_core/src/view/mod.rs) is an immutable representation of the UI to be presented on screen for a single interaction turn.
+A [`View`](ifengine_core/src/view/mod.rs) is an immutable representation of the UI to be presented on screen for a single interaction turn.
 
 ```mermaid
 classDiagram
@@ -119,16 +119,17 @@ classDiagram
         Embed(View, RenderData)
     }
     class Line {
-        +id: Option~PageKey~
         +spans: Vec~Span~
         +classes: Vec~String~
+        +join_with_spaces: bool
     }
     class Span {
         +id: Option~PageKey~
         +content: String
-        +action: Option~Action~
+        +action: Actions
         +variant: SpanVariant
-        +flags: SpanFlags
+        +modifiers: Modifier
+        +prose: bool
         +classes: Vec~String~
         +style: HashMap~String, String~
     }
@@ -137,6 +138,7 @@ classDiagram
         None
         SetBit(PageKey, u8)
         Set(PageKey, u64)
+        SetDirty(PageKey, u64)
         Inc(PageKey)
         Reset(PageKey)
         Next(PageHandle)
@@ -154,11 +156,19 @@ classDiagram
 
 ### Inherent Attributes on Spans and Lines
 
-Every `Span` and `Line` can carry:
+A `Span` carries:
 - **`id: Option<PageKey>`**: A stable 64-bit key generated deterministically at call sites via `s!` and `l!`.
 - **`classes: Vec<String>`**: CSS-like class identifiers set via `.cls("name")` or `.classes(["a", "b"])`.
 - **`style: HashMap<String, String>`**: Inline style properties (e.g. `color`, `font-size`) set via `.style("color", "#ff0000")`.
-- **`action: Option<Action>`**: The state mutation or navigation event to fire when activated by the player.
+- **`action: Actions`**: The state mutations or navigation event to fire when the player activates the span.
+- **`variant: SpanVariant`**: The style preset (`Link`, `Muted`, `Secondary`).
+- **`prose: bool`**: Whether the text passes through [`default_prose`](ifengine_core/src/utils/prose.rs), which sets curly quotes, em dashes and ellipses. Enabled by default, cleared by `without_prose`.
+
+A `Line` carries:
+- **`classes: Vec<String>`**: Class identifiers extended onto every span in the line.
+- **`join_with_spaces: bool`**: Whether [`Line::resolve`](ifengine_core/src/view/line.rs) inserts a space between spans that would otherwise run together. Cleared by [`Line::trim`](ifengine_core/src/view/line.rs), which also trims the line's edges.
+
+[`Line::resolve`](ifengine_core/src/view/line.rs) applies prose typesetting and inter-span spacing in one pass, pairing each span with its final text; [`Line::text`](ifengine_core/src/view/line.rs) concatenates that text.
 
 ---
 
@@ -228,17 +238,17 @@ All macros expand into standard Rust code interacting with `__ifengine_page_stat
 
 | Module | Contents |
 | :--- | :--- |
-| [`view.rs`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_macros/src/view.rs) | `#[ifview]` attribute (wraps user `fn(&mut C)` into `fn(&mut Game<C>) -> Response`), `img!`, `h!`, `hr!`, `paragraphs!`, `EMBED!`, `YIELD!`, `extend!`. |
-| [`elements.rs`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_macros/src/elements.rs) | Basic element constructors: `s!`, `l!`, `link!`, `tun!`, `back!`, `alts!`, `click!`. Automatically attach call-site keys via `__ifengine_page_state.auto_key()`. |
-| [`choices.rs`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_macros/src/choices.rs) | Interactive branching DSL: `choice!`, `mchoice!`, `dynamic_choice!`, `dchoice!`, `paragraph!`, and in-place `replace!`. |
-| [`state.rs`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_macros/src/state.rs) | Direct key read/write/mask operations (`get!`, `set!`, `read_key_mask!`), one-shot blocks (`once!`), and tag management (`tag!`, `untag!`). |
-| [`nodes.rs`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_macros/src/nodes.rs) | Common syn parsing AST nodes (`MaybeKey`, `LineArgs`, `ParagraphArgs`, `KeyExpr`, `ExprAndOptional`) and the `::` class/render-data trailer parser. |
+| [`view.rs`](ifengine_macros/src/view.rs) | `#[ifview]` attribute (wraps user `fn(&mut C)` into `fn(&mut Game<C>) -> Response`), `img!`, `h!`, `hr!`, `paragraphs!`, `EMBED!`, `YIELD!`, `extend!`. |
+| [`elements.rs`](ifengine_macros/src/elements.rs) | Basic element constructors: `s!`, `l!`, `link!`, `tun!`, `back!`, `alts!`, `click!`. Automatically attach call-site keys via `__ifengine_page_state.auto_key()`. |
+| [`choices.rs`](ifengine_macros/src/choices.rs) | Interactive branching DSL: `choice!`, `mchoice!`, `dynamic_choice!`, `dchoice!`, `paragraph!`, and in-place `replace!`. |
+| [`state.rs`](ifengine_macros/src/state.rs) | Direct key read/write/mask operations (`get!`, `set!`, `read_key_mask!`), one-shot blocks (`once!`), and tag management (`tag!`, `untag!`). |
+| [`nodes.rs`](ifengine_macros/src/nodes.rs) | Common syn parsing AST nodes (`MaybeKey`, `LineArgs`, `ParagraphArgs`, `KeyExpr`, `ExprAndOptional`) and the `::` class/render-data trailer parser. |
 
 ---
 
 ## 7. Simulation & Static Story Analysis
 
-`ifengine_core` includes a full-state simulation engine in [`run/sim.rs`](file:///Users/absinthe/gh/OWN/ifengine/ifengine_core/src/run/sim.rs). Authors can test all possible play-through paths without rendering a UI:
+`ifengine_core` includes a full-state simulation engine in [`run/sim.rs`](ifengine_core/src/run/sim.rs). Authors can test all possible play-through paths without rendering a UI:
 
 ```mermaid
 flowchart TD
@@ -264,7 +274,7 @@ flowchart TD
 - **Dead-end & End State Detection**: Identifies terminal states (`SimEnd::TunnelExit`, `SimEnd::Custom`, errors).
 - **Reachability & Min-Depth Calculation**: Measures shortest path depths to each story passage.
 - **Cycle Bounding via Tunnels**: Grouping subroutines into tunnels guarantees termination while exploring non-trivial loops.
-- **Graph Generation**: [`ifengine_egui`](file:///Users/absinthe/gh/OWN/ifengine/egui) converts `Simulation` runs into visual node graphs via `egui-snarl`.
+- **Graph Generation**: [`ifengine_egui`](egui) converts `Simulation` runs into visual node graphs via `egui-snarl`.
 
 ---
 

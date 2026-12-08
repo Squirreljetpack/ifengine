@@ -158,10 +158,7 @@ fn test_double_bracket_is_literal() {
         panic!("expected a paragraph");
     };
 
-    assert_eq!(
-        line.content(),
-        "Send [brackets] literally, click link instead"
-    );
+    assert_eq!(line.text(), "Send [brackets] literally, click link instead");
     let link = line
         .spans
         .iter()

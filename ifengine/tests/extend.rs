@@ -26,7 +26,7 @@ fn test_paragraph_extend() {
     assert_eq!(view.inner.len(), 1);
     if let Object::Paragraph(line, _) = &view.inner[0].object {
         assert_eq!(
-            line.content(),
+            line.text(),
             "Hello, Adventurer! Welcome to the dungeon. (HP: 75/100) Good luck!"
         );
     } else {
@@ -47,7 +47,7 @@ fn test_text_extend() {
 
     assert_eq!(view.inner.len(), 1);
     if let Object::Paragraph(line, _) = &view.inner[0].object {
-        assert_eq!(line.content(), "Initial text line");
+        assert_eq!(line.text(), "Initial text line");
         assert_eq!(line.spans.len(), 3);
     } else {
         panic!("expected Object::Paragraph");
@@ -76,23 +76,23 @@ fn test_choice_extend() {
     if let Object::Choice(choices) = &view.inner[0].object {
         assert_eq!(choices.len(), 8);
         assert_eq!(choices[0].0, 0);
-        assert_eq!(choices[0].1.content(), "Option 0");
+        assert_eq!(choices[0].1.text(), "Option 0");
         assert_eq!(choices[1].0, 1);
-        assert_eq!(choices[1].1.content(), "Option 1");
+        assert_eq!(choices[1].1.text(), "Option 1");
         assert_eq!(choices[2].0, 2);
-        assert_eq!(choices[2].1.content(), "Option 2");
+        assert_eq!(choices[2].1.text(), "Option 2");
         assert_eq!(choices[3].0, 3);
-        assert_eq!(choices[3].1.content(), "Option 3");
+        assert_eq!(choices[3].1.text(), "Option 3");
         // Auto-incremented from 3: 4 and 5
         assert_eq!(choices[4].0, 4);
-        assert_eq!(choices[4].1.content(), "Option 4");
+        assert_eq!(choices[4].1.text(), "Option 4");
         assert_eq!(choices[5].0, 5);
-        assert_eq!(choices[5].1.content(), "Option 5");
+        assert_eq!(choices[5].1.text(), "Option 5");
         // Explicit 10, then auto-incremented to 11
         assert_eq!(choices[6].0, 10);
-        assert_eq!(choices[6].1.content(), "Option 10");
+        assert_eq!(choices[6].1.text(), "Option 10");
         assert_eq!(choices[7].0, 11);
-        assert_eq!(choices[7].1.content(), "Option 11");
+        assert_eq!(choices[7].1.text(), "Option 11");
     } else {
         panic!("expected Object::Choice");
     }
@@ -141,7 +141,7 @@ fn test_shape_mismatch_does_nothing() {
 
     assert_eq!(view.inner.len(), 1);
     if let Object::Paragraph(line, _) = &view.inner[0].object {
-        assert_eq!(line.content(), "Just a paragraph");
+        assert_eq!(line.text(), "Just a paragraph");
         assert_eq!(line.spans.len(), 1);
     } else {
         panic!("expected Object::Paragraph");

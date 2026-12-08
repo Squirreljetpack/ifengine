@@ -39,6 +39,15 @@ pub mod elements {
     //! - Values are borrowed (`&expr`).
     //! - `{{` and `}}` can be used to emit literal braces.
     //!
+    //! ## Note: Span Spacing
+    //!
+    //! Adjacent spans in a [`Line`](crate::view::Line) are divided by a single space
+    //! unless either side already carries whitespace or punctuation. A line of
+    //! `s!("Go")` and `s!("home.")` renders as `Go home.`. [`Line::trim`](crate::view::Line::trim)
+    //! trims the line's edges and disables this spacing for lines that place their own.
+    //! [`Line::resolve`](crate::view::Line::resolve) applies the pass; [`Line::text`](crate::view::Line::text)
+    //! returns the concatenated result.
+    //!
     //! # Quick Reference / Cheat Sheet
     //!
     //! | Macro / Element | Syntax Example | Description |
@@ -68,7 +77,7 @@ pub mod elements {
     //! | [`x!`](extend) | `extend!("more text")` or `extend!(Choice, "new choice")` | Extends the previous object in the view (Paragraph, Choice, Embed). |
     //! | [`get!`](get) | `get!("key")` or `get!("key", "when_none" => "when_some")` | Reads state value, or evaluates a conditional `Line` based on key presence. |
     //! | [`v!`](v) | `v!("key")` or `v!(my_page)` | Reports key presence, or whether a page has been visited. |
-    //! | [`once!`](once) | `once! { ... }` or `once!(3: { ... })` | Executes a block once (or up to `n` times); `0:` means only on a fresh page render. |
+    //! | [`once!`](once) | `once! { ... }` or `once!(3: { ... })` | Executes a block once (or up to `n` times); `0:` runs it once per page entry. |
     //! | [`set!`](set) | `set!("key")` or `set!("key", val)` | Sets state key to 0 or a specified value. |
     //! | [`read_key_mask!`](read_key_mask) | `read_key_mask!(KEY_ID)` | Unpacks a `u64` state value into a boolean bitmask array. |
     //! | [`reset_key!`](reset_key) | `reset_key!(KEY_ID)` | Remove a entry from state. |

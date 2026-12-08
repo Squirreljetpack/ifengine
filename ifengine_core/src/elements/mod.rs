@@ -116,7 +116,7 @@ impl ChoiceVariant {
 }
 
 /// Interaction data returned by paragraph-style element macros such as
-/// [`paragraph!`](crate::elements::paragraph).
+/// `paragraph!`.
 ///
 /// `clicked` holds the target of the link clicked during the current render, `bits` is the
 /// raw value stored under the element's key (a bitmask indexed by the position of each

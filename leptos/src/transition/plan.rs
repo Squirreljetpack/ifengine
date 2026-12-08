@@ -573,6 +573,7 @@ mod tests {
         Line {
             spans,
             classes: classes.iter().map(|c| c.to_string()).collect(),
+            ..Default::default()
         }
     }
 

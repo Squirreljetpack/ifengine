@@ -23,9 +23,9 @@ impl<'a> Interactable<'a> {
                 .iter()
                 .find_map(|(i, x)| if i == idx { Some(x) } else { None })
                 .unwrap()
-                .content()
+                .text()
                 .into(),
-            Interactable::Span(_, s) => s.content(),
+            Interactable::Span(_, s) => s.text(),
         }
     }
 }

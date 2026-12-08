@@ -1,93 +1,26 @@
-use std::sync::atomic::{AtomicPtr, Ordering};
-
-pub type ProseFn = fn(&str) -> String;
-
-/// Helper to convert a string slice or reference to &str without #[must_use] warnings.
+/// Helper to convert a string slice or reference to &str without `#[must_use]` warnings.
 #[inline(always)]
 pub fn as_str(s: &str) -> &str {
     s
 }
 
-static PROSE_FN: AtomicPtr<()> = AtomicPtr::new(default_prose as fn(&str) -> String as *mut ());
-
-/// Sets the global prose transformation function pointer.
-///
-/// By default, this points to [`default_prose`].
-pub fn set_prose_fn(f: ProseFn) {
-    PROSE_FN.store(f as *mut (), Ordering::Relaxed);
+pub(crate) fn is_attaching_punctuation(c: char) -> bool {
+    matches!(
+        c,
+        ',' | '.' | ';' | ':' | '!' | '?' | ')' | ']' | '}' | '%' | '\'' | '”' | '’' | '»' | '›' | '…'
+    )
 }
 
-/// Resets the global prose transformation function pointer to [`default_prose`].
-pub fn reset_prose_fn() {
-    set_prose_fn(default_prose);
-}
-
-/// Transforms input text using the active global prose function pointer.
-pub fn prose(text: &str) -> String {
-    let ptr = PROSE_FN.load(Ordering::Relaxed);
-    let f: ProseFn = unsafe { std::mem::transmute(ptr) };
-    f(text)
-}
-
-/// Default prose processor:
-/// - Replaces '' with "
-/// - Converts straight quotes to curly quotes
-/// - Converts -- to em-dash (—)
-/// - Converts ... to ellipsis (…)
-pub fn default_prose(text: &str) -> String {
-    let mut result = text.to_string();
-
-    result = result.replace("''", "\"");
-
-    result = result.replace("--", "—");
-
-    result = result.replace("...", "…");
-
-    // Double quotes
-    let mut final_text = String::with_capacity(result.len());
-    let mut in_double = false;
-    let mut escape = false;
-
-    for c in result.chars() {
-        if escape {
-            match c {
-                '"' | '\'' | '\\' => final_text.push(c),
-                _ => {
-                    final_text.push('\\');
-                    final_text.push(c);
-                }
-            }
-            escape = false;
-            continue;
-        }
-
-        match c {
-            '\\' => escape = true,
-            '"' => {
-                if in_double {
-                    final_text.push('”');
-                } else {
-                    final_text.push('“');
-                }
-                in_double = !in_double;
-            }
-            '\'' => final_text.push('’'),
-            _ => final_text.push(c),
-        }
-    }
-
-    if escape {
-        final_text.push('\\');
-    }
-
-    final_text
+pub(crate) fn is_opening_punctuation(c: char) -> bool {
+    matches!(c, '(' | '[' | '{' | '“' | '‘' | '«' | '‹')
 }
 
 /// Characters which frame a run of text without being part of it, such as the
 /// period in `go home.` or the parentheses in `(optional)`.
 ///
-/// Renderers use this to keep link styling off the punctuation that hugs a span.
-/// Unlike [`is_attaching_punctuation`], `%` and the dashes stay in the text.
+/// [`split_frame`] uses this to peel the surrounding punctuation off a span's
+/// content, so renderers can keep link styling inside the frame. Unlike the
+/// punctuation that binds spans together, `%` and dashes stay part of the text.
 pub fn is_frame_punctuation(c: char) -> bool {
     c.is_whitespace()
         || matches!(
@@ -115,6 +48,11 @@ pub fn is_frame_punctuation(c: char) -> bool {
         )
 }
 
+/// Splits `s` into the frame punctuation before and after its core text.
+///
+/// Returns `(head, core, tail)`, where `head` and `tail` hold only characters
+/// matching [`is_frame_punctuation`]. Input made up entirely of framing returns
+/// `("", s, "")`.
 pub fn split_frame(s: &str) -> (&str, &str, &str) {
     let rest = s.trim_start_matches(is_frame_punctuation);
     let core = rest.trim_end_matches(is_frame_punctuation);
@@ -216,43 +154,6 @@ where
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn test_default_prose_typography() {
-        assert_eq!(default_prose("Hello... world--test"), "Hello… world—test");
-        assert_eq!(default_prose("\"Double quotes\""), "“Double quotes”");
-        assert_eq!(default_prose("It's fine"), "It’s fine");
-    }
-
-    #[test]
-    fn test_default_prose_double_single_quotes() {
-        assert_eq!(default_prose("She said, ''Hello!''"), "She said, “Hello!”");
-        assert_eq!(
-            default_prose("''Don't go,'' she warned."),
-            "“Don’t go,” she warned."
-        );
-    }
-
-    #[test]
-    fn test_set_and_reset_prose_fn() {
-        assert_eq!(prose("test--value"), "test—value");
-
-        fn custom_hook(text: &str) -> String {
-            if text == "__custom_hook_probe__" {
-                "custom_hook_result".to_string()
-            } else {
-                default_prose(text)
-            }
-        }
-
-        set_prose_fn(custom_hook);
-        assert_eq!(prose("__custom_hook_probe__"), "custom_hook_result");
-        assert_eq!(prose("test--value"), "test—value");
-
-        reset_prose_fn();
-        assert_eq!(prose("__custom_hook_probe__"), "__custom_hook_probe__");
-        assert_eq!(prose("test--value"), "test—value");
-    }
 
     #[test]
     fn test_split_braced_and_skip_empty() {

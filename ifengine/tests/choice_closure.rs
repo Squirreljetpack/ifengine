@@ -39,7 +39,7 @@ fn test_choice_closure_keep() {
         panic!("expected Object::Choice");
     };
     assert_eq!(choices.len(), 4);
-    assert_eq!(choices[0].1.content(), "Keep choice");
+    assert_eq!(choices[0].1.text(), "Keep choice");
 
     // Select choice 0: Keep choice
     game.inner.handle_choice(choice_key, 0);
@@ -48,7 +48,7 @@ fn test_choice_closure_keep() {
     let Object::Paragraph(line, _) = &view2.inner[0].object else {
         panic!("expected Object::Paragraph");
     };
-    assert_eq!(line.content(), "Keep choice");
+    assert_eq!(line.text(), "Keep choice");
     assert!(game.context.flag);
 }
 
@@ -64,7 +64,7 @@ fn test_choice_closure_extend_add() {
     let Object::Paragraph(line, _) = &view2.inner[0].object else {
         panic!("expected Object::Paragraph");
     };
-    assert_eq!(line.content(), "Extend choice with + — now extended!");
+    assert_eq!(line.text(), "Extend choice with + — now extended!");
 }
 
 #[test]
@@ -79,7 +79,7 @@ fn test_choice_closure_extend_add_assign() {
     let Object::Paragraph(line, _) = &view2.inner[0].object else {
         panic!("expected Object::Paragraph");
     };
-    assert_eq!(line.content(), "Extend choice with += — with add assign!");
+    assert_eq!(line.text(), "Extend choice with += — with add assign!");
 }
 
 #[test]
@@ -94,7 +94,7 @@ fn test_choice_closure_non_closure_unchanged() {
     let Object::Paragraph(line, _) = &view2.inner[0].object else {
         panic!("expected Object::Paragraph");
     };
-    assert_eq!(line.content(), "Replaced completely");
+    assert_eq!(line.text(), "Replaced completely");
     assert_eq!(game.context.value, "changed");
 }
 
@@ -117,7 +117,7 @@ fn test_choice_closure_multi_lhs() {
     let Object::Paragraph(line, _) = &view2.inner[0].object else {
         panic!("expected Object::Paragraph");
     };
-    assert_eq!(line.content(), "South path taken");
+    assert_eq!(line.text(), "South path taken");
 }
 
 #[ifengine::ifview]
@@ -150,7 +150,7 @@ fn test_choice_static_omitted_arrow_and_cleaned() {
     let Object::Paragraph(line, _) = &view2.inner[0].object else {
         panic!("expected Object::Paragraph");
     };
-    assert_eq!(line.content(), "Styled static choice");
+    assert_eq!(line.text(), "Styled static choice");
     assert!(line.spans[0].classes.is_empty(), "classes should be stripped by clean()");
     assert!(line.classes.is_empty());
 }
@@ -181,7 +181,7 @@ fn test_choice_closure_cleans_input_line() {
     let Object::Paragraph(line, _) = &view2.inner[0].object else {
         panic!("expected Object::Paragraph");
     };
-    assert_eq!(line.content(), "Styled choice — processed");
+    assert_eq!(line.text(), "Styled choice — processed");
 }
 
 #[ifengine::ifview]
@@ -200,7 +200,7 @@ fn test_replace_closure_and_non_closure() {
 
     // 1. Initial render for chest (key 100)
     let action_100 = if let Object::Paragraph(line, _) = &view.inner[0].object {
-        assert_eq!(line.content(), "The iron chest is locked tight.");
+        assert_eq!(line.text(), "The iron chest is locked tight.");
         line.spans[1].action.clone()
     } else {
         panic!("expected Object::Paragraph for chest");
@@ -211,7 +211,7 @@ fn test_replace_closure_and_non_closure() {
     let view2 = game.view().expect("view should succeed");
     if let Object::Paragraph(line, _) = &view2.inner[0].object {
         assert_eq!(
-            line.content(),
+            line.text(),
             "The iron chest is locked tight. You broke the latch open!"
         );
         assert!(game.context.flag);
@@ -228,7 +228,7 @@ fn test_replace_closure_and_non_closure() {
     game.handle_action(action_200).expect("action should succeed");
     let view3 = game.view().expect("view should succeed");
     if let Object::Paragraph(line, _) = &view3.inner[1].object {
-        assert_eq!(line.content(), "The wooden door is wide open.");
+        assert_eq!(line.text(), "The wooden door is wide open.");
     } else {
         panic!("expected Object::Paragraph for door");
     }

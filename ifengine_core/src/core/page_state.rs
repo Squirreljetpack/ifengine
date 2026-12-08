@@ -260,8 +260,8 @@ impl<'a> PageState<'a> {
         response
     }
 
-    /// Returns `true` if this is the first time the page is being rendered (i.e. fresh load),
-    /// or `false` if re-rendering following a user interaction on the page.
+    /// Returns `true` on the first render of a page entry, and `false` when the page
+    /// re-renders after an interaction that stays on the page.
     pub fn fresh(&self) -> bool {
         self.fresh
     }

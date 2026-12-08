@@ -62,9 +62,9 @@ pub fn LineView(
     };
 
     let parent = parent_id.unwrap_or(0);
-    let mut spans = line.spans.clone();
+    let mut line = line;
     if AUTO_SPAN_TRANSITIONS {
-        assign_auto_keys(&mut spans, parent);
+        assign_auto_keys(&mut line.spans, parent);
     }
 
     // The line's own tokens pace its entrance only; once it is on screen, rewritten
@@ -72,22 +72,24 @@ pub fn LineView(
     let line_cfg = (entering && config.has_transition()).then(|| config.clone());
     let line_classes = line.classes.clone();
     let inherited_classes = entering.then(|| line_classes.clone());
-    let rendered_spans = spans
-        .into_iter()
-        .filter(|s| !s.content.is_empty() || s.active())
-        .map(|span| {
-            view! {
-                <SpanView
-                    span=span
-                    choice=choice
-                    inherited_config=line_cfg.clone()
-                    inherited_classes=inherited_classes.clone()
-                    waited_delay=waited_delay
-                />
-            }
-            .into_any()
-        })
-        .collect::<Vec<_>>();
+    let rendered_spans = {
+        line.resolve()
+            .filter(|resolved| !resolved.span.content.is_empty() || resolved.span.active())
+            .map(|resolved| {
+                view! {
+                    <SpanView
+                        span=resolved.span.clone()
+                        content=resolved.text.into_owned()
+                        choice=choice
+                        inherited_config=line_cfg.clone()
+                        inherited_classes=inherited_classes.clone()
+                        waited_delay=waited_delay
+                    />
+                }
+                .into_any()
+            })
+            .collect::<Vec<_>>()
+    };
 
     view! {
         <span class=class_str style=line_style>

@@ -53,11 +53,11 @@ pub struct GameInner {
 /// for object in &view {
 ///     match object {
 ///         Object::Paragraph(line, _) => {
-///             println!("{}", line.content());
+///             println!("{}", line.text());
 ///         }
 ///         Object::Choice(key, choices) => {
 ///             for (index, line) in choices {
-///                 println!("Choice [{index}]: {}", line.content());
+///                 println!("Choice [{index}]: {}", line.text());
 ///             }
 ///         }
 ///         Object::Heading(span, level) => {
@@ -104,9 +104,11 @@ impl<C: GameContext> Game<C> {
         }
     }
 
-    /// Starts the game over at `page`, dropping all progress and visited pages.
+    /// Starts the game over at `page`, dropping all progress, visited pages, tags and
+    /// iteration counters.
     ///
-    /// The embed hooks ([`pre_embed`](Self::pre_embed), [`post_embed`](Self::post_embed)) are kept.
+    /// The context, simulation flag and the embed hooks
+    /// ([`pre_embed`](Self::pre_embed), [`post_embed`](Self::post_embed)) are kept.
     pub fn start_at(&mut self, id: impl Into<PageId>, page: Page<C>) {
         self.inner = Self::new_with_page(id, page).inner;
         self.tags.clear();
@@ -140,7 +142,8 @@ impl<C: GameContext> Game<C> {
         }
     }
 
-    /// Creates a transient [`Game`] instance sharing a [`PageMap`] with its caller.
+    /// Creates a transient [`Game`] instance sharing a
+    /// [`PageMap`](crate::core::game_state::PageMap) with its caller.
     pub fn new_transient_with_map(
         shared: crate::core::game_state::PageMap,
         parent_id: PageId,
@@ -165,7 +168,10 @@ impl<C: GameContext> Game<C> {
     }
 
     /// Calls the active [page](PageHandle) in a loop, until a [`View`] is produced.
-    /// Self-loops (switching into the same page) sets fresh = true
+    ///
+    /// Every transition starts a new page entry, including a switch into the page
+    /// that is already active; the following page call observes
+    /// [`PageState::fresh`](crate::core::PageState::fresh) as `true`.
     pub fn view(&mut self) -> Result<View, GameError> {
         let Some(mut page) = self.pages.current() else {
             return Err(GameError::NoPage);
@@ -241,7 +247,8 @@ impl GameInner {
         }
     }
 
-    /// Creates a transient [`GameInner`] sharing a [`PageMap`] with its caller.
+    /// Creates a transient [`GameInner`] sharing a
+    /// [`PageMap`](crate::core::game_state::PageMap) with its caller.
     pub fn new_transient_with_map(
         shared: crate::core::game_state::PageMap,
         parent_id: PageId,

@@ -605,13 +605,14 @@ pub fn replace(input: TokenStream) -> TokenStream {
 /// Executes a block only once (or up to `n` times with an `n:` prefix).
 ///
 /// The run count is stored under an automatic key and the block runs while the count is
-/// below the limit. If `0:` is prefixed, the block runs only on a fresh page render.
+/// below the limit. If `0:` is prefixed, the block runs once per page entry: every
+/// transition into the page, including a switch into the page already active.
 ///
 /// # Syntax
 /// ```rust,ignore
 /// once! { /* code */ }        // limit 1
 /// once!(3: { /* code */ })    // limit 3
-/// once!(0: { /* code */ })    // only on a fresh page render
+/// once!(0: { /* code */ })    // once per page entry
 /// ```
 #[proc_macro]
 pub fn once(input: TokenStream) -> TokenStream {
