@@ -45,8 +45,7 @@ pub mod elements {
     //! unless either side already carries whitespace or punctuation. A line of
     //! `s!("Go")` and `s!("home.")` renders as `Go home.`. [`Line::trim`](crate::view::Line::trim)
     //! trims the line's edges and disables this spacing for lines that place their own.
-    //! [`Line::resolve`](crate::view::Line::resolve) applies the pass; [`Line::text`](crate::view::Line::text)
-    //! returns the concatenated result.
+    //! Renderers respect this mechanism by by iterating over [`Line::resolve`](crate::view::Line::resolve).
     //!
     //! # Quick Reference / Cheat Sheet
     //!
@@ -69,18 +68,14 @@ pub mod elements {
     //! | [`br!`](br) | `br!()` or `br!(2)` | Inserts vertical empty line space (`Object::Empty(n)`). |
     //! | [`hr!`](hr) | `hr!()` | Inserts a horizontal divider break (`Object::Break`). |
     //! | [`NEXT!`](NEXT) | `NEXT!(next_page)` | Flow control: transition to the specified page function. |
-    //! | [`EMBED!`](EMBED) | `EMBED!(sub_page)` | Flow control: evaluate sub-page with transient Game and embed View; automatically uses the current page context. |
+    //! | [`EMBED!`](EMBED) | `EMBED!(sub_page)` | Flow control: evaluate and embed a sub-page using the current page context. |
     //! | [`BACK!`](BACK) | `BACK!()` or `BACK!(2)` | Flow control: navigate back 1 (or `n`) steps in history. |
     //! | [`TUN!`](TUN) | `TUN!(tunnel_page)` | Flow control: enter a tunnel subroutine page. |
     //! | [`END!`](END) | `END!()` | Flow control: terminate story execution. |
     //! | [`YIELD!`](YIELD) | `YIELD!()` or `YIELD!(keys...)` | Flow control: yield current view immediately, optionally conditionally if none of the keys are Some. |
-    //! | [`x!`](extend) | `extend!("more text")` or `extend!(Choice, "new choice")` | Extends the previous object in the view (Paragraph, Choice, Embed). |
     //! | [`get!`](get) | `get!("key")` or `get!("key", "when_none" => "when_some")` | Reads state value, or evaluates a conditional `Line` based on key presence. |
     //! | [`v!`](v) | `v!("key")` or `v!(my_page)` | Reports key presence, or whether a page has been visited. |
     //! | [`once!`](once) | `once! { ... }` or `once!(3: { ... })` | Executes a block once (or up to `n` times); `0:` runs it once per page entry. |
-    //! | [`set!`](set) | `set!("key")` or `set!("key", val)` | Sets state key to 0 or a specified value. |
-    //! | [`read_key_mask!`](read_key_mask) | `read_key_mask!(KEY_ID)` | Unpacks a `u64` state value into a boolean bitmask array. |
-    //! | [`reset_key!`](reset_key) | `reset_key!(KEY_ID)` | Remove a entry from state. |
 
     pub use ifengine_core::elements::*;
     pub use ifengine_core::{BACK, END, NEXT, TUN};
