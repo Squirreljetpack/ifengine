@@ -130,7 +130,7 @@ pub fn throw_out_rations(s: &mut State) {
         "Together, you find a bag of rye flour and a portion of dried fruit which have been overgrown with the strange mold. Neither of you likes having to throw out food, but you feel better knowing that what you eat won't make you sick."
     );
     p!(
-        "The walker is familiar with tomorrow's route, which promises to be ",
+        "The walker is familiar with tomorrow's route, which promises to be",
         link!("an easy enough voyage.", hot_spring_yay)
     );
 }
@@ -149,7 +149,7 @@ pub fn view_mold_microscope(s: &mut State) {
         "You write up your observations, considering that this is a kind of wrack biota you haven't seen before. You'll have to find something else for dinner."
     );
     p!(
-        "The walker is familiar with tomorrow's route, which promises to be ",
+        "The walker is familiar with tomorrow's route, which promises to be",
         link!("an easy enough voyage.", hot_spring_yay)
     );
 }
@@ -192,7 +192,7 @@ pub fn succumb_delirium(s: &mut State) {
     };
     p!("{comp_desc} There's no time to wait; your mistake has delayed the expedition.");
     p!(
-        "Fortunately, the walker is familiar with tomorrow's route, which promises to be ",
+        "Fortunately, the walker is familiar with tomorrow's route, which promises to be",
         link!("an easy enough voyage.", hot_spring_yay)
     );
 }
@@ -251,12 +251,12 @@ pub fn relax_hot_spring(s: &mut State) {
 
     if s.days < 12 {
         p!(
-            "You're making good progress so far—at least, ",
+            "You're making good progress so far—at least,",
             link!("you hope so.", day_ten)
         );
     } else {
         p!(
-            "You're behind the planned timeline. ",
+            "You're behind the planned timeline.",
             link!("You'll need to try to catch up.", day_ten)
         );
     }
@@ -278,12 +278,12 @@ pub fn keep_north_hot_spring(s: &mut State) {
 
     if s.days < 12 {
         p!(
-            "You're making good progress so far—at least, ",
+            "You're making good progress so far—at least,",
             link!("you hope so.", day_ten)
         );
     } else {
         p!(
-            "You're behind the planned timeline. ",
+            "You're behind the planned timeline.",
             link!("You'll need to try to catch up.", day_ten)
         );
     }
@@ -343,7 +343,7 @@ pub fn cross_the_lake(s: &mut State) {
         "The surface is far above you, awash with foreboding light. A pressure at your chest. Something below you."
     );
     p!(
-        "It fragments and you ",
+        "It fragments and you",
         link!("wake to an alien landscape.", spire_forest_day)
     );
 }
@@ -368,7 +368,7 @@ pub fn route_around_lake(s: &mut State) {
         "The surface is far above you, awash with foreboding light. A pressure at your chest. Something below you."
     );
     p!(
-        "It fragments and you ",
+        "It fragments and you",
         link!("wake to an alien landscape.", spire_forest_day)
     );
 }
@@ -427,7 +427,7 @@ pub fn motile_double_back(s: &mut State) {
     }
 
     p!(
-        "Even once it clears, you don't quite trust the landscape anymore. You measure it in the corners of your vision, ",
+        "Even once it clears, you don't quite trust the landscape anymore. You measure it in the corners of your vision,",
         link!("trying to see anomalies.", day_eleven)
     );
 }
@@ -453,7 +453,7 @@ pub fn motile_head_north(s: &mut State) {
     }
 
     p!(
-        "Even once it clears, you don't quite trust the landscape anymore. You measure it in the corners of your vision, ",
+        "Even once it clears, you don't quite trust the landscape anymore. You measure it in the corners of your vision,",
         link!("trying to see anomalies.", day_eleven)
     );
 }

@@ -25,9 +25,8 @@ pub fn day_four(s: &mut State) {
 
     if !s.used_vehicle_thought {
         p!(
-            "For hours, all you hear is the hydraulic hiss and heavy crunching rhythm of ",
-            tun!("the vehicle", _the_vehicle),
-            "."
+            "For hours, all you hear is the hydraulic hiss and heavy crunching rhythm of",
+            tun!("the vehicle.", _the_vehicle),
         );
     } else {
         p!(
@@ -41,7 +40,7 @@ pub fn day_four(s: &mut State) {
 
     if s.oracle == Oracle::V {
         p!(
-            "In the evening, while the walker finishes securing the anchors, you find yourself sitting near the oracle. ",
+            "In the evening, while the walker finishes securing the anchors, you find yourself sitting near the oracle.",
             link!(
                 "They are reading by the light of a chemical lamp.",
                 day_four_talk
@@ -49,7 +48,7 @@ pub fn day_four(s: &mut State) {
         );
     } else {
         p!(
-            "You eat a sparse dinner in silence, gazing out into the twilight before crawling into your tent. ",
+            "You eat a sparse dinner in silence, gazing out into the twilight before crawling into your tent.",
             link!("Sleep comes easily.", day_four_sleep)
         );
     }
@@ -76,14 +75,14 @@ pub fn day_four_talk(s: &mut State) {
 pub fn day_four_sleep(s: &mut State) {
     if !s.used_backstory {
         p!(
-            "You think of your former life in ",
+            "You think of your former life in",
             tun!("Firmament", _backstory),
             ", years ago."
         );
         p!(link!("And now you're out here.", day_five));
     } else {
         p!(
-            "Despite the harsh conditions, you are ",
+            "Despite the harsh conditions, you are",
             link!("glad to be here", day_five),
             ", grateful for the brilliant blue sky and your own sense of purpose."
         );
@@ -152,7 +151,7 @@ pub fn ignore_walkers(s: &mut State) {
     });
 
     p!(
-        "It is better, perhaps, to leave the dead to their icy graves. Out here, bodies can linger strangely above ground for years, preserved by salt and subfreezing temperatures. Nothing can be gained from prying around the corpses of strangers, save for a moment of macabre contemplation. And before long, you're far away, glad to ",
+        "It is better, perhaps, to leave the dead to their icy graves. Out here, bodies can linger strangely above ground for years, preserved by salt and subfreezing temperatures. Nothing can be gained from prying around the corpses of strangers, save for a moment of macabre contemplation. And before long, you're far away, glad to",
         link!("leave the place behind.", day_six)
     );
 }
@@ -210,7 +209,7 @@ pub fn make_campfire(s: &mut State) {
         "You help to strip chunks of salt-bleached wood from the frame of the structure. The saltwalker douses it in fuel and flicks a match to it, and you watch the hungry light kindle, reflected in the ice around it as it grows."
     );
     p!(
-        "It brings you together, animates you. Someone makes a joke, or a terrible comment, it doesn't matter a moment later, but you're all laughing, and you feel a sudden fondness for your companions. The fire is wonderful, living, roving like an animal over the planks, a shade of orange you're not sure you've ever seen before. It ",
+        "It brings you together, animates you. Someone makes a joke, or a terrible comment, it doesn't matter a moment later, but you're all laughing, and you feel a sudden fondness for your companions. The fire is wonderful, living, roving like an animal over the planks, a shade of orange you're not sure you've ever seen before. It",
         link!("stays in your mind through the whole night.", day_six)
     );
 }
@@ -238,9 +237,9 @@ pub fn ignore_waystation(s: &mut State) {
     }
 
     p!(
-        "Before long, you are ",
+        "Before long, you are",
         link!("far", day_six),
-        " from any signs of habitation, left once again to the empty white expanse."
+        "from any signs of habitation, left once again to the empty white expanse."
     );
 }
 
@@ -531,9 +530,9 @@ pub fn night_passes_no_dream(s: &mut State) {
         "The sleeve of their coat is spattered with vibrant blood. It's dripping from their mouth. They turn to you, eyes wide with true fear."
     );
     p!(
-        "You stop immediately. When the three of you ",
+        "You stop immediately. When the three of you",
         link!("dismount", dismount_oracle),
-        " from the vehicle, the saltwalker has to carry the oracle down."
+        "from the vehicle, the saltwalker has to carry the oracle down."
     );
 }
 
@@ -579,7 +578,7 @@ pub fn oracle_dying_pessimistic(_s: &mut State) {
         "Another coughing fit catches them. They curl over, torn by air that grates and rasps in their chest, clutching their notebook as though the weight of their work steadies them."
     );
     p!(
-        "You find it almost impossible to think of creating a rigid science from oracular sense: methodical analysis of dreams and touchsight portents, rendered into instruction, legible and rational. It seems like a contradiction. But they're managing it. Or at least so you hope. ",
+        "You find it almost impossible to think of creating a rigid science from oracular sense: methodical analysis of dreams and touchsight portents, rendered into instruction, legible and rational. It seems like a contradiction. But they're managing it. Or at least so you hope.",
         link!("You have to hope.", oracle_rip_morning)
     );
 }
@@ -593,7 +592,7 @@ pub fn oracle_dying_promise(s: &mut State) {
         "“Thank you, Interpreter.” Their hand wanders over to grip your wrist lightly, absently. “I wish—oh, but there's no use in that now.” They give a wry fleeting smile that wavers and disappears as they're caught by another coughing fit. They curl over, torn by air that grates and rasps in their chest, clutching their notebook as though the weight of their work steadies them."
     );
     p!(
-        "You find it almost impossible to think of creating a rigid science from oracular sense: methodical analysis of dreams and touchsight portents, rendered into instruction, legible and rational. It seems like a contradiction. But they're managing it. Or at least so you hope. ",
+        "You find it almost impossible to think of creating a rigid science from oracular sense: methodical analysis of dreams and touchsight portents, rendered into instruction, legible and rational. It seems like a contradiction. But they're managing it. Or at least so you hope.",
         link!("You have to hope.", oracle_rip_morning)
     );
 }
@@ -607,7 +606,7 @@ pub fn oracle_dying_promise_addr(s: &mut State) {
         "The oracle's eyes go wide and their mouth opens a little—silent, stricken, almost pathetic in their gratitude before they regain some composure, wincing back tears. “Thank you. Thank you...” Their hand wanders over to grip your wrist lightly, absently. “I wish—oh, but there's no use in that now.” They give a wry fleeting smile that wavers and disappears as they're caught by another coughing fit. They curl over, torn by air that grates and rasps in their chest, and clutch their notebook as though the weight of their work steadies them."
     );
     p!(
-        "You find it almost impossible to think of creating a rigid science from oracular sense: methodical analysis of dreams and touchsight portents, rendered into instruction, legible and rational. It seems like a contradiction. But they're managing it. Or at least so you hope. ",
+        "You find it almost impossible to think of creating a rigid science from oracular sense: methodical analysis of dreams and touchsight portents, rendered into instruction, legible and rational. It seems like a contradiction. But they're managing it. Or at least so you hope.",
         link!("You have to hope.", oracle_rip_morning)
     );
 }
@@ -825,7 +824,7 @@ pub fn journal_navigation(s: &mut State) {
         "Their journal is not entirely given over to these instructions. There are side notes about dreams or premonitions that you cannot parse. There are sketches: anatomies, wrack biota, things that look like stars or solar flares. Questions that can never now be answered."
     );
     p!(
-        "With the journal, and the saltwalker's guidance, you prepare to ",
+        "With the journal, and the saltwalker's guidance, you prepare to",
         link!("head out once more.", crate::chap3::day_eight)
     );
 }
@@ -842,7 +841,7 @@ pub fn you_first_badair(_s: &mut State) {
         "The corner of your eye itches. You rub at it. Something like black sand comes away on your fingertip."
     );
     p!(
-        "If you're still feeling ill tomorrow, you reason, ",
+        "If you're still feeling ill tomorrow, you reason,",
         link!("you can tell them then.", you_ouch)
     );
 }
@@ -963,7 +962,7 @@ pub fn align_north(s: &mut State) {
         "The scalding cold wind, nearly opaque with tiny shards of ice, isn't easy to bear no matter which direction you're facing. Any exposed skin goes livid and numb in minutes. You are forced to travel more slowly, and after a mere few hours none of you can take it anymore."
     );
     p!(
-        "But the cold snap abates ",
+        "But the cold snap abates",
         link!("the next morning.", crate::chap3::day_eight)
     );
 }
@@ -981,7 +980,7 @@ pub fn align_east(s: &mut State) {
         "The scalding cold wind, nearly opaque with tiny shards of ice, isn't easy to bear no matter which direction you're facing. Any exposed skin goes livid and numb in minutes. You are forced to travel more slowly, and after a mere few hours none of you can take it anymore."
     );
     p!(
-        "But the cold snap abates ",
+        "But the cold snap abates",
         link!("the next morning.", crate::chap3::day_eight)
     );
 }
@@ -1059,7 +1058,7 @@ pub fn vi_firmament_sorry(_s: &mut State) {
         "At least you know a bit more about your colleague now. The two of you spend some time quietly working together; you catalogue your observations, while the oracle writes their own notes into the journal they carry."
     );
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }
@@ -1076,7 +1075,7 @@ pub fn vi_firmament_other(_s: &mut State) {
         "You politely excuse yourself, and spend the rest of the day cataloguing observations and putting your notes in order."
     );
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }
@@ -1108,7 +1107,7 @@ pub fn s_art_details(s: &mut State) {
         "“It wasn't... sustainable for me, after a time. Perhaps the seeing is my stronger skill. I'd like to return to art, though. Someday.”"
     );
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }
@@ -1119,7 +1118,7 @@ pub fn s_art_leave(_s: &mut State) {
         "You spend the rest of the day on your own, cataloguing observations and putting your notes in order."
     );
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }
@@ -1171,7 +1170,7 @@ pub fn s_exile_strange(_s: &mut State) {
         "They nod, though they seem lost in thought. “Isn't it? I don't know anything more, like what happened to the person. I don't know. I think he really did do it.”"
     );
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }
@@ -1191,7 +1190,7 @@ pub fn s_exile_skeptical(s: &mut State) {
         "They turn their attention away from you. There is a tension that slowly disperses during the course of the afternoon."
     );
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }
@@ -1247,7 +1246,7 @@ pub fn walker_a_miss(s: &mut State) {
         "You spend the rest of the day alone, cataloguing observations and putting your notes in order."
     );
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }
@@ -1264,7 +1263,7 @@ pub fn walker_a_loyal(s: &mut State) {
         "His words are intended as a friendly jibe, as far as you can tell. But the conversation dwindles after that, and you spend the rest of the day alone, cataloguing observations and putting your notes in order."
     );
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }
@@ -1281,7 +1280,7 @@ pub fn walker_a_quiet(s: &mut State) {
         "His words are intended as a friendly jibe, as far as you can tell. But the conversation dwindles after that, and you spend the rest of the day alone, cataloguing observations and putting your notes in order."
     );
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }
@@ -1292,7 +1291,7 @@ pub fn walker_t_past(_s: &mut State) {
         "The saltwalker nods. “Makes sense. You might well get what you want, if you're right about the objective. If we make it up there... I can't imagine the sort of things you'll find, but maybe you have an idea. Then we'll be part of history ourselves.”"
     );
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }
@@ -1312,7 +1311,7 @@ pub fn walker_t_future(s: &mut State) {
         }
     }
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }
@@ -1323,7 +1322,7 @@ pub fn walker_t_obsessed(_s: &mut State) {
         "The saltwalker nods slowly, looking troubled. “I've seen many like you. Be sure to keep in control of yourself, as best as you can. Sometimes the wrack snares your mind.” A brief smile. “But I'm sure you're smarter than most, hm?”"
     );
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }
@@ -1334,12 +1333,11 @@ pub fn relax_on_your_own(s: &mut State) {
         s.dread = (s.dread - 3).max(0);
     });
     p!(
-        "The wailing voice of the wind rattles your tent, but as long as you stay dressed in some of your thermal layers, the outside conditions can't disturb you. You spend a long time sleeping, curled close to the warmth of your ",
-        tun!("chemical lamp", chemical_lamp_inspect),
-        "."
+        "The wailing voice of the wind rattles your tent, but as long as you stay dressed in some of your thermal layers, the outside conditions can't disturb you. You spend a long time sleeping, curled close to the warmth of your",
+        tun!("chemical lamp.", chemical_lamp_inspect),
     );
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }
@@ -1363,7 +1361,7 @@ pub fn chemical_lamp_inspect(s: &mut State) {
 #[ifview]
 pub fn keep_up_studies(_s: &mut State) {
     p!(
-        "There's not much observation you can safely do while the temperatures are so hazardous. You don't dare venture far from camp. But the wind is high; it might be a good time to take a sample of ",
+        "There's not much observation you can safely do while the temperatures are so hazardous. You don't dare venture far from camp. But the wind is high; it might be a good time to take a sample of",
         link!("airborne particulates.", particulate_matter_1)
     );
 }
@@ -1377,7 +1375,7 @@ pub fn particulate_matter_1(_s: &mut State) {
         "But you can see, in a scattered few particles, a pattern like a lacy lattice. It looks eroded and broken, no doubt by years spent tumbling around in the wind. What created these microscopic structures? Surely they're not just some coincidence of iceborne minerals; they almost resemble coral."
     );
     p!(
-        "The cold snap abates the next ",
+        "The cold snap abates the next",
         link!("morning.", crate::chap3::day_eight)
     );
 }

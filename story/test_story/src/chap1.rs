@@ -16,7 +16,7 @@ enum DChoices {
 
 #[ifview]
 pub fn rainy_day(s: &mut State) {
-    p!("word ", "1");
+    p!("word", "1");
 
     if replace!((1), "The ancient lock is [sealed].") && replace!((1), "The doorway lies [open].") {
         replace!((1), "Stick your hand [inside].");
@@ -65,7 +65,7 @@ pub fn rainy_day(s: &mut State) {
     let weathers = ["sunny", "cloudy", "rainy"];
     p!(
         link!("tomorrow", sunny_day),
-        s!(" will be: "),
+        s!("will be:"),
         alts!(Shuffle: weathers, |idx| {
             s.weather = weathers[idx].to_string();
         })
@@ -142,9 +142,9 @@ pub fn sunny_day(state: &mut State) {
     p!(state.weather.clone());
 
     p!(
-        "go back to ",
+        "go back to",
         link!("yesterday", rainy_day),
-        "... or ",
+        "... or",
         click!(|n: u64| s!("click me: {n}"))
         :: "m-0"
     );

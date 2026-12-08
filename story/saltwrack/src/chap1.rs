@@ -49,7 +49,7 @@ pub fn p3(state: &mut State) {
             };
             NEXT!(p4)
         });
-        choices.push([e, s!(".  ", names[i * 2 + 1])]);
+        choices.push([e, s!(format!(".  {}", names[i * 2 + 1]))]);
     }
     dchoice!(choices);
 
@@ -97,7 +97,7 @@ pub fn p4(s: &mut State) {
     );
 
     p!(
-        "Reassuring. ",
+        "Reassuring.",
         link!("It's time to see who you'll be working with.", p5)
     );
 }
@@ -109,17 +109,16 @@ pub fn p5(s: &mut State) {
     );
 
     p!(
-        "It would be folly to go without a ",
+        "It would be folly to go without a",
         tun!("walker", _walker),
-        ". You've been pressured to select an ",
+        ". You've been pressured to select an",
         tun!("oracle", _oracle),
-        " as your other colleague.",
+        "as your other colleague.",
     );
     if !s.no_interpreter {
         x![
-            "But as you scan over the faces, you note the unexpected presence of another ",
-            tun!("interpreter", _interpreter),
-            "."
+            "But as you scan over the faces, you note the unexpected presence of another",
+            tun!("interpreter.", _interpreter),
         ];
     }
 
@@ -293,7 +292,7 @@ pub fn view_interpreter_2(s: &mut State) {
         "“Interpreter?” She's addressing him. “I thought you—it was agreed you weren't going to accompany the expedition. We've only enough resources for three.” He scoffs, not loudly. “So it's settled? Rather than another naturalist, you would assign some mystic to my colleague. Thereby preventing any productive discussion in the field, where the observational work of two trained minds would be most valuable. Hardly a scientific expedition, if you ask me.”"
     );
     p!(
-        "The clerk seems weary rather than angered as she begins: “Interpreter, you are aware that given the nature of the salt wrack, the Society's subcouncil has determined—” “Spare me.” He gives you a sympathetic grimace as he ",
+        "The clerk seems weary rather than angered as she begins: “Interpreter, you are aware that given the nature of the salt wrack, the Society's subcouncil has determined—” “Spare me.” He gives you a sympathetic grimace as he",
         back!("leaves.")
     );
 }
@@ -332,7 +331,7 @@ pub fn preparations(_s: &mut State) {
         "You pore over maps and revisit the Observational Society's collections, examining microscope slides and desiccated specimens of saltgrown oddities. Even after so much study, you can't know what to expect from the unknown species and phenomena you'll witness so far north."
     );
     p!(
-        "When at last you three meet again, it is in a high-raftered warehouse whose vast doors open northward. The walls are stained with salt and stranger compounds. You clamber into your ",
+        "When at last you three meet again, it is in a high-raftered warehouse whose vast doors open northward. The walls are stained with salt and stranger compounds. You clamber into your",
         link!("vehicle", vehicle_intro),
         ", accompanied by your companions."
     );
@@ -347,11 +346,10 @@ pub fn vehicle_intro(s: &mut State) {
     };
 
     p!(
-        "This machine, too, is experimental. The latest innovation from Hearth's engineers. A great metal beast, you think. Quadrupedal, with claws to hook into uneven ground. Wheels wouldn't be of use in the salt wrack. The legs support a rectangular chamber with seats and room for cargo, ",
+        "This machine, too, is experimental. The latest innovation from Hearth's engineers. A great metal beast, you think. Quadrupedal, with claws to hook into uneven ground. Wheels wouldn't be of use in the salt wrack. The legs support a rectangular chamber with seats and room for cargo,",
         s!(cargo_desc),
-        ", open to the air but shielded in front. Despite the facelessness of the mechanism, it's undeniably designed like an animal; the impression is only heightened when you set off, and it begins to walk with ",
-        link!("a steady prowling stride", day1_start),
-        "."
+        ", open to the air but shielded in front. Despite the facelessness of the mechanism, it's undeniably designed like an animal; the impression is only heightened when you set off, and it begins to walk with",
+        link!("a steady prowling stride.", day1_start),
     );
 }
 
@@ -443,9 +441,8 @@ pub fn d1_t_city(s: &mut State) {
         "It's hard to say. Skin as pale as hers is uncommon in Hearth and Rye, but none of the city-states were ever composed of only one ethnicity. Without cultural tells, you can't hazard a guess. And she seems pleased to have stumped you."
     );
     p!(
-        "Not long afterwards, she eases the vehicle to a stop. The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from ",
-        link!("the first night", first_night),
-        "."
+        "Not long afterwards, she eases the vehicle to a stop. The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from",
+        link!("the first night.", first_night),
     );
 }
 
@@ -461,9 +458,8 @@ pub fn d1_t_driving(s: &mut State) {
         "It's true; the vehicle's engine-metabolism heats its metal body, and the cavity where you three sit is warm now, but the air comes in brittle wafts around the windshield. You know from experience, though, that adjusting to the cold will take a few days."
     );
     p!(
-        "Not long afterwards, your saltwalker eases the vehicle to a stop. The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from ",
-        link!("the first night", first_night),
-        "."
+        "Not long afterwards, your saltwalker eases the vehicle to a stop. The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from",
+        link!("the first night.", first_night),
     );
 }
 
@@ -477,9 +473,8 @@ pub fn d1_t_travel(s: &mut State) {
         "“Far east—all the way to Rye, but no further south. And a fair way north. I spend most of my time outside the cities; I like it better out here.” She gives a quick smile."
     );
     p!(
-        "Not long afterwards, she eases the vehicle to a stop. The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from ",
-        link!("the first night", first_night),
-        "."
+        "Not long afterwards, she eases the vehicle to a stop. The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from",
+        link!("the first night.", first_night),
     );
 }
 
@@ -493,9 +488,8 @@ pub fn d1_a_city(s: &mut State) {
         "He nods, his face crinkling into a smile. “My whole family; I can trace it back four generations. My grandfather's sibling was a high-ranking councillor. None of them were ever saltwalkers, before me. Bit of a break with tradition. I love the city well enough, but I couldn't imagine being confined to it my whole life. Or to any city at all.”"
     );
     p!(
-        "He talks of the crispness of the salt wrack, the way its empty landscape makes him feel alive. Not long afterwards, he eases the vehicle to a stop. The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from ",
-        link!("the first night", first_night),
-        "."
+        "He talks of the crispness of the salt wrack, the way its empty landscape makes him feel alive. Not long afterwards, he eases the vehicle to a stop. The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from",
+        link!("the first night.", first_night),
     );
 }
 
@@ -511,9 +505,8 @@ pub fn d1_a_driving(s: &mut State) {
         "It's true; the vehicle's engine-metabolism heats its metal body, and the cavity where you three sit is warm now, but the air comes in brittle wafts around the windshield. You know from experience, though, that adjusting to the cold will take a few days."
     );
     p!(
-        "Not long afterwards, your saltwalker eases the vehicle to a stop. The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from ",
-        link!("the first night", first_night),
-        "."
+        "Not long afterwards, your saltwalker eases the vehicle to a stop. The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from",
+        link!("the first night.", first_night),
     );
 }
 
@@ -530,9 +523,8 @@ pub fn d1_a_travel(s: &mut State) {
         "He tells you about the remnants of those trees: gray boughs like driftwood on land, petrified by minerals and the lack of decay. Not long afterwards, he eases the vehicle to a stop."
     );
     p!(
-        "The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from ",
-        link!("the first night", first_night),
-        "."
+        "The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from",
+        link!("the first night.", first_night),
     );
 }
 
@@ -542,9 +534,8 @@ pub fn d1_no_convo(s: &mut State) {
         s.relation_walker -= 1;
     });
     p!(
-        "You don't speak with your companions, and they don't try to make conversation with you. Instead, you watch the barren glitter of the wrack as the sun shifts, until the saltwalker eases the vehicle to a stop. The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from ",
-        link!("the first night", first_night),
-        "."
+        "You don't speak with your companions, and they don't try to make conversation with you. Instead, you watch the barren glitter of the wrack as the sun shifts, until the saltwalker eases the vehicle to a stop. The sun is slanting low, and you'll need time to set up camp. The first day of travel is over. You're not sure quite what to expect from",
+        link!("the first night.", first_night),
     );
 }
 
@@ -592,7 +583,7 @@ pub fn think_hearth(_s: &mut State) {
     );
     p!(
         link!("When you wake,", day_two),
-        " you don't recall any dreams. You almost never have them."
+        "you don't recall any dreams. You almost never have them."
     );
 }
 
@@ -604,7 +595,7 @@ pub fn think_purpose(_s: &mut State) {
     );
     p!(
         link!("When you wake,", day_two),
-        " you don't recall any dreams. You almost never have them."
+        "you don't recall any dreams. You almost never have them."
     );
 }
 
@@ -621,7 +612,7 @@ pub fn think_misgivings(s: &mut State) {
     );
     p!(
         link!("When you wake,", day_two),
-        " you don't recall any dreams. You almost never have them."
+        "you don't recall any dreams. You almost never have them."
     );
 }
 
@@ -702,7 +693,7 @@ pub fn camp_volunteer(s: &mut State) {
     });
 
     p!(
-        "You earn grateful smiles from your colleagues. The work is exhausting, in a satisfying way. It warms you to the core, and you find yourself sweating under your thermal coat. When you get into your tent for the night, you have no trouble falling asleep, and no time to lie awake in thought. This ",
+        "You earn grateful smiles from your colleagues. The work is exhausting, in a satisfying way. It warms you to the core, and you find yourself sweating under your thermal coat. When you get into your tent for the night, you have no trouble falling asleep, and no time to lie awake in thought. This",
         link!("routine", day_three),
         ", it seems, is good for you."
     );
@@ -717,7 +708,7 @@ pub fn camp_relax(s: &mut State) {
     });
 
     p!(
-        "It's a relief to be able to rely on your crew members. But once you're alone in your tent, you are unable to fall asleep easily. You lie awake as the tent ripples in the wind, and think about ",
+        "It's a relief to be able to rely on your crew members. But once you're alone in your tent, you are unable to fall asleep easily. You lie awake as the tent ripples in the wind, and think about",
         tun!("your home city", _backstory),
         ", for the first time in a long while."
     );
