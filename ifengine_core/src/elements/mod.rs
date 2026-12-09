@@ -150,6 +150,17 @@ impl PData {
         self.clicked.unwrap_or_default()
     }
 
+    /// The target clicked during this render, which is written into `store`, or the one held by `store`.
+    pub fn store<'a>(
+        &self,
+        store: &'a mut String,
+    ) -> &'a str {
+        if let Some(clicked) = &self.clicked {
+            store.clone_from(clicked);
+        }
+        store.as_str()
+    }
+
     /// Expands [`bits`](Self::bits) into a boolean mask.
     ///
     /// The length is `max(highest set bit + 1, tracked)`, so it covers every tracked element

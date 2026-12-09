@@ -534,12 +534,19 @@ impl<'a> PageState<'a> {
         removed
     }
 
-    /// Reports whether `s` is present in the global [`GameTags`].
+    /// Reports whether `s` is tagged within the given [`TagScope`].
     pub fn is_tagged(
         &self,
         s: &str,
+        scope: TagScope,
     ) -> bool {
-        self.game_tags.contains(&s.into())
+        let q: PageId = s.into();
+        let in_game = self.game_tags.contains(&q);
+        match scope {
+            TagScope::Once => self.view.tags.iter().any(|t| *t == q),
+            TagScope::Sticky => in_game || self.view.tags.iter().any(|t| *t == q),
+            TagScope::Game => in_game,
+        }
     }
 }
 
@@ -748,5 +755,25 @@ mod tests {
             "count must not spill into the location bits"
         );
         assert_eq!(saturated & DIRTY_BIT, 0);
+    }
+
+    #[test]
+    fn test_tag_scopes() {
+        let mut page_map = PageMap::default();
+        let mut tags = HashSet::new();
+        let mut state = PageState::new("test", true, false, &mut page_map, &mut tags);
+
+        state.tag("sticky", TagScope::Sticky);
+        state.tag("once", TagScope::Once);
+        state.tag("game", TagScope::Game);
+
+        assert!(state.is_tagged("once", TagScope::Once));
+        assert!(!state.is_tagged("once", TagScope::Game));
+        assert!(!state.is_tagged("game", TagScope::Once));
+        assert!(state.is_tagged("game", TagScope::Game));
+        for scope in [TagScope::Once, TagScope::Sticky, TagScope::Game] {
+            assert!(state.is_tagged("sticky", scope));
+            assert!(!state.is_tagged("absent", scope));
+        }
     }
 }

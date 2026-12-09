@@ -405,9 +405,9 @@ impl syn::parse::Parse for EmbedInput {
 #[allow(non_snake_case)]
 pub fn r#YIELD(input: TokenStream) -> TokenStream {
     if input.is_empty() {
-        let expanded = quote! {
+        let expanded = quote! {{
             return __ifengine_page_state.into_response_with_context(__ifengine_ctx);
-        };
+        }};
         return expanded.into();
     }
 
@@ -424,11 +424,11 @@ pub fn r#YIELD(input: TokenStream) -> TokenStream {
         Err(e) => return e.to_compile_error().into(),
     };
 
-    let expanded = quote! {
+    let expanded = quote! {{
         if !( #condition ) {
             return __ifengine_page_state.into_response_with_context(__ifengine_ctx);
         }
-    };
+    }};
     expanded.into()
 }
 

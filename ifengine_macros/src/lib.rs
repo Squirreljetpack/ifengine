@@ -220,6 +220,9 @@ pub fn img(input: TokenStream) -> TokenStream {
 ///
 /// Can optionally accept a sequence of state keys: `YIELD!(key, ...)`. If present, checks if the values stored under
 /// those keys are `.is_some()`, and yields only if none of them are `is_some` (i.e. if all are `None`).
+///
+/// `YIELD!()` expands to a diverging block, so it also works where an expression of any type is
+/// expected, such as a `match` arm.
 #[proc_macro]
 #[allow(non_snake_case)]
 pub fn r#YIELD(input: TokenStream) -> TokenStream {
@@ -758,6 +761,27 @@ pub fn reset_key(input: TokenStream) -> TokenStream {
 #[proc_macro]
 pub fn tag(input: TokenStream) -> TokenStream {
     state::tag(input)
+}
+
+/// Reports whether a tag is present, within the same scopes as [`tag!`].
+///
+/// Prefix with `Once:` to check the current render only, or `Game:` to check the
+/// persisted [`GameTags`](ifengine::core::GameTags) only. Sticky (the default)
+/// reports a tag present in either.
+///
+/// # Examples
+/// ```rust,ignore
+/// if tagged!("chiming_bells") {
+///     p!("The bells still ring in his pocket.");
+/// }
+///
+/// if tagged!(Game: "chiming_bells") {
+///     p!("He carried the bells home.");
+/// }
+/// ```
+#[proc_macro]
+pub fn tagged(input: TokenStream) -> TokenStream {
+    state::tagged(input)
 }
 
 /// Removes a tag from the current [`View`](ifengine::view::View) and/or the

@@ -437,6 +437,18 @@ pub fn untag(input: TokenStream) -> TokenStream {
     expanded.into()
 }
 
+pub fn tagged(input: TokenStream) -> TokenStream {
+    let TagInput { expr, mode } = parse_macro_input!(input as TagInput);
+
+    let scope = tag_scope(mode);
+
+    let expanded = quote! {
+        __ifengine_page_state.is_tagged(#expr, #scope)
+    };
+
+    expanded.into()
+}
+
 pub fn in_sim(_: TokenStream) -> TokenStream {
     let expanded = quote! {
         __ifengine_page_state.simulating

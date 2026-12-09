@@ -28,7 +28,8 @@ pub fn tree_to_condition(tree: &KeyExprTree) -> proc_macro2::TokenStream {
         KeyExprTree::Key(k) => match k {
             Expr::Path(_) => quote! {
                 ifengine::core::resolve_page_id(#k)
-                    .is_some_and(|__id| __ifengine_page_state.is_tagged(__id))
+                    .is_some_and(|__id| __ifengine_page_state
+                        .is_tagged(__id, ifengine::core::TagScope::Game))
             },
             _ => quote! {
                 __ifengine_page_state.get(#k).is_some()
