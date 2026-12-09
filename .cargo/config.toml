@@ -3,4 +3,5 @@
 #   cargo @grammar                 every page
 #   cargo @grammar -- --page p_x   one page
 #   cargo @grammar -- --all        include spelling and long-sentence lints
+#   cargo @grammar -- --update     add current findings to story/chant/grammar-baseline.txt
 "@grammar" = "run --quiet -p ifengine_cli --features harper-core --bin chant-grammar"
