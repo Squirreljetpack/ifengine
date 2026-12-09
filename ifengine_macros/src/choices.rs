@@ -135,7 +135,7 @@ pub fn choice(input: TokenStream) -> TokenStream {
                     };
                     __ifengine_page_state.push(
                         ifengine::view::StampedObject {
-                            id: Some(__ifengine_key),
+                            id: Some(ifengine::core::key::resolved_choice_key(__ifengine_key)),
                             object: ifengine::view::Object::Paragraph(line, ""),
                         }
                     );

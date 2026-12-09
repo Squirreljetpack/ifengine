@@ -1,5 +1,7 @@
 //! Key definitions and hashing utilities for element and state tracking.
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 /// The key used by [`PageState`](crate::core::PageState) to track state.
 pub type PageKey = u64;
 
@@ -42,6 +44,35 @@ pub const HASH_KEY_BIT: u64 = 1u64 << 63;
 /// Computes a 64-bit FNV-1a hash of a string with the top bit (bit 63) set to 1.
 pub const fn hash_key(s: &str) -> PageKey {
     const_fnv1a_hash::fnv1a_hash_str_64(s) | HASH_KEY_BIT
+}
+
+static RESOLVE_CHOICE_IN_PLACE: AtomicBool = AtomicBool::new(true);
+
+/// Returns whether a resolved `choice!` reuses the choice's key for the paragraph that
+/// answers it.
+pub fn resolve_choice_in_place() -> bool {
+    RESOLVE_CHOICE_IN_PLACE.load(Ordering::Relaxed)
+}
+
+/// Sets whether a resolved `choice!` reuses the choice's key.
+///
+/// Resolved in place, the option list crossfades into the answer in the same slot and the
+/// answer reads as a rewrite of the choice. A frontend that paces block entrances off new
+/// content clears this, so the answer enters like the blocks that follow it. The value is
+/// process-global and applies to pages rendered afterwards.
+pub fn set_resolve_choice_in_place(in_place: bool) {
+    RESOLVE_CHOICE_IN_PLACE.store(in_place, Ordering::Relaxed);
+}
+
+/// Key of the paragraph that answers the choice at `key`: the choice key itself when
+/// resolved in place, otherwise the choice key with its top bit flipped, which puts the
+/// answer in a slot of its own rather than overwriting the option list's.
+pub fn resolved_choice_key(key: PageKey) -> PageKey {
+    if resolve_choice_in_place() {
+        key
+    } else {
+        key ^ HASH_KEY_BIT
+    }
 }
 
 /// A trait for types that can be converted into a [`PageKey`].

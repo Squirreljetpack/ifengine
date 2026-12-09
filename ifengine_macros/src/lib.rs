@@ -426,6 +426,10 @@ pub fn click(input: TokenStream) -> TokenStream {
 /// - If `=> RHS` is omitted for an arm, selecting that choice keeps the LHS line as the paragraph.
 /// - Returns true if any arm was chosen.
 ///
+/// The paragraph that answers the choice is keyed by
+/// [`resolved_choice_key`](ifengine::core::key::resolved_choice_key) of the choice key, which is the
+/// choice key itself unless the frontend resolves choices out of place.
+///
 /// # Optional Key Override
 /// An optional key (surrounded in parentheses) can be specified as the first argument.
 /// When a choice is clicked, it sets the value of its key to (the u8 value of) its id in [`PageState`](ifengine::core::PageState).
