@@ -18,6 +18,8 @@
 // With SYMMETRIC_CROSSFADE the live copy fades in too and the overlay blends additively,
 // so the pair sums to 1.0; off by default because additive ink over the painted page
 // brightens every fading pixel.
+// A secondary batch runs three tiers, each starting its negative offset before the
+// previous tier ends: every fade-out, then the slide, then every fade-in.
 const DEFAULT_TOLERANCE_PX = 2.5;
 const OVERLAY_PAD = 240; // travel room around the snapshot, so a layer is not clipped
 const CONTAINER_SELECTOR = '.passage-paragraph, .choice-item, .passage-image-wrapper, .passage-heading, .passage-break, .passage-empty, .passage-note';
@@ -26,6 +28,14 @@ let generation = 0;
 let overlay = null;
 let cleanupEls = [];
 let timers = [];
+
+const SECONDARY_VARS = [
+    '--secondary-exit-duration',
+    '--secondary-fade-out',
+    '--secondary-fade-in',
+    '--secondary-reflow-delay',
+    '--secondary-fade-in-delay',
+];
 
 export function run_css_transition(planJson, isSecondary, updateFn, onFinished) {
     let plan;
@@ -74,35 +84,33 @@ export function run_css_transition(planJson, isSecondary, updateFn, onFinished) 
     // before the browser paints the next frame.
     const runTagging = () => {
         if (gen !== generation) return;
-        const result = tagAfterUpdate(plan, byName, oldMap, cloneByName, isSecondary);
-        const maxAuthored = result.maxAuthored;
-
-        if (isSecondary && plan.stretchSecondary && maxAuthored > 0) {
-            const effectiveDur = Math.max(plan.secondaryReflowMs || 1500, maxAuthored);
-            document.documentElement.style.setProperty('--secondary-duration', effectiveDur + 'ms');
+        const actions = planActions(plan, byName, oldMap, cloneByName, isSecondary);
+        const schedule = isSecondary ? applySecondarySchedule(plan, actions) : null;
+        if (actions.anyAnimating) {
+            applyActions(actions, isSecondary);
         }
 
-        if (!result.anyAnimating) {
+        if (!actions.anyAnimating) {
             cleanupEffects();
             onFinished();
             return;
         }
 
         const primaryInDelay = plan.primaryInDelay != null ? plan.primaryInDelay : cssMs('--css-fade-in-delay', 500);
-        const enterDelay = result.hasBlockIn
+        const enterDelay = actions.hasBlockIn
             ? (plan.primaryBlockInDelay != null ? plan.primaryBlockInDelay : cssMs('--primary-block-in-delay', 900))
             : primaryInDelay;
-        const crossfadeMs = result.hasCrossfades
+        const crossfadeMs = actions.hasCrossfades
             ? cssMs('--css-crossfade-delay', 200) + cssMs('--css-crossfade-duration', 500)
             : 0;
         const totalMs = isSecondary
-            ? Math.max(plan.secondaryReflowMs || 1300, maxAuthored)
+            ? Math.max(schedule.exitEnd, schedule.reflowEnd, schedule.enterEnd)
             : Math.max(
-                result.hasEnters ? enterDelay + cssMs('--css-fade-in', 600) : 0,
-                result.hasLeaves ? cssMs('--css-fade-out', 300) : 0,
-                result.hasSlides || result.hasLayers ? (cssMs('--css-reflow-delay', 200) + cssMs('--css-reflow', 500)) : 0,
+                actions.hasEnters ? enterDelay + cssMs('--css-fade-in', 600) : 0,
+                actions.hasLeaves ? cssMs('--css-fade-out', 300) : 0,
+                actions.hasSlides || actions.hasLayers ? (cssMs('--css-reflow-delay', 200) + cssMs('--css-reflow', 500)) : 0,
                 crossfadeMs,
-                maxAuthored,
+                actions.maxAuthored,
             );
 
         timers.push(setTimeout(() => {
@@ -117,15 +125,6 @@ export function run_css_transition(planJson, isSecondary, updateFn, onFinished) 
     });
 }
 
-/// Tags entering/leaving elements for a post-update DOM; returns classification metrics.
-function tagAfterUpdate(plan, byName, oldMap, cloneByName, isSecondary) {
-    const actions = planActions(plan, byName, oldMap, cloneByName, isSecondary);
-    if (actions.anyAnimating) {
-        applyActions(actions, isSecondary);
-    }
-    return actions;
-}
-
 /// Phase 1: Pure reads and action classification (no DOM mutations).
 function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
     const tolerancePx = plan.tolerancePx || DEFAULT_TOLERANCE_PX;
@@ -137,6 +136,9 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
     const crossfades = [];
     const leaves = [];
     let maxAuthored = 0;
+    let authoredIn = 0;
+    let authoredOut = 0;
+    let hasExit = false;
 
     const liveElements = liveNamed().filter(el => !isHidden(el));
     const liveNames = new Set(liveElements.map(el => el.dataset.vtName));
@@ -160,17 +162,24 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
             let inDelay = null;
             let isBlockIn = false;
 
-            if (isSecondary) {
-                inDelay = 0;
-            } else if (entry?.tokens && entry.tokens.some(t => t.startsWith('in'))) {
-                inDelay = entry.timing?.inDelay ?? null;
-                const enterMs = (inDelay || 0) + (fadeInMs || cssMs('--css-fade-in', 600));
-                maxAuthored = Math.max(maxAuthored, enterMs);
-            } else if (entry?.isNewBlock) {
-                isBlockIn = true;
+            // A secondary batch's fade-in delay is its tier start, so authored in-*
+            // delays and the block-in promotion only pace primary runs.
+            if (!isSecondary) {
+                if (entry?.tokens && entry.tokens.some(t => t.startsWith('in'))) {
+                    inDelay = entry.timing?.inDelay ?? null;
+                    const enterMs = (inDelay || 0) + (fadeInMs || cssMs('--css-fade-in', 600));
+                    maxAuthored = Math.max(maxAuthored, enterMs);
+                } else if (entry?.isNewBlock) {
+                    isBlockIn = true;
+                }
             }
             if (fadeInMs) maxAuthored = Math.max(maxAuthored, fadeInMs);
             if (fadeOutMs) maxAuthored = Math.max(maxAuthored, fadeOutMs);
+            if (fadeInMs) authoredIn = Math.max(authoredIn, fadeInMs);
+            if (cloneEl) {
+                hasExit = true;
+                if (fadeOutMs) authoredOut = Math.max(authoredOut, fadeOutMs);
+            }
 
             enters.push({
                 el,
@@ -246,6 +255,8 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
         const entry = byName.get(name);
         const fadeOutMs = entry?.fadeOutMs || 0;
         if (fadeOutMs) maxAuthored = Math.max(maxAuthored, fadeOutMs);
+        hasExit = true;
+        if (fadeOutMs) authoredOut = Math.max(authoredOut, fadeOutMs);
 
         leaves.push({
             cloneEl,
@@ -273,6 +284,9 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
         leaves,
         symmetric,
         maxAuthored,
+        authoredIn,
+        authoredOut,
+        hasExit,
         hasEnters: enters.length > 0,
         hasLeaves: leaves.length > 0,
         hasSlides: slides.size > 0,
@@ -367,6 +381,43 @@ function applyActions(actions, isSecondary) {
             item.cloneEl.style.setProperty('--vt-fade-out', item.fadeOutMs + 'ms');
         }
     }
+}
+
+// Publishes the three tier starts for the stylesheet and returns the tier ends for
+// the batch timer. A collapsed tier drops its offset: the next tier starts where
+// the skipped one would have.
+function applySecondarySchedule(plan, actions) {
+    const reflow = plan.secondaryReflowDuration || 650;
+    const hasSlide = actions.hasSlides || actions.hasLayers;
+    const out = fadeTier(plan.secondaryFadeOut || 1000, actions.authoredOut);
+    const enter = fadeTier(plan.secondaryFadeIn || 1000, actions.authoredIn);
+    const reflowDelay = actions.hasExit
+        ? Math.max(0, out.length + (plan.secondaryOffsetForReflow ?? -100))
+        : 0;
+    const fadeInDelay = hasSlide
+        ? Math.max(reflowDelay, reflowDelay + reflow + (plan.secondaryOffsetForFadeIn ?? -100))
+        : reflowDelay;
+
+    const style = document.documentElement.style;
+    style.setProperty('--secondary-exit-duration', (actions.hasExit ? out.length : 0) + 'ms');
+    style.setProperty('--secondary-fade-out', out.unauthored + 'ms');
+    style.setProperty('--secondary-fade-in', enter.unauthored + 'ms');
+    style.setProperty('--secondary-reflow-delay', reflowDelay + 'ms');
+    style.setProperty('--secondary-fade-in-delay', fadeInDelay + 'ms');
+
+    return {
+        exitEnd: actions.hasExit ? out.length : 0,
+        reflowEnd: hasSlide ? reflowDelay + reflow : 0,
+        enterEnd: actions.hasEnters ? fadeInDelay + enter.length : 0,
+    };
+}
+
+// Authored durations tighten the tier: unauthored fades run the shorter of the
+// stylesheet default and the longest authored fade in the same direction, so a
+// batch ends on its longest fade instead of the default.
+function fadeTier(defaultMs, authoredMs) {
+    if (!authoredMs) return { length: defaultMs, unauthored: defaultMs };
+    return { length: authoredMs, unauthored: Math.min(defaultMs, authoredMs) };
 }
 
 export function reset_css_transition() {
@@ -517,7 +568,9 @@ function cleanupEffects() {
         overlay = null;
     }
     document.documentElement.classList.remove('vt-symmetric');
-    document.documentElement.style.removeProperty('--secondary-duration');
+    for (const name of SECONDARY_VARS) {
+        document.documentElement.style.removeProperty(name);
+    }
     document.documentElement.style.removeProperty('--primary-in-delay');
     document.documentElement.style.removeProperty('--primary-block-in-delay');
     document.documentElement.style.removeProperty('--primary-reflow-offset');

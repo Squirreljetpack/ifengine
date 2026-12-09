@@ -10,10 +10,10 @@ pub const AUTO_SPAN_TRANSITIONS: bool = true;
 /// when deciding between `fade` and `reflow` during view transitions.
 pub const REFLOW_TOLERANCE_PX: f64 = 2.5;
 
-/// Whether a secondary batch may stretch past `--secondary-reflow-duration` to
-/// cover a longer authored fade. Off: the slide and the cross-fades both run at
-/// the reflow duration, so a batch never outlives the length it declares.
-pub const STRETCH_SECONDARY_TO_AUTHORED_FADE: bool = false;
+/// Whether secondary fades take `--secondary-reflow-duration` instead of
+/// `--default-fade-in`/`--default-fade-out`. Off: a batch's fade tiers keep the
+/// stylesheet's fade lengths; on, they collapse onto the length of the slide.
+pub const SECONDARY_FADE_USES_REFLOW_DURATION: bool = false;
 
 /// Whether to only add delayed elements to seen once their transitions have begun to run.
 /// Deferral applies to an item that has not appeared yet; content rewritten on a visible
@@ -28,12 +28,14 @@ pub const ADD_DELAYED_TO_SEEN_ON_TRANSITION_START: bool = true;
 impl Default for PlanDefaults {
     fn default() -> Self {
         Self {
-            fade_in: 1500,                // --default-fade-in
-            fade_out: 1500,               // --default-fade-out
-            secondary_reflow_ms: 1500,    // --secondary-reflow-duration
-            reflow_offset_ms: 400,        // --primary-reflow-offset
-            primary_in_delay: 700,        // --primary-in-delay
-            primary_block_in_delay: 1100, // --primary-block-in-delay
+            default_fade_in: 1000,              // --default-fade-in
+            default_fade_out: 1000,             // --default-fade-out
+            secondary_reflow_duration: 650,     // --secondary-reflow-duration
+            secondary_offset_for_reflow: -100,  // --secondary-offset-for-reflow
+            secondary_offset_for_fade_in: -100, // --secondary-offset-for-fade-in
+            primary_reflow_offset: 300,         // --primary-reflow-offset
+            primary_in_delay: 700,              // --primary-in-delay
+            primary_block_in_delay: 1100,       // --primary-block-in-delay
         }
     }
 }

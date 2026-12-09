@@ -14,14 +14,14 @@ use ifengine::PageKey;
 use ifengine::view::{Line, Object, Span, StampedObject, View};
 use serde::Serialize;
 
-use super::scheduler::read_css_time_ms;
+use super::scheduler::{read_css_offset_ms, read_css_time_ms};
 use super::{
     TransitionManager, choice_item_parent_id, effective_transition_classes,
     parse_transition_classes,
 };
 use crate::consts::{
     AUTO_SPAN_TRANSITIONS, CROSSFADE_REFLOW, REFLOW_TOLERANCE_PX,
-    STRETCH_SECONDARY_TO_AUTHORED_FADE, SYMMETRIC_CROSSFADE,
+    SECONDARY_FADE_USES_REFLOW_DURATION, SYMMETRIC_CROSSFADE,
 };
 
 /// Hash-based classification for an item, before any geometry upgrade.
@@ -148,7 +148,14 @@ fn serialize_hash<S: serde::Serializer>(
 pub struct TransitionPlan {
     pub items: Vec<ItemPlan>,
     pub tolerance_px: f64,
-    pub secondary_reflow_ms: u64,
+    pub secondary_reflow_duration: u64,
+    /// Fade lengths for a secondary batch: `--default-fade-in`/`out`, or the reflow
+    /// duration when [`SECONDARY_FADE_USES_REFLOW_DURATION`] is on. Authored `-{t}`
+    /// durations still win per item; these time the unauthored fades.
+    pub secondary_fade_in: u64,
+    pub secondary_fade_out: u64,
+    pub secondary_offset_for_reflow: i64,
+    pub secondary_offset_for_fade_in: i64,
     /// Delay before the reflow phase starts, shortened together with the entrances when
     /// nothing leaves, so every stage keeps its spacing relative to the ones before it.
     pub primary_reflow_offset: u64,
@@ -160,7 +167,6 @@ pub struct TransitionPlan {
     /// fade out. Without an exit phase the primary phases start one reflow offset
     /// earlier instead of waiting out an exit that is not there.
     pub has_exits: bool,
-    pub stretch_secondary: bool,
     pub crossfade_reflow: bool,
     pub symmetric_crossfade: bool,
     #[serde(skip)]
@@ -169,18 +175,40 @@ pub struct TransitionPlan {
     lookup: HashMap<PageKey, usize>,
 }
 
+/// Fade length for one secondary direction, from the stylesheet defaults or the
+/// slide's own length when [`SECONDARY_FADE_USES_REFLOW_DURATION`] is on.
+fn secondary_fade(
+    duration: u64,
+    reflow: u64,
+) -> u64 {
+    if SECONDARY_FADE_USES_REFLOW_DURATION {
+        reflow
+    } else {
+        duration
+    }
+}
+
 impl Default for TransitionPlan {
     fn default() -> Self {
         let defaults = PlanDefaults::default();
         Self {
             items: Vec::new(),
             tolerance_px: REFLOW_TOLERANCE_PX,
-            secondary_reflow_ms: defaults.secondary_reflow_ms,
-            primary_reflow_offset: defaults.reflow_offset_ms,
+            secondary_reflow_duration: defaults.secondary_reflow_duration,
+            secondary_fade_in: secondary_fade(
+                defaults.default_fade_in,
+                defaults.secondary_reflow_duration,
+            ),
+            secondary_fade_out: secondary_fade(
+                defaults.default_fade_out,
+                defaults.secondary_reflow_duration,
+            ),
+            secondary_offset_for_reflow: defaults.secondary_offset_for_reflow,
+            secondary_offset_for_fade_in: defaults.secondary_offset_for_fade_in,
+            primary_reflow_offset: defaults.primary_reflow_offset,
             primary_in_delay: defaults.primary_in_delay,
             primary_block_in_delay: defaults.primary_block_in_delay,
             has_exits: false,
-            stretch_secondary: STRETCH_SECONDARY_TO_AUTHORED_FADE,
             crossfade_reflow: CROSSFADE_REFLOW,
             symmetric_crossfade: SYMMETRIC_CROSSFADE,
             duration_rules: Vec::new(),
@@ -205,12 +233,19 @@ impl TransitionPlan {
 /// CSS-owned fallback durations, read once per plan build.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct PlanDefaults {
-    pub fade_in: u64,
-    pub fade_out: u64,
-    pub secondary_reflow_ms: u64,
+    pub default_fade_in: u64,
+    pub default_fade_out: u64,
+    /// How long the secondary slide runs; the fade tiers use `default_fade_*`
+    /// unless [`SECONDARY_FADE_USES_REFLOW_DURATION`] swaps them for this.
+    pub secondary_reflow_duration: u64,
+    /// Negative offsets: each secondary tier starts this many milliseconds before
+    /// the previous one ends — the slide before the fade-outs, the fade-ins before
+    /// the slide. A collapsed tier drops its offset and hands over immediately.
+    pub secondary_offset_for_reflow: i64,
+    pub secondary_offset_for_fade_in: i64,
     /// Wait before the reflow phase starts; entrance delays shorten by this much when
     /// nothing leaves, since only the exit phase is being waited out.
-    pub reflow_offset_ms: u64,
+    pub primary_reflow_offset: u64,
     pub primary_in_delay: u64,
     pub primary_block_in_delay: u64,
 }
@@ -220,15 +255,23 @@ impl PlanDefaults {
     pub(crate) fn from_css() -> Self {
         let fallback = Self::default();
         Self {
-            fade_in: read_css_time_ms("--default-fade-in", fallback.fade_in),
-            fade_out: read_css_time_ms("--default-fade-out", fallback.fade_out),
-            secondary_reflow_ms: read_css_time_ms(
+            default_fade_in: read_css_time_ms("--default-fade-in", fallback.default_fade_in),
+            default_fade_out: read_css_time_ms("--default-fade-out", fallback.default_fade_out),
+            secondary_reflow_duration: read_css_time_ms(
                 "--secondary-reflow-duration",
-                fallback.secondary_reflow_ms,
+                fallback.secondary_reflow_duration,
             ),
-            reflow_offset_ms: read_css_time_ms(
+            secondary_offset_for_reflow: read_css_offset_ms(
+                "--secondary-offset-for-reflow",
+                fallback.secondary_offset_for_reflow,
+            ),
+            secondary_offset_for_fade_in: read_css_offset_ms(
+                "--secondary-offset-for-fade-in",
+                fallback.secondary_offset_for_fade_in,
+            ),
+            primary_reflow_offset: read_css_time_ms(
                 "--primary-reflow-offset",
-                fallback.reflow_offset_ms,
+                fallback.primary_reflow_offset,
             ),
             primary_in_delay: read_css_time_ms("--primary-in-delay", fallback.primary_in_delay),
             primary_block_in_delay: read_css_time_ms(
@@ -271,8 +314,9 @@ pub(crate) fn build_with(
     // whole exit phase, so the replacement must not start fading in before it is gone.
     // Tracked containers carry no view-transition-name and are never snapshotted. With
     // nothing leaving, the whole primary schedule starts one reflow offset earlier: the
-    // reflow and both entrance delays move together, so the stages keep their spacing
-    // relative to one another and only the empty exit phase is dropped.
+    // reflow and the span entrance move together, so the stages keep their spacing
+    // relative to one another and only the empty exit phase is dropped. A whole new
+    // block then has nothing to hold back for and enters with the spans.
     let has_exits = builder
         .manager
         .has_seen_outside(|id| builder.lookup.contains_key(&id))
@@ -283,25 +327,48 @@ pub(crate) fn build_with(
     let shift = if has_exits {
         0
     } else {
-        defaults.reflow_offset_ms
+        defaults.primary_reflow_offset
+    };
+    // A whole new block holds back so the departing copy of the page it replaced is gone
+    // before it appears. With nothing fading out there is no copy to wait for, so it
+    // enters with the rest of the primary fade-in instead of waiting out the reflow.
+    let block_in_delay = if has_exits {
+        defaults.primary_block_in_delay
+    } else {
+        defaults.primary_in_delay
     };
     let mut items = builder.items;
     for item in &mut items {
         // Authored `in-*` tokens name their own delay and stay untouched.
-        if !item.is_authored_in() {
-            item.timing.in_delay = item.timing.in_delay.saturating_sub(shift);
+        if item.is_authored_in() {
+            continue;
         }
+        let base = if item.is_new_block {
+            block_in_delay
+        } else {
+            item.timing.in_delay
+        };
+        item.timing.in_delay = base.saturating_sub(shift);
     }
 
     TransitionPlan {
         items,
         tolerance_px: REFLOW_TOLERANCE_PX,
-        secondary_reflow_ms: defaults.secondary_reflow_ms,
-        primary_reflow_offset: defaults.reflow_offset_ms.saturating_sub(shift),
+        secondary_reflow_duration: defaults.secondary_reflow_duration,
+        secondary_fade_in: secondary_fade(
+            defaults.default_fade_in,
+            defaults.secondary_reflow_duration,
+        ),
+        secondary_fade_out: secondary_fade(
+            defaults.default_fade_out,
+            defaults.secondary_reflow_duration,
+        ),
+        secondary_offset_for_reflow: defaults.secondary_offset_for_reflow,
+        secondary_offset_for_fade_in: defaults.secondary_offset_for_fade_in,
+        primary_reflow_offset: defaults.primary_reflow_offset.saturating_sub(shift),
         primary_in_delay: defaults.primary_in_delay.saturating_sub(shift),
-        primary_block_in_delay: defaults.primary_block_in_delay.saturating_sub(shift),
+        primary_block_in_delay: block_in_delay.saturating_sub(shift),
         has_exits,
-        stretch_secondary: STRETCH_SECONDARY_TO_AUTHORED_FADE,
         crossfade_reflow: CROSSFADE_REFLOW,
         symmetric_crossfade: SYMMETRIC_CROSSFADE,
         duration_rules,
@@ -591,10 +658,10 @@ fn resolve_fades(
     (
         config
             .has_in
-            .then(|| config.fade_in.unwrap_or(defaults.fade_in)),
+            .then(|| config.fade_in.unwrap_or(defaults.default_fade_in)),
         config
             .has_out
-            .then(|| config.fade_out.unwrap_or(defaults.fade_out)),
+            .then(|| config.fade_out.unwrap_or(defaults.default_fade_out)),
     )
 }
 
@@ -877,10 +944,10 @@ mod tests {
             new_block_entry.tokens.is_empty(),
             "must not gain in- class token"
         );
-        assert_eq!(new_block_entry.timing.in_delay, 700);
+        assert_eq!(new_block_entry.timing.in_delay, 400);
         assert_eq!(same_page_plan.primary_reflow_offset, 0);
-        assert_eq!(same_page_plan.primary_in_delay, 300);
-        assert_eq!(same_page_plan.primary_block_in_delay, 700);
+        assert_eq!(same_page_plan.primary_in_delay, 400);
+        assert_eq!(same_page_plan.primary_block_in_delay, 400);
 
         // Authored block timing is preserved:
         let authored_entry = same_page_plan
@@ -903,7 +970,7 @@ mod tests {
             .entry(40, Span::new("replacement block").content_hash())
             .unwrap();
         assert_eq!(replacement.timing.in_delay, 1100);
-        assert_eq!(with_exit_plan.primary_reflow_offset, 400);
+        assert_eq!(with_exit_plan.primary_reflow_offset, 300);
         assert_eq!(with_exit_plan.primary_block_in_delay, 1100);
     }
 
@@ -920,7 +987,7 @@ mod tests {
         let first = plan_of(&before, &mut manager);
         assert!(!first.has_exits);
         assert_eq!(first.primary_reflow_offset, 0);
-        assert_eq!(first.primary_in_delay, 300);
+        assert_eq!(first.primary_in_delay, 400);
 
         let after = view_of(vec![
             StampedObject::new(Object::Paragraph(
@@ -934,7 +1001,7 @@ mod tests {
             rewrite.has_exits,
             "the rewritten item's old rendering still fades out"
         );
-        assert_eq!(rewrite.primary_reflow_offset, 400);
+        assert_eq!(rewrite.primary_reflow_offset, 300);
         assert_eq!(rewrite.primary_in_delay, 700);
         assert_eq!(rewrite.primary_block_in_delay, 1100);
     }

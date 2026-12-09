@@ -223,6 +223,15 @@ pub(crate) fn read_css_time_ms(
     var: &str,
     fallback: u64,
 ) -> u64 {
+    read_css_offset_ms(var, fallback as i64).max(0) as u64
+}
+
+/// Reads a signed CSS time custom property such as `-0.5s`, the offsets that start a
+/// tier before the previous one ends.
+pub(crate) fn read_css_offset_ms(
+    var: &str,
+    fallback: i64,
+) -> i64 {
     let Some(window) = web_sys::window() else {
         return fallback;
     };
@@ -245,7 +254,7 @@ pub(crate) fn read_css_time_ms(
             .parse::<f64>()
             .unwrap_or(fallback as f64 / 1000.0)
             * 1000.0)
-            .round() as u64;
+            .round() as i64;
     }
     fallback
 }

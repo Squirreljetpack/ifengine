@@ -9,6 +9,9 @@
 // The plan's `changed` flag is deliberately not consulted: it reports first sight, which
 // also covers elements that are already on screen and only need to move. Durations still
 // come from the plan (class names are never parsed here).
+// A secondary batch runs three tiers — fade-outs, the slide, fade-ins — and publishes
+// the tier starts the stylesheet animates with;
+// `--secondary-exit-duration` is the fade-out tier's end.
 export function run_view_transition(planJson, isSecondary, updateFn, onFinished) {
     let plan;
     try {
@@ -59,7 +62,8 @@ export function run_view_transition(planJson, isSecondary, updateFn, onFinished)
         updateFn();
         return new Promise(resolve => {
             setTimeout(() => {
-                classifyAndTag(plan, byName, oldMap, isSecondary);
+                const fades = classifyAndTag(plan, byName, oldMap, isSecondary);
+                if (isSecondary) applySecondarySchedule(plan, fades);
                 resolve();
             }, 0);
         });
@@ -69,6 +73,9 @@ export function run_view_transition(planJson, isSecondary, updateFn, onFinished)
         document.documentElement.style.removeProperty('--primary-in-delay');
         document.documentElement.style.removeProperty('--primary-block-in-delay');
         document.documentElement.style.removeProperty('--primary-reflow-offset');
+        for (const name of SECONDARY_VARS) {
+            document.documentElement.style.removeProperty(name);
+        }
         onFinished();
     }
 
@@ -106,37 +113,83 @@ function patchToReflow(el) {
     );
 }
 
+const SECONDARY_VARS = [
+    '--secondary-exit-duration',
+    '--secondary-fade-out',
+    '--secondary-fade-in',
+    '--secondary-reflow-delay',
+    '--secondary-fade-in-delay',
+];
+
 function classifyAndTag(plan, byName, oldMap, isSecondary) {
     const tolerancePx = plan.tolerancePx || 2.5;
-    let maxDur = 0;
+    const live = new Set();
+    const fades = { authoredIn: 0, authoredOut: 0, hasExit: false, hasReflow: false };
 
     for (const el of document.querySelectorAll('[data-vt-name]')) {
         if (isHidden(el)) continue;
         const name = el.dataset.vtName;
+        live.add(name);
         const entry = byName.get(name);
         const old = oldMap.get(name);
         const hash = el.dataset.vtHash || '';
         const hashChanged = !!(old && old.hash && hash && old.hash !== hash);
 
         if (!old || hashChanged || geometryChanged(old, el, tolerancePx)) {
-            if (entry) {
-                if (entry.fadeInMs) maxDur = Math.max(maxDur, entry.fadeInMs);
-                if (entry.fadeOutMs) maxDur = Math.max(maxDur, entry.fadeOutMs);
+            fades.authoredIn = Math.max(fades.authoredIn, (entry && entry.fadeInMs) || 0);
+            if (old) {
+                fades.hasExit = true;
+                fades.authoredOut = Math.max(fades.authoredOut, (entry && entry.fadeOutMs) || 0);
             }
-            const isBlockIn = !!(entry && entry.timing && entry.timing.inDelay && (!entry.tokens || entry.tokens.length === 0));
+            // The fade-in tier already waits out the slide, so an authored in-delay
+            // and the block-in promotion only pace primary runs.
+            const isBlockIn = !isSecondary && !!(entry && entry.timing && entry.timing.inDelay
+                && (!entry.tokens || entry.tokens.length === 0));
             patchToFade(el, isBlockIn);
         } else {
+            fades.hasReflow = true;
             patchToReflow(el);
         }
     }
 
-    // Stretching is opt-in (consts::STRETCH_SECONDARY_TO_AUTHORED_FADE). Otherwise the
-    // property is never written and every consumer falls back to --secondary-reflow-duration,
-    // so the slide and the cross-fades share the reflow duration.
-    if (isSecondary && plan.stretchSecondary && maxDur > 0) {
-        const effectiveDur = Math.max(plan.secondaryReflowMs || 1500, maxDur);
-        document.documentElement.style.setProperty('--secondary-duration', effectiveDur + 'ms');
+    // Departures exist only in the old snapshot: they fade out in the first tier.
+    for (const name of oldMap.keys()) {
+        if (live.has(name)) continue;
+        fades.hasExit = true;
+        const entry = byName.get(name);
+        fades.authoredOut = Math.max(fades.authoredOut, (entry && entry.fadeOutMs) || 0);
     }
+
+    return fades;
+}
+
+// Publishes the three tier starts for the stylesheet. A collapsed tier drops its
+// offset: the next tier starts where the skipped one would have.
+function applySecondarySchedule(plan, fades) {
+    const reflow = plan.secondaryReflowDuration || 650;
+    const out = fadeTier(plan.secondaryFadeOut || 1000, fades.authoredOut);
+    const enter = fadeTier(plan.secondaryFadeIn || 1000, fades.authoredIn);
+    const reflowDelay = fades.hasExit
+        ? Math.max(0, out.length + (plan.secondaryOffsetForReflow ?? -100))
+        : 0;
+    const fadeInDelay = fades.hasReflow
+        ? Math.max(reflowDelay, reflowDelay + reflow + (plan.secondaryOffsetForFadeIn ?? -100))
+        : reflowDelay;
+
+    const style = document.documentElement.style;
+    style.setProperty('--secondary-exit-duration', (fades.hasExit ? out.length : 0) + 'ms');
+    style.setProperty('--secondary-fade-out', out.unauthored + 'ms');
+    style.setProperty('--secondary-fade-in', enter.unauthored + 'ms');
+    style.setProperty('--secondary-reflow-delay', reflowDelay + 'ms');
+    style.setProperty('--secondary-fade-in-delay', fadeInDelay + 'ms');
+}
+
+// Authored durations tighten the tier: unauthored fades run the shorter of the
+// stylesheet default and the longest authored fade in the same direction, so a
+// batch ends on its longest fade instead of the default.
+function fadeTier(defaultMs, authoredMs) {
+    if (!authoredMs) return { length: defaultMs, unauthored: defaultMs };
+    return { length: authoredMs, unauthored: Math.min(defaultMs, authoredMs) };
 }
 
 // Size and horizontal shifts mean the element no longer occupies its old box; pure

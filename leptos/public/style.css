@@ -46,7 +46,7 @@
      3. Fade-In */
   --primary-fade-out-duration: 0.7s;
   --primary-fade-out-timing: cubic-bezier(0.33, 0.15, 0.6, 0.9);
-  --primary-reflow-offset: 0.4s; /* delay before reflow/crossfade begins */
+  --primary-reflow-offset: 0.3s; /* delay before reflow/crossfade begins */
   --primary-reflow-duration: 0.5s; /* duration of reflow/crossfade */
   --primary-reflow-timing: cubic-bezier(0.33, 0.15, 0.6, 0.9);
   --primary-in-delay: var(
@@ -59,17 +59,20 @@
   --primary-fade-in-timing: linear;
 
   /* Secondary View Transitions (delayed entrance/exit batches after page transitions)
-     All animations in a secondary batch start simultaneously at 0s with no stagger:
-     - Reflow / Cross-Fades run at batch reflow duration (--secondary-duration)
-     - Entering fades run at batch reflow duration (--secondary-duration)
-     - Departing fades run at batch reflow duration (--secondary-duration)
-     Whole batch settles together as one harmonious movement. */
-  /* Secondary-reflow-duration is the baseline for the secondary transition duration, while secondary-duration is set as a dynamically override if STRETCH_SECONDARY_TO_AUTHORED_FADE is enabled and a story item declares an authored fade duration longer than the baseline */
-  --secondary-reflow-duration: 1.3s;
+     Three tiers per batch, each starting its negative offset before the previous ends:
+     1. every fade-out runs at 0s
+     2. the slide runs --secondary-reflow-duration
+     3. every fade-in runs, all together
+     --secondary-exit-duration, --secondary-fade-{in,out}, --secondary-reflow-delay and
+     --secondary-fade-in-delay are computed per batch (their values depend on which
+     authored fades are present) and written on <html> by the backend. */
+  --secondary-reflow-duration: 0.65s;
+  --secondary-offset-for-reflow: -0.1s; /* the slide starts 0.1s before the last fade-out ends */
+  --secondary-offset-for-fade-in: -0.1s; /* the fade-ins start 0.1s before the slide ends */
   --secondary-reflow-timing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   /* Default fade duration for "in"/"out" classes without an explicit duration suffix */
-  --default-fade-in: 1.3s;
-  --default-fade-out: 1.3s;
+  --default-fade-in: 1s;
+  --default-fade-out: 1s;
 }
 
 * {
@@ -868,7 +871,7 @@ h6.passage-heading {
 
 /* Authored exit (`out-*`): fade in place, then the Removed phase hides the element. */
 .fade-out-removed {
-  animation: fade-out var(--vt-fade-out, var(--default-fade-out, 1.5s))
+  animation: fade-out var(--vt-fade-out, var(--default-fade-out, 1s))
     cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
   pointer-events: none;
 }
@@ -960,7 +963,7 @@ html, :root {
 
 /* Items with .reflow: repositioning starts after reflow-offset */
 ::view-transition-group(*) {
-  animation-delay: var(--primary-reflow-offset, 0.2s) !important;
+  animation-delay: var(--primary-reflow-offset, 0.3s) !important;
   animation-duration: var(--primary-reflow-duration, 0.5s) !important;
   animation-timing-function: var(
     --primary-reflow-timing,
@@ -972,29 +975,29 @@ html, :root {
 /* Items with .reflow: simultaneous linear cross-fade that keeps opacity at 1 + slide to final position */
 ::view-transition-old(.reflow) {
   animation: fade-out var(--primary-reflow-duration, 0.5s) linear
-    var(--primary-reflow-offset, 0.2s) both !important;
+    var(--primary-reflow-offset, 0.3s) both !important;
 }
 
 ::view-transition-new(.reflow) {
   animation: fade-in var(--primary-reflow-duration, 0.5s) linear
-    var(--primary-reflow-offset, 0.2s) both !important;
+    var(--primary-reflow-offset, 0.3s) both !important;
 }
 
 /* --------------------------------------------------------------------------
    SECONDARY VIEW TRANSITIONS
-   - Reflow starts immediately (animation-delay: 0s)
-   - Fade-in/out for scheduled affected items starts immediately (animation-delay: 0s)
-   - Reflowed existing items keep opacity 1 (no cross-fading, old snapshot hidden)
-   - Fades run at the batch's reflow duration, so movement and fades end together;
-     --default-fade-* only reaches authored token durations via the plan
+   Three tiers per batch, each starting its negative offset before the previous ends:
+   1. every fade-out runs at 0s and keeps the old box until the tier ends
+   2. the slide runs --secondary-reflow-duration from --secondary-reflow-delay
+   3. every fade-in runs from --secondary-fade-in-delay, all together
+   The delays and fade lengths depend on which authored fades the batch actually
+   contains, so the backend computes them per batch and writes them on <html>;
+   a tier with nothing in it collapses and the next one starts where it would have.
+   Reflowed existing items keep opacity 1 (no cross-fading, old snapshot hidden)
    -------------------------------------------------------------------------- */
 
 html.secondary-transition::view-transition-group(*) {
-  animation-delay: 0s !important;
-  animation-duration: var(
-    --secondary-duration,
-    var(--secondary-reflow-duration, 1.5s)
-  ) !important;
+  animation-delay: var(--secondary-reflow-delay, 0s) !important;
+  animation-duration: var(--secondary-reflow-duration, 0.65s) !important;
   animation-fill-mode: both !important;
   animation-timing-function: var(
     --secondary-reflow-timing,
@@ -1002,8 +1005,12 @@ html.secondary-transition::view-transition-group(*) {
   ) !important;
 }
 
+/* A fading item's box stays where its old copy was until the fade-out tier ends,
+   then snaps so the fade-in tier shows the new copy at its new box. */
 html.secondary-transition::view-transition-group(.fade) {
-  animation: none !important;
+  animation-delay: var(--secondary-exit-duration, 0s) !important;
+  animation-duration: 0.001s !important;
+  animation-fill-mode: both !important;
 }
 
 /* Reflowed unchanged items in secondary transitions: old snapshot hidden, new snapshot opacity 1 */
@@ -1018,17 +1025,15 @@ html.secondary-transition::view-transition-new(.reflow) {
   opacity: 1 !important;
 }
 
-/* Affected entering items */
+/* Affected entering items: the whole fade-in tier starts together */
 html.secondary-transition::view-transition-new(.fade) {
-  animation: fade-in
-    var(--secondary-duration, var(--secondary-reflow-duration, 1.5s)) linear 0s
-    both !important;
+  animation: fade-in var(--secondary-fade-in, var(--default-fade-in, 1s)) linear
+    var(--secondary-fade-in-delay, 0s) both !important;
 }
 
-/* Affected exiting items */
+/* Affected exiting items: the whole fade-out tier starts together at 0s */
 html.secondary-transition::view-transition-old(.fade) {
-  animation: fade-out
-    var(--secondary-duration, var(--secondary-reflow-duration, 1.5s))
+  animation: fade-out var(--secondary-fade-out, var(--default-fade-out, 1s))
     cubic-bezier(0.25, 0.46, 0.45, 0.94) 0s both !important;
 }
 
@@ -1044,7 +1049,11 @@ html.secondary-transition::view-transition-old(.fade) {
         (.vt-crossfade-in / .vt-layer-in) and blends the overlay additively.
       - Phase 3 (--primary-fade-in-offset delay): Brand new entering elements (.vt-enter) fade in.
    2. Secondary transitions (delayed batches after page transitions):
-      - All batch animations start simultaneously at 0s with no stagger.
+      - Phase 1 (0s delay): Departing and replaced copies (.vt-leave) fade out.
+      - Phase 2 (--secondary-reflow-delay): Moved blocks slide their clones.
+      - Phase 3 (--secondary-fade-in-delay): Brand new entering elements (.vt-enter) fade in.
+      The three delays, and the unauthored fade lengths, are computed per batch and
+      written on <html> by the backend (see SECONDARY VARS in css.js).
    -------------------------------------------------------------------------- */
 
 html[data-vt-backend="css"] {
@@ -1054,7 +1063,7 @@ html[data-vt-backend="css"] {
     --primary-fade-out-timing,
     cubic-bezier(0.33, 0.15, 0.6, 0.9)
   );
-  --css-crossfade-delay: var(--primary-reflow-offset, 0.2s);
+  --css-crossfade-delay: var(--primary-reflow-offset, 0.3s);
   --css-crossfade-duration: var(--primary-reflow-duration, 0.5s);
   --css-fade-in-delay: var(
     --primary-fade-in-offset,
@@ -1062,7 +1071,7 @@ html[data-vt-backend="css"] {
   );
   --css-fade-in: var(--primary-fade-in-duration, 0.6s);
   --css-fade-in-timing: var(--primary-fade-in-timing, linear);
-  --css-reflow-delay: var(--primary-reflow-offset, 0.2s);
+  --css-reflow-delay: var(--primary-reflow-offset, 0.3s);
   --css-reflow: var(--primary-reflow-duration, 0.5s);
   --css-reflow-timing: var(
     --primary-reflow-timing,
@@ -1072,27 +1081,13 @@ html[data-vt-backend="css"] {
 
 html.secondary-transition[data-vt-backend="css"] {
   --css-fade-out-delay: 0s;
-  --css-fade-out: var(
-    --secondary-duration,
-    var(--secondary-reflow-duration, 1.3s)
-  );
+  --css-fade-out: var(--secondary-fade-out, var(--default-fade-out, 1s));
   --css-fade-out-timing: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  --css-crossfade-delay: 0s;
-  --css-crossfade-duration: var(
-    --secondary-duration,
-    var(--secondary-reflow-duration, 1.3s)
-  );
-  --css-fade-in-delay: 0s;
-  --css-fade-in: var(
-    --secondary-duration,
-    var(--secondary-reflow-duration, 1.3s)
-  );
+  --css-fade-in-delay: var(--secondary-fade-in-delay, 0s);
+  --css-fade-in: var(--secondary-fade-in, var(--default-fade-in, 1s));
   --css-fade-in-timing: linear;
-  --css-reflow-delay: 0s;
-  --css-reflow: var(
-    --secondary-duration,
-    var(--secondary-reflow-duration, 1.3s)
-  );
+  --css-reflow-delay: var(--secondary-reflow-delay, 0s);
+  --css-reflow: var(--secondary-reflow-duration, 0.65s);
   --css-reflow-timing: var(
     --secondary-reflow-timing,
     cubic-bezier(0.25, 0.46, 0.45, 0.94)
