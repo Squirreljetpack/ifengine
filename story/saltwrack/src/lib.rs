@@ -3,6 +3,8 @@ pub mod chap1d;
 pub mod chap2;
 pub mod chap3;
 
+ifengine::context!(State);
+
 pub type Game = ifengine::Game<State>;
 pub fn new() -> Game {
     ifengine::Game!(chap1::p1)

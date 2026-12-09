@@ -110,7 +110,7 @@ fn day_five(s: &mut State) {
 }
 
 #[ifview]
-fn dead_walkers_find(_s: &mut State) {
+fn dead_walkers_find() {
     p!(
         "A mist hovers over the ice, shrouds the sun in steady unchanging grey. The land looks flat in such diffuse light."
     );
@@ -157,7 +157,7 @@ fn ignore_walkers(s: &mut State) {
 }
 
 #[ifview]
-fn scavenging(_s: &mut State) {
+fn scavenging() {
     p!(
         "It's not marked on your map, but in the distance you see the bulk of some building, tilted above the ice field. It looks lonely, half-buried, like a cinderblock dropped and embedded into the land."
     );
@@ -497,7 +497,7 @@ fn walker_t_energizing(s: &mut State) {
 // Day 6 - Sickness Branch (Oracle V path)
 
 #[ifview]
-fn oracle_first_badair(_s: &mut State) {
+fn oracle_first_badair() {
     p!(
         "The oracle has a persistent cough that develops quickly over the day, until they are doubled over in their seat of the vehicle, gasping for breath. They insist that they're fine; they insist that you keep going."
     );
@@ -570,7 +570,7 @@ fn dismount_oracle(s: &mut State) {
 }
 
 #[ifview]
-fn oracle_dying_pessimistic(_s: &mut State) {
+fn oracle_dying_pessimistic() {
     p!(
         "“I know... I wish you would try. You've made it possible for us to be here. For me to...” You watch them realize, belatedly, what they've said. “I mean—no, I wasn't blaming you, I mean that I'd rather be here, no matter what. I hope I can still be of service to your expedition.”"
     );
@@ -832,7 +832,7 @@ fn journal_navigation(s: &mut State) {
 // Day 6 - Sickness Branch (Player catches spirelung - Bad End)
 
 #[ifview]
-fn you_first_badair(_s: &mut State) {
+fn you_first_badair() {
     p!("It is a good day, by anyone's standards.");
     p!(
         "But you feel a scratching in your throat, or deeper down in your chest. A migraine looms, pulses, threatens to burst upon you. It seems too trivial to complain to your colleagues about, but it worries you nevertheless."
@@ -1014,7 +1014,7 @@ fn oracle_convo_coldsnap(s: &mut State) {
 }
 
 #[ifview]
-fn vi_wick_convo(_s: &mut State) {
+fn vi_wick_convo() {
     p!("The oracle adjusts their spectacles. “Ah. No. I grew up in Wick.”");
     p!(
         "Oh. That makes some sort of sense. Wick is a tiny city-state to the north of Firmament, founded by restive self-imposed exiles from the cooperative kamis state. Those who prioritized their individuality over the collective good, hundreds of years ago. Profiteers, or those who wished to be. Today, Wick is ideologically and economically unimposing. It gets dark, so you've heard, in winters."
@@ -1023,7 +1023,7 @@ fn vi_wick_convo(_s: &mut State) {
 }
 
 #[ifview]
-fn vi_wick_story(_s: &mut State) {
+fn vi_wick_story() {
     p!(
         "The oracle's expressions are often hard to read. As they begin, their voice is soft and almost monotone."
     );
@@ -1050,7 +1050,7 @@ fn vi_wick_story(_s: &mut State) {
 }
 
 #[ifview]
-fn vi_firmament_sorry(_s: &mut State) {
+fn vi_firmament_sorry() {
     p!(
         "“Mmh. It was a long time ago. But I couldn't stay in Wick. And...” They tilt their head to the side. “You went to Hearth too. I won't speculate. Hearth is abundant in resources, especially for academics... I was a research assistant, for a long time. I liked it. At any rate, Hearth wouldn't be nearly so grand without the materials mined by Clay. It makes me feel strange, living off someone else's labor. I've never seen Firmament, but I think I'd like to someday.”"
     );
@@ -1064,7 +1064,7 @@ fn vi_firmament_sorry(_s: &mut State) {
 }
 
 #[ifview]
-fn vi_firmament_other(_s: &mut State) {
+fn vi_firmament_other() {
     p!(
         "They nod tersely, wringing their hands. “I'm sure. I'm sure it has... failings. Every city must. I wish...”"
     );
@@ -1081,7 +1081,7 @@ fn vi_firmament_other(_s: &mut State) {
 }
 
 #[ifview]
-fn s_city_convo(_s: &mut State) {
+fn s_city_convo() {
     p!(
         "“Rye.” The southernmost city-state, far from Hearth. Known for its agricultural capability, and thus comparatively easy and bountiful quality of life. Unprompted, the oracle volunteers, “I was an artist.”"
     );
@@ -1113,7 +1113,7 @@ fn s_art_details(s: &mut State) {
 }
 
 #[ifview]
-fn s_art_leave(_s: &mut State) {
+fn s_art_leave() {
     p!(
         "You spend the rest of the day on your own, cataloguing observations and putting your notes in order."
     );
@@ -1141,7 +1141,7 @@ fn s_exile_talk(s: &mut State) {
 }
 
 #[ifview]
-fn s_occipit_story(_s: &mut State) {
+fn s_occipit_story() {
     p!(
         "The oracle settles, with a languid motion, to sit more comfortably. “For a time I lived in an apartment in central Rye. I was an artist. Sometimes I modelled for other people, too. Rye center is old and beautiful, but it's so busy. So loud. And I had had a conflict with the owner of the building I was living in. I had to get away for some time.”"
     );
@@ -1165,7 +1165,7 @@ fn s_occipit_story(_s: &mut State) {
 }
 
 #[ifview]
-fn s_exile_strange(_s: &mut State) {
+fn s_exile_strange() {
     p!(
         "They nod, though they seem lost in thought. “Isn't it? I don't know anything more, like what happened to the person. I don't know. I think he really did do it.”"
     );
@@ -1286,7 +1286,7 @@ fn walker_a_quiet(s: &mut State) {
 }
 
 #[ifview]
-fn walker_t_past(_s: &mut State) {
+fn walker_t_past() {
     p!(
         "The saltwalker nods. “Makes sense. You might well get what you want, if you're right about the objective. If we make it up there... I can't imagine the sort of things you'll find, but maybe you have an idea. Then we'll be part of history ourselves.”"
     );
@@ -1317,7 +1317,7 @@ fn walker_t_future(s: &mut State) {
 }
 
 #[ifview]
-fn walker_t_obsessed(_s: &mut State) {
+fn walker_t_obsessed() {
     p!(
         "The saltwalker nods slowly, looking troubled. “I've seen many like you. Be sure to keep in control of yourself, as best as you can. Sometimes the wrack snares your mind.” A brief smile. “But I'm sure you're smarter than most, hm?”"
     );
@@ -1359,7 +1359,7 @@ fn chemical_lamp_inspect(s: &mut State) {
 }
 
 #[ifview]
-fn keep_up_studies(_s: &mut State) {
+fn keep_up_studies() {
     p!(
         "There's not much observation you can safely do while the temperatures are so hazardous. You don't dare venture far from camp. But the wind is high; it might be a good time to take a sample of",
         link!("airborne particulates.", particulate_matter_1)
@@ -1367,7 +1367,7 @@ fn keep_up_studies(_s: &mut State) {
 }
 
 #[ifview]
-fn particulate_matter_1(_s: &mut State) {
+fn particulate_matter_1() {
     p!(
         "You use a fine filter to trap the airborne stuff, then deposit it onto a glass slide for examination. Most of it is merely jagged-edged dust, crystals of salt and other chemicals, bits of stone. High in silica, though you're no geologist."
     );

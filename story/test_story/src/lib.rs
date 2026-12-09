@@ -14,6 +14,8 @@ pub struct State {
     pub i: usize,
 }
 
+ifengine::context!(State);
+
 pub type Game = ifengine::Game<State>;
 pub fn new() -> Game {
     ifengine::Game!(chap1::rainy_day)

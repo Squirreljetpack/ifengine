@@ -151,7 +151,7 @@ fn sunny_day(state: &mut State) {
 }
 
 #[ifview]
-fn weather_station(_: &mut State) {
+fn weather_station() {
     p!("--- Weather Station (Embedded) ---");
     choice! {
         "Check barometer" => "The needle is falling rapidly; barometric pressure is 982 hPa.",
@@ -161,7 +161,7 @@ fn weather_station(_: &mut State) {
 }
 
 #[ifview]
-fn sensor_logs(_: &mut State) {
+fn sensor_logs() {
     p!("--- Historical Sensor Logs Archive ---");
     p!("Sensor record: anomalous salt squalls recorded in years 188, 204, and 214.");
     p!(back!("Back to main weather station"));

@@ -3,7 +3,7 @@ use ifengine::elements::*;
 use ifengine::{ifview, utils::MaskExt};
 
 #[ifview]
-fn p1(_s: &mut State) {
+fn p1() {
     ps!(
         "If summer meant heat, this ground would thaw. The thin soil would flourish; the wastes beyond the city would be green.",
         "You gaze out to the east, past the old ornate window of the Observational Society. The sun glares on dead white. South, the city's low familiar skyline begins, the buildings hunched as though they fear the sky. Soon you will leave this place.",
@@ -12,7 +12,7 @@ fn p1(_s: &mut State) {
 }
 
 #[ifview]
-fn p2(_s: &mut State) {
+fn p2() {
     h!(
         s!("SALTWRACK"),
         // .cls("center")
@@ -177,7 +177,7 @@ fn select_oracle_1(s: &mut State) {
 }
 
 #[ifview]
-fn view_oracle_2(_s: &mut State) {
+fn view_oracle_2() {
     p!(
         "They are tall, brown-skinned, clad in layers of faded floral-patterned fabric; the overall impression is of striking elegance, despite their dishevelment. Their long hair is tied back in a thick braid. The skin of their arms is inked with spiralling, oddly precise sigils, like blueprints for an unknown mechanism. They gaze off into some dreamy distance, eyes wide and dark and utterly calm."
     );
@@ -212,7 +212,7 @@ fn select_oracle_2(s: &mut State) {
 }
 
 #[ifview]
-fn view_walker_1(_s: &mut State) {
+fn view_walker_1() {
     p!(
         "He seems every bit a man of Hearth, with his warm dark skin and tightly coiled hair. He must be the oldest person in the room; there are deep wrinkles around his eyes, and his wiry beard is mostly grey. He looks almost skittish. You notice little glinting pendants wired onto his clothing: the saltwalker waysign sigils, you think. You can't tell what they mean."
     );
@@ -245,7 +245,7 @@ fn select_walker_1(s: &mut State) {
 }
 
 #[ifview]
-fn view_walker_2(_s: &mut State) {
+fn view_walker_2() {
     p!(
         "She is plumply muscular, short-haired, with moles scattered over her pale skin. Her hands are cut by the crossing marks of scars. She wears a selection of knives openly. Her eyes are concealed by a glassy black helm whose purpose is arcane to you, but her body language seems friendly and energetic."
     );
@@ -323,7 +323,7 @@ fn crew_selected(s: &mut State) {
 }
 
 #[ifview]
-fn preparations(_s: &mut State) {
+fn preparations() {
     p!(
         "Some of your time is taken up by organizing supplies, some by being warned. You've taken part in a few short expeditions, years ago: but not far from the edges of the city you lived in then, and none longer than a week. This is different. Some have tried, and failed, to reach the heart of the salt wrack. There is a very real chance that you too will never return. You have no doubt your companions are preparing in whatever ways they see fit."
     );
@@ -574,7 +574,7 @@ fn first_night(s: &mut State) {
 }
 
 #[ifview]
-fn think_hearth(_s: &mut State) {
+fn think_hearth() {
     p!(
         "Hearth is the home of scientific acclaim, and provides lavish support for its interpreters. It's why you chose to move there. The city-state is rich with resources, and maintains a polished, venerable air of respectability. A great oak tree grows outside Hearth's university, sheltered by a thin shining polymer structure that makes the campus temperate. The tree is around a hundred and fifty years old, if you recall correctly. The institution predates it."
     );
@@ -588,7 +588,7 @@ fn think_hearth(_s: &mut State) {
 }
 
 #[ifview]
-fn think_purpose(_s: &mut State) {
+fn think_purpose() {
     p!("You reflect on the reason you're all here.");
     p!(
         "Your proposal for an expedition was beyond bold. Audacious, or foolhardy. Many interpreters before you have braved the salt wrack for specimens, maps, or other revelations of the landscape. But you, and your colleagues at the Observational Society, seek the center of the cataclysm that undid the world. To that end, you will travel north for hundreds of miles, through the desolate cold. What you are attempting has never been done. You will be legendary in science and history, if somehow you succeed."
@@ -740,14 +740,14 @@ fn day_three(s: &mut State) {
 }
 
 #[ifview]
-fn preglacier_day_text(_s: &mut State) {
+fn preglacier_day_text() {
     p!(
         "Yellow sky, gray land, sickly crystalline sun. You pass massive floes, heaped up as though this were the edge of an ocean."
     );
 }
 
 #[ifview]
-fn aero_wreck(_s: &mut State) {
+fn aero_wreck() {
     p!(
         "Something is heaped up in the distance, standing out against the stark white field. Once you get close enough, you see that it's a mechanical carcass: the wreck of an aeromobile, a rare relic from Firmament's experimentation. Its metal shell is warped and buckled from the weight and movement of ice; it might have been downed decades ago. As far as you're aware, engineers have largely given up on the possibility of powered flight."
     );

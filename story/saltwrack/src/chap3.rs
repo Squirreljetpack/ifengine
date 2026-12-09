@@ -86,14 +86,14 @@ fn waterfall_spring(s: &mut State) {
 }
 
 #[ifview]
-fn wrackplain_fly_day(_s: &mut State) {
+fn wrackplain_fly_day() {
     p!(
         "An uncharacteristic warmth brings little black flies to prick at your exposed skin. You wonder what they feed on, how long they spend frozen into the soil before a brief day of flight."
     );
 }
 
 #[ifview]
-fn black_mold(_s: &mut State) {
+fn black_mold() {
     p!(
         "You heat up some canned food for dinner. When you open it, you're startled: a film of deep black fuzz floats atop the soup."
     );
@@ -312,7 +312,7 @@ fn day_ten(s: &mut State) {
 // Branch A: The Big Lake
 
 #[ifview]
-fn big_lake(_s: &mut State) {
+fn big_lake() {
     p!(
         "The mapped path takes you around the shoreline of a vast frozen lake, more like an inland sea. It would be quicker to simply cross over the ice; the vehicle's clawed feet won't slip. But you're not sure whether it's thick enough. You might be in danger of falling through."
     );
