@@ -9,7 +9,7 @@ use ifengine::ifview;
 // ---------------- DAY 4 ----------------
 
 #[ifview]
-pub fn day_four(s: &mut State) {
+fn day_four(s: &mut State) {
     once!(0: {
         s.days = 4;
         s.rations = s.rations.saturating_sub(6);
@@ -55,7 +55,7 @@ pub fn day_four(s: &mut State) {
 }
 
 #[ifview]
-pub fn day_four_talk(s: &mut State) {
+fn day_four_talk(s: &mut State) {
     once!(0: {
         s.relation_oracle += 1;
     });
@@ -72,7 +72,7 @@ pub fn day_four_talk(s: &mut State) {
 }
 
 #[ifview]
-pub fn day_four_sleep(s: &mut State) {
+fn day_four_sleep(s: &mut State) {
     if !s.used_backstory {
         p!(
             "You think of your former life in",
@@ -92,7 +92,7 @@ pub fn day_four_sleep(s: &mut State) {
 // ---------------- DAY 5 ----------------
 
 #[ifview]
-pub fn day_five(s: &mut State) {
+fn day_five(s: &mut State) {
     once!(0: {
         s.days = 5;
         s.miles += 23;
@@ -110,7 +110,7 @@ pub fn day_five(s: &mut State) {
 }
 
 #[ifview]
-pub fn dead_walkers_find(_s: &mut State) {
+fn dead_walkers_find(_s: &mut State) {
     p!(
         "A mist hovers over the ice, shrouds the sun in steady unchanging grey. The land looks flat in such diffuse light."
     );
@@ -125,7 +125,7 @@ pub fn dead_walkers_find(_s: &mut State) {
 }
 
 #[ifview]
-pub fn investigate_walkers(s: &mut State) {
+fn investigate_walkers(s: &mut State) {
     once!(0: {
         s.dread += 2;
         s.miles += 11;
@@ -143,7 +143,7 @@ pub fn investigate_walkers(s: &mut State) {
 }
 
 #[ifview]
-pub fn ignore_walkers(s: &mut State) {
+fn ignore_walkers(s: &mut State) {
     once!(0: {
         s.miles += 32;
         s.north += 32;
@@ -157,7 +157,7 @@ pub fn ignore_walkers(s: &mut State) {
 }
 
 #[ifview]
-pub fn scavenging(_s: &mut State) {
+fn scavenging(_s: &mut State) {
     p!(
         "It's not marked on your map, but in the distance you see the bulk of some building, tilted above the ice field. It looks lonely, half-buried, like a cinderblock dropped and embedded into the land."
     );
@@ -175,7 +175,7 @@ pub fn scavenging(_s: &mut State) {
 }
 
 #[ifview]
-pub fn investigate_waystation(s: &mut State) {
+fn investigate_waystation(s: &mut State) {
     p!(
         "You rummage through the structure; it seems like it used to be a waystation. It's almost entirely empty, rimed by salt stains and frost. There are a few canisters lying around, and rugged furniture."
     );
@@ -197,7 +197,7 @@ pub fn investigate_waystation(s: &mut State) {
 }
 
 #[ifview]
-pub fn make_campfire(s: &mut State) {
+fn make_campfire(s: &mut State) {
     once!(0: {
         s.dread = (s.dread - 4).max(0);
         s.relation_walker += 2;
@@ -215,7 +215,7 @@ pub fn make_campfire(s: &mut State) {
 }
 
 #[ifview]
-pub fn ignore_waystation(s: &mut State) {
+fn ignore_waystation(s: &mut State) {
     once!(0: {
         s.relation_walker -= 2;
         s.miles += 33;
@@ -246,7 +246,7 @@ pub fn ignore_waystation(s: &mut State) {
 // ---------------- DAY 6 ----------------
 
 #[ifview]
-pub fn day_six(s: &mut State) {
+fn day_six(s: &mut State) {
     once!(0: {
         s.days = 6;
         s.rations = s.rations.saturating_sub(6);
@@ -282,7 +282,7 @@ pub fn day_six(s: &mut State) {
 // Day 6 - Reflections (Healthy path)
 
 #[ifview]
-pub fn reflect_oracle(s: &mut State) {
+fn reflect_oracle(s: &mut State) {
     match s.oracle {
         Oracle::V => {
             p!(
@@ -318,7 +318,7 @@ pub fn reflect_oracle(s: &mut State) {
 }
 
 #[ifview]
-pub fn oracle_v_unsettling(s: &mut State) {
+fn oracle_v_unsettling(s: &mut State) {
     once!(0: {
         s.relation_oracle -= 2;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -330,7 +330,7 @@ pub fn oracle_v_unsettling(s: &mut State) {
 }
 
 #[ifview]
-pub fn oracle_v_polite(s: &mut State) {
+fn oracle_v_polite(s: &mut State) {
     once!(0: {
         s.relation_oracle += 1;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -342,7 +342,7 @@ pub fn oracle_v_polite(s: &mut State) {
 }
 
 #[ifview]
-pub fn oracle_v_helpful(s: &mut State) {
+fn oracle_v_helpful(s: &mut State) {
     once!(0: {
         s.relation_oracle += 3;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -354,7 +354,7 @@ pub fn oracle_v_helpful(s: &mut State) {
 }
 
 #[ifview]
-pub fn oracle_s_strange(s: &mut State) {
+fn oracle_s_strange(s: &mut State) {
     once!(0: {
         s.relation_walker -= 2;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -366,7 +366,7 @@ pub fn oracle_s_strange(s: &mut State) {
 }
 
 #[ifview]
-pub fn oracle_s_harmless(s: &mut State) {
+fn oracle_s_harmless(s: &mut State) {
     once!(0: {
         s.relation_oracle += 1;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -378,7 +378,7 @@ pub fn oracle_s_harmless(s: &mut State) {
 }
 
 #[ifview]
-pub fn oracle_s_sweet(s: &mut State) {
+fn oracle_s_sweet(s: &mut State) {
     once!(0: {
         s.relation_oracle += 3;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -390,7 +390,7 @@ pub fn oracle_s_sweet(s: &mut State) {
 }
 
 #[ifview]
-pub fn reflect_walker(s: &mut State) {
+fn reflect_walker(s: &mut State) {
     match s.walker {
         Walker::A => {
             p!(
@@ -420,7 +420,7 @@ pub fn reflect_walker(s: &mut State) {
 }
 
 #[ifview]
-pub fn walker_a_dreary(s: &mut State) {
+fn walker_a_dreary(s: &mut State) {
     once!(0: {
         s.relation_walker -= 2;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -435,7 +435,7 @@ pub fn walker_a_dreary(s: &mut State) {
 }
 
 #[ifview]
-pub fn walker_a_prudent(s: &mut State) {
+fn walker_a_prudent(s: &mut State) {
     once!(0: {
         s.relation_walker += 1;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -447,7 +447,7 @@ pub fn walker_a_prudent(s: &mut State) {
 }
 
 #[ifview]
-pub fn walker_a_steadfast(s: &mut State) {
+fn walker_a_steadfast(s: &mut State) {
     once!(0: {
         s.relation_walker += 3;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -459,7 +459,7 @@ pub fn walker_a_steadfast(s: &mut State) {
 }
 
 #[ifview]
-pub fn walker_t_crude(s: &mut State) {
+fn walker_t_crude(s: &mut State) {
     once!(0: {
         s.relation_walker -= 2;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -471,7 +471,7 @@ pub fn walker_t_crude(s: &mut State) {
 }
 
 #[ifview]
-pub fn walker_t_driven(s: &mut State) {
+fn walker_t_driven(s: &mut State) {
     once!(0: {
         s.relation_walker += 1;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -483,7 +483,7 @@ pub fn walker_t_driven(s: &mut State) {
 }
 
 #[ifview]
-pub fn walker_t_energizing(s: &mut State) {
+fn walker_t_energizing(s: &mut State) {
     once!(0: {
         s.relation_walker += 3;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -497,7 +497,7 @@ pub fn walker_t_energizing(s: &mut State) {
 // Day 6 - Sickness Branch (Oracle V path)
 
 #[ifview]
-pub fn oracle_first_badair(_s: &mut State) {
+fn oracle_first_badair(_s: &mut State) {
     p!(
         "The oracle has a persistent cough that develops quickly over the day, until they are doubled over in their seat of the vehicle, gasping for breath. They insist that they're fine; they insist that you keep going."
     );
@@ -514,7 +514,7 @@ pub fn oracle_first_badair(_s: &mut State) {
 }
 
 #[ifview]
-pub fn night_passes_no_dream(s: &mut State) {
+fn night_passes_no_dream(s: &mut State) {
     once!(0: {
         s.days += 1;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -537,7 +537,7 @@ pub fn night_passes_no_dream(s: &mut State) {
 }
 
 #[ifview]
-pub fn dismount_oracle(s: &mut State) {
+fn dismount_oracle(s: &mut State) {
     once!(0: {
         s.days += 3;
         s.rations = s.rations.saturating_sub(18);
@@ -570,7 +570,7 @@ pub fn dismount_oracle(s: &mut State) {
 }
 
 #[ifview]
-pub fn oracle_dying_pessimistic(_s: &mut State) {
+fn oracle_dying_pessimistic(_s: &mut State) {
     p!(
         "“I know... I wish you would try. You've made it possible for us to be here. For me to...” You watch them realize, belatedly, what they've said. “I mean—no, I wasn't blaming you, I mean that I'd rather be here, no matter what. I hope I can still be of service to your expedition.”"
     );
@@ -584,7 +584,7 @@ pub fn oracle_dying_pessimistic(_s: &mut State) {
 }
 
 #[ifview]
-pub fn oracle_dying_promise(s: &mut State) {
+fn oracle_dying_promise(s: &mut State) {
     once!(0: {
         s.relation_oracle += 2;
     });
@@ -598,7 +598,7 @@ pub fn oracle_dying_promise(s: &mut State) {
 }
 
 #[ifview]
-pub fn oracle_dying_promise_addr(s: &mut State) {
+fn oracle_dying_promise_addr(s: &mut State) {
     once!(0: {
         s.relation_oracle += 4;
     });
@@ -612,7 +612,7 @@ pub fn oracle_dying_promise_addr(s: &mut State) {
 }
 
 #[ifview]
-pub fn oracle_rip_morning(s: &mut State) {
+fn oracle_rip_morning(s: &mut State) {
     once!(0: {
         s.days += 1;
         s.rations = s.rations.saturating_sub(9);
@@ -649,7 +649,7 @@ pub fn oracle_rip_morning(s: &mut State) {
 }
 
 #[ifview]
-pub fn oracle_passes_away(s: &mut State) {
+fn oracle_passes_away(s: &mut State) {
     once!(0: {
         s.dread += 6;
         s.crew -= 1;
@@ -693,7 +693,7 @@ pub fn oracle_passes_away(s: &mut State) {
 }
 
 #[ifview]
-pub fn observe_funerary_rites(s: &mut State) {
+fn observe_funerary_rites(s: &mut State) {
     match s.walker {
         Walker::T => {
             p!(
@@ -728,7 +728,7 @@ pub fn observe_funerary_rites(s: &mut State) {
 }
 
 #[ifview]
-pub fn perform_autopsy(s: &mut State) {
+fn perform_autopsy(s: &mut State) {
     once!(0: {
         s.relation_walker -= 5;
         s.dread += 3;
@@ -766,7 +766,7 @@ pub fn perform_autopsy(s: &mut State) {
 }
 
 #[ifview]
-pub fn hear_walker_out(s: &mut State) {
+fn hear_walker_out(s: &mut State) {
     once!(0: {
         s.relation_walker += 2;
     });
@@ -786,7 +786,7 @@ pub fn hear_walker_out(s: &mut State) {
 }
 
 #[ifview]
-pub fn refuse_turn_back(s: &mut State) {
+fn refuse_turn_back(s: &mut State) {
     once!(0: {
         s.relation_walker -= 1;
     });
@@ -806,7 +806,7 @@ pub fn refuse_turn_back(s: &mut State) {
 }
 
 #[ifview]
-pub fn journal_navigation(s: &mut State) {
+fn journal_navigation(s: &mut State) {
     once!(0: {
         s.days += 1;
         s.journal_nav = true;
@@ -832,7 +832,7 @@ pub fn journal_navigation(s: &mut State) {
 // Day 6 - Sickness Branch (Player catches spirelung - Bad End)
 
 #[ifview]
-pub fn you_first_badair(_s: &mut State) {
+fn you_first_badair(_s: &mut State) {
     p!("It is a good day, by anyone's standards.");
     p!(
         "But you feel a scratching in your throat, or deeper down in your chest. A migraine looms, pulses, threatens to burst upon you. It seems too trivial to complain to your colleagues about, but it worries you nevertheless."
@@ -847,7 +847,7 @@ pub fn you_first_badair(_s: &mut State) {
 }
 
 #[ifview]
-pub fn you_ouch(s: &mut State) {
+fn you_ouch(s: &mut State) {
     once!(0: {
         s.days += 1;
         s.rations = s.rations.saturating_sub(s.crew * 2);
@@ -864,7 +864,7 @@ pub fn you_ouch(s: &mut State) {
 }
 
 #[ifview]
-pub fn you_spirelung(s: &mut State) {
+fn you_spirelung(s: &mut State) {
     once!(0: {
         s.days += 4;
     });
@@ -888,7 +888,7 @@ pub fn you_spirelung(s: &mut State) {
 // ---------------- DAY 7 (COLD SNAP) ----------------
 
 #[ifview]
-pub fn cold_snap(s: &mut State) {
+fn cold_snap(s: &mut State) {
     p!(
         "Aside from getting to know your colleagues, the expedition is going well enough, so far. The terrain is familiar, and you're travelling on well-mapped land. You are beginning to think of the basic conditions of the wrack as constant, holding no or little surprise."
     );
@@ -908,7 +908,7 @@ pub fn cold_snap(s: &mut State) {
 }
 
 #[ifview]
-pub fn stay_put(s: &mut State) {
+fn stay_put(s: &mut State) {
     once!(0: {
         s.days += 1;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -928,7 +928,7 @@ pub fn stay_put(s: &mut State) {
 }
 
 #[ifview]
-pub fn force_march(s: &mut State) {
+fn force_march(s: &mut State) {
     once!(0: {
         s.days += 1;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -948,7 +948,7 @@ pub fn force_march(s: &mut State) {
 }
 
 #[ifview]
-pub fn align_north(s: &mut State) {
+fn align_north(s: &mut State) {
     once!(0: {
         s.north += 15;
         s.miles += 15;
@@ -968,7 +968,7 @@ pub fn align_north(s: &mut State) {
 }
 
 #[ifview]
-pub fn align_east(s: &mut State) {
+fn align_east(s: &mut State) {
     once!(0: {
         s.lateral += 20;
         s.north += 4;
@@ -988,7 +988,7 @@ pub fn align_east(s: &mut State) {
 // Cold Snap Dialogues & Activities
 
 #[ifview]
-pub fn oracle_convo_coldsnap(s: &mut State) {
+fn oracle_convo_coldsnap(s: &mut State) {
     match s.oracle {
         Oracle::V => {
             s.used_wick = true;
@@ -1014,7 +1014,7 @@ pub fn oracle_convo_coldsnap(s: &mut State) {
 }
 
 #[ifview]
-pub fn vi_wick_convo(_s: &mut State) {
+fn vi_wick_convo(_s: &mut State) {
     p!("The oracle adjusts their spectacles. “Ah. No. I grew up in Wick.”");
     p!(
         "Oh. That makes some sort of sense. Wick is a tiny city-state to the north of Firmament, founded by restive self-imposed exiles from the cooperative kamis state. Those who prioritized their individuality over the collective good, hundreds of years ago. Profiteers, or those who wished to be. Today, Wick is ideologically and economically unimposing. It gets dark, so you've heard, in winters."
@@ -1023,7 +1023,7 @@ pub fn vi_wick_convo(_s: &mut State) {
 }
 
 #[ifview]
-pub fn vi_wick_story(_s: &mut State) {
+fn vi_wick_story(_s: &mut State) {
     p!(
         "The oracle's expressions are often hard to read. As they begin, their voice is soft and almost monotone."
     );
@@ -1050,7 +1050,7 @@ pub fn vi_wick_story(_s: &mut State) {
 }
 
 #[ifview]
-pub fn vi_firmament_sorry(_s: &mut State) {
+fn vi_firmament_sorry(_s: &mut State) {
     p!(
         "“Mmh. It was a long time ago. But I couldn't stay in Wick. And...” They tilt their head to the side. “You went to Hearth too. I won't speculate. Hearth is abundant in resources, especially for academics... I was a research assistant, for a long time. I liked it. At any rate, Hearth wouldn't be nearly so grand without the materials mined by Clay. It makes me feel strange, living off someone else's labor. I've never seen Firmament, but I think I'd like to someday.”"
     );
@@ -1064,7 +1064,7 @@ pub fn vi_firmament_sorry(_s: &mut State) {
 }
 
 #[ifview]
-pub fn vi_firmament_other(_s: &mut State) {
+fn vi_firmament_other(_s: &mut State) {
     p!(
         "They nod tersely, wringing their hands. “I'm sure. I'm sure it has... failings. Every city must. I wish...”"
     );
@@ -1081,7 +1081,7 @@ pub fn vi_firmament_other(_s: &mut State) {
 }
 
 #[ifview]
-pub fn s_city_convo(_s: &mut State) {
+fn s_city_convo(_s: &mut State) {
     p!(
         "“Rye.” The southernmost city-state, far from Hearth. Known for its agricultural capability, and thus comparatively easy and bountiful quality of life. Unprompted, the oracle volunteers, “I was an artist.”"
     );
@@ -1096,7 +1096,7 @@ pub fn s_city_convo(_s: &mut State) {
 }
 
 #[ifview]
-pub fn s_art_details(s: &mut State) {
+fn s_art_details(s: &mut State) {
     once!(0: {
         s.relation_oracle += 3;
     });
@@ -1113,7 +1113,7 @@ pub fn s_art_details(s: &mut State) {
 }
 
 #[ifview]
-pub fn s_art_leave(_s: &mut State) {
+fn s_art_leave(_s: &mut State) {
     p!(
         "You spend the rest of the day on your own, cataloguing observations and putting your notes in order."
     );
@@ -1124,7 +1124,7 @@ pub fn s_art_leave(_s: &mut State) {
 }
 
 #[ifview]
-pub fn s_exile_talk(s: &mut State) {
+fn s_exile_talk(s: &mut State) {
     once!(0: {
         s.used_occipit = true;
     });
@@ -1141,7 +1141,7 @@ pub fn s_exile_talk(s: &mut State) {
 }
 
 #[ifview]
-pub fn s_occipit_story(_s: &mut State) {
+fn s_occipit_story(_s: &mut State) {
     p!(
         "The oracle settles, with a languid motion, to sit more comfortably. “For a time I lived in an apartment in central Rye. I was an artist. Sometimes I modelled for other people, too. Rye center is old and beautiful, but it's so busy. So loud. And I had had a conflict with the owner of the building I was living in. I had to get away for some time.”"
     );
@@ -1165,7 +1165,7 @@ pub fn s_occipit_story(_s: &mut State) {
 }
 
 #[ifview]
-pub fn s_exile_strange(_s: &mut State) {
+fn s_exile_strange(_s: &mut State) {
     p!(
         "They nod, though they seem lost in thought. “Isn't it? I don't know anything more, like what happened to the person. I don't know. I think he really did do it.”"
     );
@@ -1176,7 +1176,7 @@ pub fn s_exile_strange(_s: &mut State) {
 }
 
 #[ifview]
-pub fn s_exile_skeptical(s: &mut State) {
+fn s_exile_skeptical(s: &mut State) {
     once!(0: {
         s.relation_oracle -= 3;
     });
@@ -1196,7 +1196,7 @@ pub fn s_exile_skeptical(s: &mut State) {
 }
 
 #[ifview]
-pub fn walker_convo_coldsnap(s: &mut State) {
+fn walker_convo_coldsnap(s: &mut State) {
     match s.walker {
         Walker::A => {
             s.used_firmament_convo = true;
@@ -1232,7 +1232,7 @@ pub fn walker_convo_coldsnap(s: &mut State) {
 }
 
 #[ifview]
-pub fn walker_a_miss(s: &mut State) {
+fn walker_a_miss(s: &mut State) {
     once!(0: {
         s.relation_walker -= 3;
     });
@@ -1252,7 +1252,7 @@ pub fn walker_a_miss(s: &mut State) {
 }
 
 #[ifview]
-pub fn walker_a_loyal(s: &mut State) {
+fn walker_a_loyal(s: &mut State) {
     once!(0: {
         s.relation_walker += 1;
     });
@@ -1269,7 +1269,7 @@ pub fn walker_a_loyal(s: &mut State) {
 }
 
 #[ifview]
-pub fn walker_a_quiet(s: &mut State) {
+fn walker_a_quiet(s: &mut State) {
     once!(0: {
         s.relation_walker -= 2;
     });
@@ -1286,7 +1286,7 @@ pub fn walker_a_quiet(s: &mut State) {
 }
 
 #[ifview]
-pub fn walker_t_past(_s: &mut State) {
+fn walker_t_past(_s: &mut State) {
     p!(
         "The saltwalker nods. “Makes sense. You might well get what you want, if you're right about the objective. If we make it up there... I can't imagine the sort of things you'll find, but maybe you have an idea. Then we'll be part of history ourselves.”"
     );
@@ -1297,7 +1297,7 @@ pub fn walker_t_past(_s: &mut State) {
 }
 
 #[ifview]
-pub fn walker_t_future(s: &mut State) {
+fn walker_t_future(s: &mut State) {
     match s.walker {
         Walker::T => {
             p!(
@@ -1317,7 +1317,7 @@ pub fn walker_t_future(s: &mut State) {
 }
 
 #[ifview]
-pub fn walker_t_obsessed(_s: &mut State) {
+fn walker_t_obsessed(_s: &mut State) {
     p!(
         "The saltwalker nods slowly, looking troubled. “I've seen many like you. Be sure to keep in control of yourself, as best as you can. Sometimes the wrack snares your mind.” A brief smile. “But I'm sure you're smarter than most, hm?”"
     );
@@ -1328,7 +1328,7 @@ pub fn walker_t_obsessed(_s: &mut State) {
 }
 
 #[ifview]
-pub fn relax_on_your_own(s: &mut State) {
+fn relax_on_your_own(s: &mut State) {
     once!(0: {
         s.dread = (s.dread - 3).max(0);
     });
@@ -1343,7 +1343,7 @@ pub fn relax_on_your_own(s: &mut State) {
 }
 
 #[ifview]
-pub fn chemical_lamp_inspect(s: &mut State) {
+fn chemical_lamp_inspect(s: &mut State) {
     p!(
         "The lamp's design is utilitarian: made mostly of dull unpainted metal, with a handle set at the top. It casts a bright white light from a cylindrical glass chamber, surrounded by sturdy rods to prevent breakage. The chamber also gives off warmth, slowly and steadily. Every evening, you feed it a little puck of compressed chemical matter, pushing the battery into a slot within the base of the lamp. It accepts it and the slot clicks shut. It acts like some type of battery; you're not a chemist, so you can't name the series of reactions which turn battery and water into brilliance."
     );
@@ -1359,7 +1359,7 @@ pub fn chemical_lamp_inspect(s: &mut State) {
 }
 
 #[ifview]
-pub fn keep_up_studies(_s: &mut State) {
+fn keep_up_studies(_s: &mut State) {
     p!(
         "There's not much observation you can safely do while the temperatures are so hazardous. You don't dare venture far from camp. But the wind is high; it might be a good time to take a sample of",
         link!("airborne particulates.", particulate_matter_1)
@@ -1367,7 +1367,7 @@ pub fn keep_up_studies(_s: &mut State) {
 }
 
 #[ifview]
-pub fn particulate_matter_1(_s: &mut State) {
+fn particulate_matter_1(_s: &mut State) {
     p!(
         "You use a fine filter to trap the airborne stuff, then deposit it onto a glass slide for examination. Most of it is merely jagged-edged dust, crystals of salt and other chemicals, bits of stone. High in silica, though you're no geologist."
     );

@@ -13,8 +13,12 @@ all-features = true
 workspace = true
 
 [dependencies]
-ifengine = { path = "../../ifengine", features = ["macros", "rand"] }
+ifengine = { path = "../../ifengine", default-features = false, features = ["macros", "rand"] }
 serde = { version = "1.0", features = ["derive"], optional = true }
 
 [features]
+default = ["registry"]
+# Compile-time page registration; see `ifengine` docs. Disable to let `dead_code` see
+# pages nothing links to.
+registry = ["ifengine/registry"]
 serde = ["dep:serde", "ifengine/serde"]

@@ -23,10 +23,14 @@ mod view;
 /// This macro will rewrite your function to receive a `&mut` [`struct@ifengine::Game`] and return a [`Response`](ifengine::core::Response),
 /// as well as enabling usage of [`elements`](ifengine::elements) to produce that response (which in most cases will be a [`View`](ifengine::View)).
 ///
+/// The generated function is `pub(crate)`: pages are crate-internal entry points, and page code
+/// reaches them by name with `link!` or `NEXT!` rather than by calling them. Writing an explicit
+/// visibility modifier is an error, since it would be silently overridden.
+///
 /// # Examples
 /// ```rust,ignore
 /// #[ifview]
-/// pub fn p1(s: &mut State) {
+/// fn p1(s: &mut State) {
 ///     h!("SALTWRACK", 3); // heading level 3
 ///     p!(link!("BEGIN", p2)); // Link to the next page
 /// }
@@ -412,6 +416,7 @@ pub fn click(input: TokenStream) -> TokenStream {
 /// - Once a choice is selected, subsequent renders execute the corresponding RHS expression (or closure) and
 ///   display its result as a [`Paragraph`](ifengine::view::Object::Paragraph).
 /// - If `=> RHS` is omitted for an arm, selecting that choice keeps the LHS line as the paragraph.
+/// - Returns true if any arm was chosen.
 ///
 /// # Optional Key Override
 /// An optional key (surrounded in parentheses) can be specified as the first argument.

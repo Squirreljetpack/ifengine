@@ -1,5 +1,5 @@
 use proc_macro::TokenStream;
-use quote::quote;
+use quote::{quote, quote_spanned};
 use syn::punctuated::Punctuated;
 use syn::{Error, Expr, ItemFn, Lit, LitStr, Token, parse_macro_input};
 
@@ -13,6 +13,17 @@ pub fn ifview(
     let input = parse_macro_input!(item as ItemFn);
 
     let name = &input.sig.ident;
+
+    let vis_error = match &input.vis {
+        syn::Visibility::Inherited => None,
+        vis => Some(
+            Error::new_spanned(
+                vis,
+                "`#[ifview]` pages are always `pub(crate)`: remove the visibility modifier",
+            )
+            .to_compile_error(),
+        ),
+    };
 
     if input.sig.inputs.len() != 1 {
         return Error::new_spanned(
@@ -54,8 +65,16 @@ pub fn ifview(
         }
     };
 
-    let expanded = quote! {
-        pub fn #name(__ifengine_game: &mut ifengine::Game<#ctx_type>)
+    // Span the generated wrapper at the author's own `fn` so diagnostics about the page as a
+    // whole (notably `dead_code` for pages nothing links to) are attributed to authored code
+    // rather than suppressed as an external macro expansion. Interpolated token streams keep
+    // their own spans, so errors inside the page body still point at the body.
+    let span = input.sig.fn_token.span;
+
+    let expanded = quote_spanned! {span=>
+        #vis_error
+
+        pub(crate) fn #name(__ifengine_game: &mut ifengine::Game<#ctx_type>)
         -> ifengine::core::Response
         {
             let __ifengine_pre_embed = __ifengine_game.pre_embed.clone();
@@ -81,7 +100,7 @@ pub fn ifview(
             __ifengine_page_state.into_response_with_context(__ifengine_ctx)
         }
 
-        ifengine::inventory::submit! {
+        ifengine::register_page! {
             ifengine::core::RegisteredPage {
                 id: concat!(module_path!(), "::", stringify!(#name)),
                 factory: |id: ifengine::core::PageId| ifengine::core::PageHandle::new::<#ctx_type>(id, #name),

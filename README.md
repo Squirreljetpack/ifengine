@@ -110,7 +110,7 @@ use ifengine::ifview;
 use crate::State;
 
 #[ifview]
-pub fn p1(s: &mut State) {
+fn p1(s: &mut State) {
     h!("LET ME TELL YOU WHY I GOT OUT OF BED THIS MORNING...")
     p!(link!("BEGIN", p3));
 }

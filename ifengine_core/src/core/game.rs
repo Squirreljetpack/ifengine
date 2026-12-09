@@ -15,7 +15,10 @@ impl<T> GameContext for T where T: Default + Clone + std::fmt::Debug + 'static {
 
 /// The core ifengine game object
 #[derive(Debug, Clone)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(
+    all(feature = "serde", feature = "registry"),
+    derive(serde::Serialize, serde::Deserialize)
+)]
 pub struct GameInner {
     pub state: GameState,
     pub(crate) pages: PageStack,
@@ -23,7 +26,7 @@ pub struct GameInner {
     fresh: bool,
     /// Whether the next page call starts a new page entry. Set by every transition and consumed
     /// by [`Game::view`] so page functions observe their own entry, not the previous render's.
-    #[cfg_attr(feature = "serde", serde(default))]
+    #[cfg_attr(all(feature = "serde", feature = "registry"), serde(default))]
     pending_fresh: bool,
     pub(crate) last_id: PageId,
     pub(crate) iterations: usize, // todo
@@ -68,15 +71,18 @@ pub struct GameInner {
 /// }
 /// ```
 #[derive(Debug, Clone)]
-#[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(
+    all(feature = "serde", feature = "registry"),
+    derive(serde::Serialize, serde::Deserialize)
+)]
 pub struct Game<C = StringMap> {
     pub inner: GameInner,
     pub context: C,
     pub tags: GameTags,
     pub(crate) simulating: bool,
-    #[cfg_attr(feature = "serde", serde(default))]
+    #[cfg_attr(all(feature = "serde", feature = "registry"), serde(default))]
     pub pre_embed: Option<PageHandle>,
-    #[cfg_attr(feature = "serde", serde(default))]
+    #[cfg_attr(all(feature = "serde", feature = "registry"), serde(default))]
     pub post_embed: Option<PageHandle>,
 }
 
@@ -478,7 +484,7 @@ impl PageStack {
     }
 }
 
-#[cfg(feature = "serde")]
+#[cfg(all(feature = "serde", feature = "registry"))]
 impl serde::Serialize for PageStack {
     fn serialize<S>(
         &self,
@@ -497,7 +503,7 @@ impl serde::Serialize for PageStack {
     }
 }
 
-#[cfg(feature = "serde")]
+#[cfg(all(feature = "serde", feature = "registry"))]
 impl<'de> serde::Deserialize<'de> for PageStack {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where

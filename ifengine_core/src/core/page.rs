@@ -135,6 +135,7 @@ impl PageHandle {
 
     /// Resolves the canonical registered [`PageId`] for this handle, falling back to `self.id`.
     pub fn canonical_id(&self) -> PageId {
+        #[cfg(feature = "registry")]
         for page in inventory::iter::<RegisteredPage> {
             let candidate = (page.factory)("".into());
             if candidate.widget.same_page(&*self.widget) {
@@ -180,25 +181,32 @@ impl<T: Into<Arc<str>>> From<T> for PageId {
 }
 
 /// Compile-time registration entry for pages decorated with `#[ifview]`.
+#[cfg(feature = "registry")]
 pub struct RegisteredPage {
     pub id: &'static str,
     pub factory: fn(PageId) -> PageHandle,
 }
 
+#[cfg(feature = "registry")]
 inventory::collect!(RegisteredPage);
 
 /// Resolves a page function pointer against the global compile-time registry.
+///
+/// Returns `None` for every page when the `registry` feature is off.
 pub fn resolve_page_id<C: GameContext>(target: Page<C>) -> Option<&'static str> {
+    #[cfg(feature = "registry")]
     for page in inventory::iter::<RegisteredPage> {
         let candidate = (page.factory)("".into());
         if candidate.is_page(target) {
             return Some(page.id);
         }
     }
+    let _ = target;
     None
 }
 
 /// Resolves a page identifier against the global compile-time registry.
+#[cfg(feature = "registry")]
 pub fn resolve_page(id: &str) -> Option<PageHandle> {
     for page in inventory::iter::<RegisteredPage> {
         if page.id == id {
@@ -212,7 +220,6 @@ pub fn resolve_page(id: &str) -> Option<PageHandle> {
 mod serde_impl {
     use super::*;
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
-
     impl Serialize for PageId {
         fn serialize<S>(
             &self,
@@ -266,6 +273,14 @@ mod serde_impl {
             d.deserialize_str(PageIdVisitor)
         }
     }
+}
+
+/// Page handles serialize as their canonical [`PageId`] and deserialize by resolving that id
+/// through the registry, so saving a game requires the `registry` feature.
+#[cfg(all(feature = "serde", feature = "registry"))]
+mod handle_serde_impl {
+    use super::*;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
     impl Serialize for PageHandle {
         fn serialize<S>(

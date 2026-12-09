@@ -6,7 +6,7 @@ use ifengine::{
 use crate::State;
 
 #[ifview]
-pub fn _about(_s: &mut State) {
+fn _about(_s: &mut State) {
     p!(
         "SALTWRACK is a doomed expedition simulator/post-post-apocalyptic hypertext horror novel. You play as a scientist in a crew of three explorers investigating a land scoured by disaster. Things are not likely to go well for you."
     );
@@ -23,7 +23,7 @@ pub fn _about(_s: &mut State) {
 }
 
 #[ifview]
-pub fn _walker(_s: &mut State) {
+fn _walker(_s: &mut State) {
     p!(
         "The proper term of address for a saltwalker is Sel. Without them, no trade would be possible; no transregional communication; no travel. They were the first to breach the wrack, the first to learn its ways. Saltwalker culture may seem superstitious or crude to outsiders. It developed out of necessity, during the apocalypse."
     );
@@ -34,7 +34,7 @@ pub fn _walker(_s: &mut State) {
 }
 
 #[ifview]
-pub fn _oracle(_s: &mut State) {
+fn _oracle(_s: &mut State) {
     p!(
         "Oracles are a strange class of people: those whose minds are touched by something outside the usual sphere. They are often androgynes, usually asocial or inclined towards solitude. They possess eerie abilities, unorthodox ways of thought, and more senses than humans generally have. Vivid, prophetic dreams, or visions of impossible shapes, or perpetual knowledge of where the poles are. Some oracles are highly respected researchers and theorists. Some are the object of cults.",
         tun!("Some burn themselves alive.")
@@ -42,7 +42,7 @@ pub fn _oracle(_s: &mut State) {
 }
 
 #[ifview]
-pub fn _interpreter(s: &mut State) {
+fn _interpreter(s: &mut State) {
     once!(0: {
         s.no_interpreter = true;
     });
@@ -56,7 +56,7 @@ pub fn _interpreter(s: &mut State) {
 }
 
 #[ifview]
-pub fn _backstory(_s: &mut State) {
+fn _backstory(_s: &mut State) {
     p!(
         "Firmament has no central governing body. No law guaranteed you the right to undertake expeditions in pursuit of your work. After years of shared research, the interpreters' collective denied you the chance to travel to the origin of the cataclysm. They termed it a waste of the city's resources, and of your life besides. Your work was criticized harshly for its lack of material relevance, its idealistic indulgence. It did not contribute to the state's survival or improve its conditions. It was misguided, or so the idea went, and you would do better to drop it."
     );
@@ -73,7 +73,7 @@ pub fn _backstory(_s: &mut State) {
 }
 
 #[ifview]
-pub fn _the_vehicle(s: &mut State) {
+fn _the_vehicle(s: &mut State) {
     once!(0: {
         s.used_vehicle_thought = true;
     });

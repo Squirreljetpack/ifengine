@@ -15,7 +15,7 @@ enum DChoices {
 }
 
 #[ifview]
-pub fn rainy_day(s: &mut State) {
+fn rainy_day(s: &mut State) {
     p!("word", "1");
 
     if replace!((1), "The ancient lock is [sealed].") && replace!((1), "The doorway lies [open].") {
@@ -138,7 +138,7 @@ pub fn rainy_day(s: &mut State) {
 }
 
 #[ifview]
-pub fn sunny_day(state: &mut State) {
+fn sunny_day(state: &mut State) {
     p!(state.weather.clone());
 
     p!(
@@ -151,7 +151,7 @@ pub fn sunny_day(state: &mut State) {
 }
 
 #[ifview]
-pub fn weather_station(_: &mut State) {
+fn weather_station(_: &mut State) {
     p!("--- Weather Station (Embedded) ---");
     choice! {
         "Check barometer" => "The needle is falling rapidly; barometric pressure is 982 hPa.",
@@ -161,14 +161,14 @@ pub fn weather_station(_: &mut State) {
 }
 
 #[ifview]
-pub fn sensor_logs(_: &mut State) {
+fn sensor_logs(_: &mut State) {
     p!("--- Historical Sensor Logs Archive ---");
     p!("Sensor record: anomalous salt squalls recorded in years 188, 204, and 214.");
     p!(back!("Back to main weather station"));
 }
 
 #[ifview]
-pub fn rainy_popup(state: &mut State) {
+fn rainy_popup(state: &mut State) {
     let dismiss = click!("Dismiss", {
         state.popup = false;
     });

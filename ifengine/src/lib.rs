@@ -8,11 +8,44 @@
 //! Such functions are called [`Page`](core::Page)s, and are decorated by the [`#[ifview]`](ifview) macro.
 //! A starting page is used to initialize the [`Game`](struct@Game), which can then be called upon to yield its current view through [`Game::view`], and updated by interacting with the view.
 //! A view consists of a sequence of [`Object`](view::Object)s which you can attach by calling the provided [elements and macros](elements) within the page.
+//!
+//! ## Page registry
+//!
+//! Pages decorated with `#[ifview]` are submitted to a compile-time registry that resolves pages
+//! by id: restoring a saved game, resolving a page by name, and the dev page list all use it. The
+//! `registry` feature (on by default) controls it. With `registry` off, `#[ifview]` emits no
+//! registration and the save/load implementations of `Game` are compiled out, so pages nothing
+//! links to become visible to `dead_code` analysis.
+//!
+//! ```sh
+//! cargo check -p saltwrack --no-default-features
+//! ```
 
 extern crate self as ifengine;
 
 pub use ifengine_core::*;
+
+#[cfg(feature = "registry")]
 pub use inventory;
+
+/// Submits a page to the compile-time page registry.
+///
+/// The `#[ifview]` macro routes its registration through this macro. With the `registry` feature
+/// off it expands to nothing, so pages nothing links to stay visible to `dead_code` analysis.
+#[cfg(feature = "registry")]
+#[macro_export]
+macro_rules! register_page {
+    ($($tokens:tt)*) => {
+        $crate::inventory::submit! { $($tokens)* }
+    };
+}
+
+#[cfg(not(feature = "registry"))]
+#[doc(hidden)]
+#[macro_export]
+macro_rules! register_page {
+    ($($tokens:tt)*) => {};
+}
 
 #[cfg(feature = "macros")]
 pub use ifengine_macros::ifview;

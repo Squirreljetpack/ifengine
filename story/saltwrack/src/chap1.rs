@@ -3,7 +3,7 @@ use ifengine::elements::*;
 use ifengine::{ifview, utils::MaskExt};
 
 #[ifview]
-pub fn p1(_s: &mut State) {
+fn p1(_s: &mut State) {
     ps!(
         "If summer meant heat, this ground would thaw. The thin soil would flourish; the wastes beyond the city would be green.",
         "You gaze out to the east, past the old ornate window of the Observational Society. The sun glares on dead white. South, the city's low familiar skyline begins, the buildings hunched as though they fear the sky. Soon you will leave this place.",
@@ -12,7 +12,7 @@ pub fn p1(_s: &mut State) {
 }
 
 #[ifview]
-pub fn p2(_s: &mut State) {
+fn p2(_s: &mut State) {
     h!(
         s!("SALTWRACK"),
         // .cls("center")
@@ -24,7 +24,7 @@ pub fn p2(_s: &mut State) {
 }
 
 #[ifview]
-pub fn p3(state: &mut State) {
+fn p3(state: &mut State) {
     ps!(
         "You turn back to the clerk sitting across the desk from you, over piles of slightly crumpled paper. Her hands are stained with ink. Her voice is hoarse, as though she has recently been ill.",
         r#""Oh—what would you prefer to be addressed as?""#
@@ -89,7 +89,7 @@ pub fn p3(state: &mut State) {
 }
 
 #[ifview]
-pub fn p4(s: &mut State) {
+fn p4(s: &mut State) {
     p!("The functionary nods. “I'll tell the others as much, {s.addr}.”");
 
     p!(
@@ -103,7 +103,7 @@ pub fn p4(s: &mut State) {
 }
 
 #[ifview]
-pub fn p5(s: &mut State) {
+fn p5(s: &mut State) {
     p!(
         "You are shown to a small gathering-room wallpapered in grubby tapestry. Weak light filters through its salt-crusted windows. Five unfamiliar people sit around the table—actually, you're sure you've seen some of them in passing, in the corridors of the Observational Society. But it doesn't seem like you'll have a chance to talk to them individually before making your choices."
     );
@@ -139,7 +139,7 @@ pub fn p5(s: &mut State) {
 }
 
 #[ifview]
-pub fn view_oracle_1(s: &mut State) {
+fn view_oracle_1(s: &mut State) {
     p!(
         "They are a slight figure, watching you from behind round silver spectacles without meeting your gaze. Their features are angular and delicate. They have icily pale eyes, and their hair is an odd shade of dark grey; perhaps they come from Firmament. Their clothing is drab, neat, and unassuming save for a single drop of dried blood on their collar."
     );
@@ -155,7 +155,7 @@ pub fn view_oracle_1(s: &mut State) {
 }
 
 #[ifview]
-pub fn select_oracle_1(s: &mut State) {
+fn select_oracle_1(s: &mut State) {
     once!(0: {
         s.oracle = Oracle::V;
         s.relation_oracle = 20;
@@ -177,7 +177,7 @@ pub fn select_oracle_1(s: &mut State) {
 }
 
 #[ifview]
-pub fn view_oracle_2(_s: &mut State) {
+fn view_oracle_2(_s: &mut State) {
     p!(
         "They are tall, brown-skinned, clad in layers of faded floral-patterned fabric; the overall impression is of striking elegance, despite their dishevelment. Their long hair is tied back in a thick braid. The skin of their arms is inked with spiralling, oddly precise sigils, like blueprints for an unknown mechanism. They gaze off into some dreamy distance, eyes wide and dark and utterly calm."
     );
@@ -189,7 +189,7 @@ pub fn view_oracle_2(_s: &mut State) {
 }
 
 #[ifview]
-pub fn select_oracle_2(s: &mut State) {
+fn select_oracle_2(s: &mut State) {
     once!(0: {
         s.oracle = Oracle::S;
         s.relation_oracle = 20;
@@ -212,7 +212,7 @@ pub fn select_oracle_2(s: &mut State) {
 }
 
 #[ifview]
-pub fn view_walker_1(_s: &mut State) {
+fn view_walker_1(_s: &mut State) {
     p!(
         "He seems every bit a man of Hearth, with his warm dark skin and tightly coiled hair. He must be the oldest person in the room; there are deep wrinkles around his eyes, and his wiry beard is mostly grey. He looks almost skittish. You notice little glinting pendants wired onto his clothing: the saltwalker waysign sigils, you think. You can't tell what they mean."
     );
@@ -224,7 +224,7 @@ pub fn view_walker_1(_s: &mut State) {
 }
 
 #[ifview]
-pub fn select_walker_1(s: &mut State) {
+fn select_walker_1(s: &mut State) {
     once!(0: {
         s.walker = Walker::A;
         s.relation_walker = 20;
@@ -245,7 +245,7 @@ pub fn select_walker_1(s: &mut State) {
 }
 
 #[ifview]
-pub fn view_walker_2(_s: &mut State) {
+fn view_walker_2(_s: &mut State) {
     p!(
         "She is plumply muscular, short-haired, with moles scattered over her pale skin. Her hands are cut by the crossing marks of scars. She wears a selection of knives openly. Her eyes are concealed by a glassy black helm whose purpose is arcane to you, but her body language seems friendly and energetic."
     );
@@ -257,7 +257,7 @@ pub fn view_walker_2(_s: &mut State) {
 }
 
 #[ifview]
-pub fn select_walker_2(s: &mut State) {
+fn select_walker_2(s: &mut State) {
     once!(0: {
         s.walker = Walker::T;
         s.relation_walker = 20;
@@ -280,7 +280,7 @@ pub fn select_walker_2(s: &mut State) {
 }
 
 #[ifview]
-pub fn view_interpreter_2(s: &mut State) {
+fn view_interpreter_2(s: &mut State) {
     once!(0: {
         s.no_interpreter = true;
     });
@@ -298,7 +298,7 @@ pub fn view_interpreter_2(s: &mut State) {
 }
 
 #[ifview]
-pub fn crew_selected(s: &mut State) {
+fn crew_selected(s: &mut State) {
     p!(
         "In the following weeks, during the muddle of planning, you don't see much of your new partners. Of course you'll have to share responsibility later on, and rely on your companions, but you can't help thinking of it as your expedition. After all, so many of the decisions are falling to you."
     );
@@ -323,7 +323,7 @@ pub fn crew_selected(s: &mut State) {
 }
 
 #[ifview]
-pub fn preparations(_s: &mut State) {
+fn preparations(_s: &mut State) {
     p!(
         "Some of your time is taken up by organizing supplies, some by being warned. You've taken part in a few short expeditions, years ago: but not far from the edges of the city you lived in then, and none longer than a week. This is different. Some have tried, and failed, to reach the heart of the salt wrack. There is a very real chance that you too will never return. You have no doubt your companions are preparing in whatever ways they see fit."
     );
@@ -338,7 +338,7 @@ pub fn preparations(_s: &mut State) {
 }
 
 #[ifview]
-pub fn vehicle_intro(s: &mut State) {
+fn vehicle_intro(s: &mut State) {
     let cargo_desc = if s.rations >= 300 {
         "heaped with various supplies"
     } else {
@@ -354,7 +354,7 @@ pub fn vehicle_intro(s: &mut State) {
 }
 
 #[ifview]
-pub fn day1_start(s: &mut State) {
+fn day1_start(s: &mut State) {
     once!(0: {
         s.days = 1;
         s.dread = 1;
@@ -374,7 +374,7 @@ pub fn day1_start(s: &mut State) {
 }
 
 #[ifview]
-pub fn day1_travel(s: &mut State) {
+fn day1_travel(s: &mut State) {
     p!(
         "It is summer, and a few living things cling to the ground between patches of rime. Low tundra plants with ghostlike buds. Lichen-stains on crags and boulders. All known and catalogued; you are in search of deeper secrets."
     );
@@ -432,7 +432,7 @@ pub fn day1_travel(s: &mut State) {
 }
 
 #[ifview]
-pub fn d1_t_city(s: &mut State) {
+fn d1_t_city(s: &mut State) {
     once!(0: {
         s.relation_walker -= 1;
     });
@@ -447,7 +447,7 @@ pub fn d1_t_city(s: &mut State) {
 }
 
 #[ifview]
-pub fn d1_t_driving(s: &mut State) {
+fn d1_t_driving(s: &mut State) {
     once!(0: {
         s.relation_walker += 1;
     });
@@ -464,7 +464,7 @@ pub fn d1_t_driving(s: &mut State) {
 }
 
 #[ifview]
-pub fn d1_t_travel(s: &mut State) {
+fn d1_t_travel(s: &mut State) {
     once!(0: {
         s.relation_walker += 1;
         s.used_1w_travel_ques = true;
@@ -479,7 +479,7 @@ pub fn d1_t_travel(s: &mut State) {
 }
 
 #[ifview]
-pub fn d1_a_city(s: &mut State) {
+fn d1_a_city(s: &mut State) {
     once!(0: {
         s.relation_walker += 2;
         s.used_1w_city_ques = true;
@@ -494,7 +494,7 @@ pub fn d1_a_city(s: &mut State) {
 }
 
 #[ifview]
-pub fn d1_a_driving(s: &mut State) {
+fn d1_a_driving(s: &mut State) {
     once!(0: {
         s.relation_walker += 1;
     });
@@ -511,7 +511,7 @@ pub fn d1_a_driving(s: &mut State) {
 }
 
 #[ifview]
-pub fn d1_a_travel(s: &mut State) {
+fn d1_a_travel(s: &mut State) {
     once!(0: {
         s.relation_walker += 1;
         s.used_1w_travel_ques = true;
@@ -529,7 +529,7 @@ pub fn d1_a_travel(s: &mut State) {
 }
 
 #[ifview]
-pub fn d1_no_convo(s: &mut State) {
+fn d1_no_convo(s: &mut State) {
     once!(0: {
         s.relation_walker -= 1;
     });
@@ -540,7 +540,7 @@ pub fn d1_no_convo(s: &mut State) {
 }
 
 #[ifview]
-pub fn first_night(s: &mut State) {
+fn first_night(s: &mut State) {
     once!(0: {
         s.rations = s.rations.saturating_sub(3);
     });
@@ -574,7 +574,7 @@ pub fn first_night(s: &mut State) {
 }
 
 #[ifview]
-pub fn think_hearth(_s: &mut State) {
+fn think_hearth(_s: &mut State) {
     p!(
         "Hearth is the home of scientific acclaim, and provides lavish support for its interpreters. It's why you chose to move there. The city-state is rich with resources, and maintains a polished, venerable air of respectability. A great oak tree grows outside Hearth's university, sheltered by a thin shining polymer structure that makes the campus temperate. The tree is around a hundred and fifty years old, if you recall correctly. The institution predates it."
     );
@@ -588,7 +588,7 @@ pub fn think_hearth(_s: &mut State) {
 }
 
 #[ifview]
-pub fn think_purpose(_s: &mut State) {
+fn think_purpose(_s: &mut State) {
     p!("You reflect on the reason you're all here.");
     p!(
         "Your proposal for an expedition was beyond bold. Audacious, or foolhardy. Many interpreters before you have braved the salt wrack for specimens, maps, or other revelations of the landscape. But you, and your colleagues at the Observational Society, seek the center of the cataclysm that undid the world. To that end, you will travel north for hundreds of miles, through the desolate cold. What you are attempting has never been done. You will be legendary in science and history, if somehow you succeed."
@@ -600,7 +600,7 @@ pub fn think_purpose(_s: &mut State) {
 }
 
 #[ifview]
-pub fn think_misgivings(s: &mut State) {
+fn think_misgivings(s: &mut State) {
     once!(0: {
         s.dread += 1;
     });
@@ -617,7 +617,7 @@ pub fn think_misgivings(s: &mut State) {
 }
 
 #[ifview]
-pub fn day_two(s: &mut State) {
+fn day_two(s: &mut State) {
     once!(0: {
         s.days = 2;
         s.miles += 17;
@@ -637,7 +637,7 @@ pub fn day_two(s: &mut State) {
 }
 
 #[ifview]
-pub fn route_shortcut(s: &mut State) {
+fn route_shortcut(s: &mut State) {
     once!(0: {
         s.miles += 42;
         s.north += 24;
@@ -655,7 +655,7 @@ pub fn route_shortcut(s: &mut State) {
 }
 
 #[ifview]
-pub fn route_mapped(s: &mut State) {
+fn route_mapped(s: &mut State) {
     once!(0: {
         s.relation_walker -= 1;
         s.miles += 30;
@@ -685,7 +685,7 @@ pub fn route_mapped(s: &mut State) {
 }
 
 #[ifview]
-pub fn camp_volunteer(s: &mut State) {
+fn camp_volunteer(s: &mut State) {
     once!(0: {
         s.relation_walker += 2;
         s.relation_oracle += 2;
@@ -700,7 +700,7 @@ pub fn camp_volunteer(s: &mut State) {
 }
 
 #[ifview]
-pub fn camp_relax(s: &mut State) {
+fn camp_relax(s: &mut State) {
     once!(0: {
         s.dread -= 2;
         s.rations = s.rations.saturating_sub(3);
@@ -718,7 +718,7 @@ pub fn camp_relax(s: &mut State) {
 // ---------------- DAY 3 ----------------
 
 #[ifview]
-pub fn day_three(s: &mut State) {
+fn day_three(s: &mut State) {
     once!(0: {
         s.days = 3;
         s.miles += 67;
@@ -740,14 +740,14 @@ pub fn day_three(s: &mut State) {
 }
 
 #[ifview]
-pub fn preglacier_day_text(_s: &mut State) {
+fn preglacier_day_text(_s: &mut State) {
     p!(
         "Yellow sky, gray land, sickly crystalline sun. You pass massive floes, heaped up as though this were the edge of an ocean."
     );
 }
 
 #[ifview]
-pub fn aero_wreck(_s: &mut State) {
+fn aero_wreck(_s: &mut State) {
     p!(
         "Something is heaped up in the distance, standing out against the stark white field. Once you get close enough, you see that it's a mechanical carcass: the wreck of an aeromobile, a rare relic from Firmament's experimentation. Its metal shell is warped and buckled from the weight and movement of ice; it might have been downed decades ago. As far as you're aware, engineers have largely given up on the possibility of powered flight."
     );
@@ -757,7 +757,7 @@ pub fn aero_wreck(_s: &mut State) {
 }
 
 #[ifview]
-pub fn bad_air(s: &mut State) {
+fn bad_air(s: &mut State) {
     p!(
         "While you start to set up camp, the walker is the first to spot the glyph, carved white into the side of a boulder. A horizontal line with a wavering vertical squiggle through the center of it."
     );
@@ -783,7 +783,7 @@ pub fn bad_air(s: &mut State) {
 }
 
 #[ifview]
-pub fn camp_sickwater(s: &mut State) {
+fn camp_sickwater(s: &mut State) {
     once!(0: {
         s.rations = s.rations.saturating_sub(6);
         s.bad_air = true;
@@ -812,7 +812,7 @@ pub fn camp_sickwater(s: &mut State) {
 }
 
 #[ifview]
-pub fn camp_travel_night(s: &mut State) {
+fn camp_travel_night(s: &mut State) {
     once!(0: {
         s.dread += 2;
         s.miles += 11;

@@ -9,7 +9,7 @@ use ifengine::ifview;
 // ---------------- DAY 8 ----------------
 
 #[ifview]
-pub fn day_eight(s: &mut State) {
+fn day_eight(s: &mut State) {
     once!(0: {
         s.days = 8;
         s.rations = s.rations.saturating_sub(s.crew * 2);
@@ -42,7 +42,7 @@ pub fn day_eight(s: &mut State) {
 }
 
 #[ifview]
-pub fn waterfall_spring(s: &mut State) {
+fn waterfall_spring(s: &mut State) {
     once!(0: {
         if s.omen < 31 {
             s.miles = s.miles.saturating_sub(3);
@@ -86,14 +86,14 @@ pub fn waterfall_spring(s: &mut State) {
 }
 
 #[ifview]
-pub fn wrackplain_fly_day(_s: &mut State) {
+fn wrackplain_fly_day(_s: &mut State) {
     p!(
         "An uncharacteristic warmth brings little black flies to prick at your exposed skin. You wonder what they feed on, how long they spend frozen into the soil before a brief day of flight."
     );
 }
 
 #[ifview]
-pub fn black_mold(_s: &mut State) {
+fn black_mold(_s: &mut State) {
     p!(
         "You heat up some canned food for dinner. When you open it, you're startled: a film of deep black fuzz floats atop the soup."
     );
@@ -106,7 +106,7 @@ pub fn black_mold(_s: &mut State) {
 }
 
 #[ifview]
-pub fn throw_out_rations(s: &mut State) {
+fn throw_out_rations(s: &mut State) {
     once!(0: {
         s.rations = s.rations.saturating_sub(6 + s.crew);
         s.dread = (s.dread - 1).max(0);
@@ -136,7 +136,7 @@ pub fn throw_out_rations(s: &mut State) {
 }
 
 #[ifview]
-pub fn view_mold_microscope(s: &mut State) {
+fn view_mold_microscope(s: &mut State) {
     once!(0: {
         s.dread += 1;
         s.rations = s.rations.saturating_sub(1 + s.crew);
@@ -155,7 +155,7 @@ pub fn view_mold_microscope(s: &mut State) {
 }
 
 #[ifview]
-pub fn eat_rations_mold(s: &mut State) {
+fn eat_rations_mold(s: &mut State) {
     once!(0: {
         s.dread += 6;
     });
@@ -174,7 +174,7 @@ pub fn eat_rations_mold(s: &mut State) {
 }
 
 #[ifview]
-pub fn succumb_delirium(s: &mut State) {
+fn succumb_delirium(s: &mut State) {
     once!(0: {
         s.days += 3;
         s.rations = s.rations.saturating_sub(s.crew * 6);
@@ -200,7 +200,7 @@ pub fn succumb_delirium(s: &mut State) {
 // ---------------- DAY 9 (THE GEOTHERMAL SPRING) ----------------
 
 #[ifview]
-pub fn hot_spring_yay(s: &mut State) {
+fn hot_spring_yay(s: &mut State) {
     once!(0: {
         s.days += 1;
         s.rations = s.rations.saturating_sub(s.crew * 2);
@@ -219,7 +219,7 @@ pub fn hot_spring_yay(s: &mut State) {
 }
 
 #[ifview]
-pub fn relax_hot_spring(s: &mut State) {
+fn relax_hot_spring(s: &mut State) {
     once!(0: {
         s.relation_oracle += 3;
         s.relation_walker += 3;
@@ -263,7 +263,7 @@ pub fn relax_hot_spring(s: &mut State) {
 }
 
 #[ifview]
-pub fn keep_north_hot_spring(s: &mut State) {
+fn keep_north_hot_spring(s: &mut State) {
     once!(0: {
         s.miles += 24;
         s.north += 24;
@@ -292,7 +292,7 @@ pub fn keep_north_hot_spring(s: &mut State) {
 // ---------------- DAY 10 (THE 400-MILE BOUNDARY) ----------------
 
 #[ifview]
-pub fn day_ten(s: &mut State) {
+fn day_ten(s: &mut State) {
     once!(0: {
         s.days += 1;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -312,7 +312,7 @@ pub fn day_ten(s: &mut State) {
 // Branch A: The Big Lake
 
 #[ifview]
-pub fn big_lake(_s: &mut State) {
+fn big_lake(_s: &mut State) {
     p!(
         "The mapped path takes you around the shoreline of a vast frozen lake, more like an inland sea. It would be quicker to simply cross over the ice; the vehicle's clawed feet won't slip. But you're not sure whether it's thick enough. You might be in danger of falling through."
     );
@@ -324,7 +324,7 @@ pub fn big_lake(_s: &mut State) {
 }
 
 #[ifview]
-pub fn cross_the_lake(s: &mut State) {
+fn cross_the_lake(s: &mut State) {
     once!(0: {
         s.miles += 80;
         s.north += 80;
@@ -349,7 +349,7 @@ pub fn cross_the_lake(s: &mut State) {
 }
 
 #[ifview]
-pub fn route_around_lake(s: &mut State) {
+fn route_around_lake(s: &mut State) {
     once!(0: {
         s.miles += 80;
         s.north += 50;
@@ -376,7 +376,7 @@ pub fn route_around_lake(s: &mut State) {
 // Branch B: Motile Terrain
 
 #[ifview]
-pub fn motile_terrain(s: &mut State) {
+fn motile_terrain(s: &mut State) {
     p!(
         "You are not where you should be. The topography of the map doesn't align with the landscape you find yourself in."
     );
@@ -407,7 +407,7 @@ pub fn motile_terrain(s: &mut State) {
 }
 
 #[ifview]
-pub fn motile_double_back(s: &mut State) {
+fn motile_double_back(s: &mut State) {
     once!(0: {
         s.miles += 14;
         s.north += 7;
@@ -433,7 +433,7 @@ pub fn motile_double_back(s: &mut State) {
 }
 
 #[ifview]
-pub fn motile_head_north(s: &mut State) {
+fn motile_head_north(s: &mut State) {
     once!(0: {
         s.miles += 15;
         s.north += 15;
@@ -461,7 +461,7 @@ pub fn motile_head_north(s: &mut State) {
 // ---------------- DAY 11 ----------------
 
 #[ifview]
-pub fn day_eleven(s: &mut State) {
+fn day_eleven(s: &mut State) {
     once!(0: {
         s.days += 1;
         s.rations = s.rations.saturating_sub(s.crew);
@@ -478,7 +478,7 @@ pub fn day_eleven(s: &mut State) {
 // Spire Forest (from Big Lake)
 
 #[ifview]
-pub fn spire_forest_day(s: &mut State) {
+fn spire_forest_day(s: &mut State) {
     once!(0: {
         s.miles += 57;
         s.north += 57;
@@ -505,7 +505,7 @@ pub fn spire_forest_day(s: &mut State) {
 }
 
 #[ifview]
-pub fn study_spires(s: &mut State) {
+fn study_spires(s: &mut State) {
     once!(0: {
         s.relation_walker -= 1;
         s.rations = s.rations.saturating_sub(7);
@@ -540,7 +540,7 @@ pub fn study_spires(s: &mut State) {
 }
 
 #[ifview]
-pub fn avoid_spires(s: &mut State) {
+fn avoid_spires(s: &mut State) {
     once!(0: {
         s.dread = (s.dread - 1).max(0);
         s.rations = s.rations.saturating_sub(s.crew);
@@ -568,7 +568,7 @@ pub fn avoid_spires(s: &mut State) {
 // The Beach / Mineral Pond (from Motile Terrain)
 
 #[ifview]
-pub fn the_beach_that_kills_old_men(s: &mut State) {
+fn the_beach_that_kills_old_men(s: &mut State) {
     once!(0: {
         s.miles += 68;
         s.north += 68;
@@ -615,7 +615,7 @@ pub fn the_beach_that_kills_old_men(s: &mut State) {
 }
 
 #[ifview]
-pub fn stay_by_pond(s: &mut State) {
+fn stay_by_pond(s: &mut State) {
     once!(0: {
         s.crew -= 1;
         s.walker = Walker::Dead;
@@ -651,7 +651,7 @@ pub fn stay_by_pond(s: &mut State) {
 }
 
 #[ifview]
-pub fn avoid_pond(s: &mut State) {
+fn avoid_pond(s: &mut State) {
     once!(0: {
         s.miles += 12;
         s.north += 12;
@@ -667,7 +667,7 @@ pub fn avoid_pond(s: &mut State) {
 // ---------------- MILESTONE COMPLETION (ACT 1: ~33%) ----------------
 
 #[ifview]
-pub fn milestone_act1_end(s: &mut State) {
+fn milestone_act1_end(s: &mut State) {
     p!(s!("— MILESTONE REACHED: THE 400-MILE FRONTIER —")
         .cls("center")
         .style("font-size", "1.3rem")

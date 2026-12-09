@@ -20,11 +20,14 @@ workspace = true
 [dependencies]
 ifengine_core = { version = "0.2.0", path = "../ifengine_core" }
 ifengine_macros = { version = "0.2.0", path = "../ifengine_macros", optional = true }
-inventory = "0.3"
+inventory = { version = "0.3", optional = true }
 
 [features]
-default = ["macros"]
+default = ["macros", "registry"]
 macros = ["dep:ifengine_macros"]
+# Page registration. Off means `#[ifview]` emits no `inventory::submit!`, so `dead_code`
+# can see pages nothing links to; game save/load is unavailable in that configuration.
+registry = ["dep:inventory", "ifengine_core/registry"]
 serde = ["ifengine_core/serde"]
 rand = ["ifengine_core/rand"]
 utils = ["ifengine_core/utils"]
