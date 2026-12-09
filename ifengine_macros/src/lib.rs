@@ -19,7 +19,9 @@ mod view;
 
 /// Decorate your page functions with this attribute.
 ///
-/// The function must take your game state as a parameter, and return `()`.
+/// The function returns `()`, and may take your game state as a `&mut C` parameter. Omitting the
+/// parameter binds the page to the context type declared once per crate with
+/// [`context!`](ifengine::context!), so pages that never touch state stay free of it.
 /// This macro will rewrite your function to receive a `&mut` [`struct@ifengine::Game`] and return a [`Response`](ifengine::core::Response),
 /// as well as enabling usage of [`elements`](ifengine::elements) to produce that response (which in most cases will be a [`View`](ifengine::View)).
 ///
@@ -35,7 +37,13 @@ mod view;
 ///     p!(link!("BEGIN", p2)); // Link to the next page
 /// }
 ///
+/// #[ifview]
+/// fn p2() { // no context parameter
+///     p!(link!("BACK", p1));
+/// }
+///
 /// // ----- mod.rs -----
+/// ifengine::context!(State);
 /// pub type Game = ifengine::Game<State>;
 /// pub fn new() -> Game {
 ///    ifengine::Game!(chap1::p1)

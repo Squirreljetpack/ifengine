@@ -25,29 +25,50 @@ pub fn ifview(
         ),
     };
 
-    if input.sig.inputs.len() != 1 {
+    if input.sig.inputs.len() > 1 {
         return Error::new_spanned(
             &input.sig.inputs,
-            "ifview functions must have exactly one input: the context type C",
+            "ifview functions take at most one input: the `&mut C` context",
         )
         .to_compile_error()
         .into();
     }
 
-    let ctx_arg = input.sig.inputs.first().unwrap();
-    let (ctx_type, ctx_ident) = if let syn::FnArg::Typed(pat_type) = ctx_arg
-        && let syn::Type::Reference(ty_ref) = &*pat_type.ty
-        && ty_ref.mutability.is_some()
-    {
-        let ident = match &*pat_type.pat {
-            syn::Pat::Ident(p) => p.ident.clone(),
-            _ => syn::Ident::new("__ifengine_ctx", proc_macro2::Span::call_site()),
-        };
-        (&*ty_ref.elem, ident)
-    } else {
-        return Error::new_spanned(ctx_arg, "Expected a &mut C type")
-            .to_compile_error()
-            .into();
+    // A param-less page binds to the crate's `context!(..)` type. The path is resolved by the
+    // compiler in the author's crate, so the macro never needs to know a context type's name.
+    let (ctx_type, ctx_rebind, ctx_accessor) = match input.sig.inputs.first() {
+        None => (
+            quote!(crate::__IfengineContext),
+            quote! {},
+            quote! { &mut *__ifengine_ctx },
+        ),
+        Some(ctx_arg) => {
+            let (ctx_type, ctx_ident) = if let syn::FnArg::Typed(pat_type) = ctx_arg
+                && let syn::Type::Reference(ty_ref) = &*pat_type.ty
+                && ty_ref.mutability.is_some()
+            {
+                let ident = match &*pat_type.pat {
+                    syn::Pat::Ident(p) => p.ident.clone(),
+                    _ => syn::Ident::new("__ifengine_ctx", proc_macro2::Span::call_site()),
+                };
+                (&*ty_ref.elem, ident)
+            } else {
+                return Error::new_spanned(ctx_arg, "Expected a &mut C type")
+                    .to_compile_error()
+                    .into();
+            };
+
+            (
+                quote!(#ctx_type),
+                quote! {
+                    #[allow(unused_variables)]
+                    let #ctx_arg = &mut *__ifengine_ctx;
+                },
+                // Keep the accessor tied to the author's binding. Reborrowing through the
+                // hidden reference directly would conflict when the binding is used later.
+                quote! { &mut *#ctx_ident },
+            )
+        }
     };
 
     let original_block = &input.block;
@@ -55,13 +76,10 @@ pub fn ifview(
     let bind_ctx = quote! {
         #[allow(unused_variables, unused_mut)]
         let mut __ifengine_ctx = &mut __ifengine_game.context;
-        #[allow(unused_variables)]
-        let #ctx_arg = &mut *__ifengine_ctx;
-        // Keep the accessor tied to the author's binding. Reborrowing through the
-        // hidden reference directly would conflict when the binding is used later.
+        #ctx_rebind
         #[allow(unused_macros)]
         macro_rules! __ifengine_ctx {
-            () => { &mut *#ctx_ident };
+            () => { #ctx_accessor };
         }
     };
 

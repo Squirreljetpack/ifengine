@@ -28,6 +28,29 @@ pub use ifengine_core::*;
 #[cfg(feature = "registry")]
 pub use inventory;
 
+/// Sets the context type that this crate's param-less `#[ifview]` pages bind to.
+///
+/// Invoke it once at the crate root:
+///
+/// ```rust,ignore
+/// ifengine::context!(State);
+///
+/// #[ifview]
+/// fn intro() { // implicitly `&mut State`
+///     p!("…");
+/// }
+/// ```
+///
+/// Pages that name their own parameter (`fn shop(s: &mut Shop)`) keep that explicit context, so a
+/// crate can mix the implicit context with other context types.
+#[macro_export]
+macro_rules! context {
+    ($t:ty) => {
+        #[doc(hidden)]
+        pub(crate) type __IfengineContext = $t;
+    };
+}
+
 /// Submits a page to the compile-time page registry.
 ///
 /// The `#[ifview]` macro routes its registration through this macro. With the `registry` feature
