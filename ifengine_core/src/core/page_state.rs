@@ -100,8 +100,9 @@ const fn loc_from_file_line_col(
 impl<'a> PageState<'a> {
     /// Generates a deterministic key for an automatically-keyed element using the caller's location.
     ///
-    /// Bits 48..62 store the 1-based instance counter (`1..=32767`), ensuring that
-    /// auto keys never collide with user keys (top 16 bits = 0) or hashed keys (bit 63 = 1).
+    /// Bits 59..48 store the 1-based instance counter (`1..=4095`); bits 63..60 are reserved
+    /// (always zero) for derived key spaces. Auto keys therefore never collide with user keys
+    /// (top 16 bits = 0) or hashed keys (bit 63 = 1).
     /// The lower 48 bits store the location payload:
     /// - Bits 47..32 (16 bits): File path hash
     /// - Bits 31..16 (16 bits): Line number
@@ -114,7 +115,7 @@ impl<'a> PageState<'a> {
         let count = counters.entry(loc).or_insert(1);
         let c = *count;
         *count = count.saturating_add(1);
-        (((c as u64) & 0x7FFF) << 48) | (loc & USER_KEY_MASK)
+        (((c as u64) & 0xFFF) << 48) | (loc & USER_KEY_MASK)
     }
     /// Appends a view element (wrapped in [`StampedObject`]) to the underlying [`View`].
     pub fn push(
@@ -596,7 +597,7 @@ mod tests {
 
         let keys1 = render_elements(&state1);
 
-        // Counter starts at 1 in the top 16 bits
+        // Counter starts at 1 in bits 59..48
         assert_eq!(keys1[0] >> 48, 1);
         assert_eq!(keys1[1] >> 48, 2);
         assert_eq!(keys1[2] >> 48, 3);

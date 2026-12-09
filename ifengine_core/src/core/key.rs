@@ -39,6 +39,9 @@ pub const fn link_owner(key: PageKey) -> u64 {
 }
 
 /// Top bit reserved for string-hashed lookup keys.
+///
+/// Bits 63..60 form a key namespace nibble: auto keys leave it zero and hashed keys set only
+/// bit 63, leaving the remaining bits free for other derived key spaces.
 pub const HASH_KEY_BIT: u64 = 1u64 << 63;
 
 /// Computes a 64-bit FNV-1a hash of a string with the top bit (bit 63) set to 1.
