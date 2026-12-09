@@ -98,6 +98,14 @@ impl Span {
         self
     }
 
+    pub fn modifier(
+        mut self,
+        modifier: Modifier,
+    ) -> Self {
+        self.modifiers = modifier;
+        self
+    }
+
     pub fn style(
         mut self,
         key: impl Into<String>,

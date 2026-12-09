@@ -53,7 +53,7 @@
     --primary-fade-out-duration,
     0.7s
   ); /* entrance begins as the departing copy clears */
-  --primary-block-in-delay: 1.1s; /* whole blocks wait out the reflow before entering */
+  --primary-block-in-delay: 1.3s; /* whole blocks wait out the reflow before entering */
   --primary-fade-in-offset: var(--primary-in-delay, 0.7s);
   --primary-fade-in-duration: 0.6s;
   --primary-fade-in-timing: linear;
@@ -958,7 +958,7 @@ html, :root {
 
 ::view-transition-new(.fade.block-in),
 ::view-transition-new(.block-in) {
-  animation-delay: var(--primary-block-in-delay, 0.9s) !important;
+  animation-delay: var(--primary-block-in-delay, 1.3s) !important;
 }
 
 /* Items with .reflow: repositioning starts after reflow-offset */
@@ -1124,7 +1124,7 @@ html[data-vt-backend="css"] .vt-enter {
 }
 
 html[data-vt-backend="css"] .vt-enter.block-in {
-  animation-delay: var(--vt-in-delay, var(--primary-block-in-delay, 0.9s));
+  animation-delay: var(--vt-in-delay, var(--primary-block-in-delay, 1.3s));
 }
 
 /* Only the snapshot animates opacity; the live copy stays opaque underneath, so

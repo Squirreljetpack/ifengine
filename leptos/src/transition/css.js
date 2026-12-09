@@ -98,7 +98,7 @@ export function run_css_transition(planJson, isSecondary, updateFn, onFinished) 
 
         const primaryInDelay = plan.primaryInDelay != null ? plan.primaryInDelay : cssMs('--css-fade-in-delay', 500);
         const enterDelay = actions.hasBlockIn
-            ? (plan.primaryBlockInDelay != null ? plan.primaryBlockInDelay : cssMs('--primary-block-in-delay', 900))
+            ? (plan.primaryBlockInDelay != null ? plan.primaryBlockInDelay : cssMs('--primary-block-in-delay', 1300))
             : primaryInDelay;
         const crossfadeMs = actions.hasCrossfades
             ? cssMs('--css-crossfade-delay', 200) + cssMs('--css-crossfade-duration', 500)

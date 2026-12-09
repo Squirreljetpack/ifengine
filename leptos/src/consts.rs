@@ -35,7 +35,7 @@ impl Default for PlanDefaults {
             secondary_offset_for_fade_in: -100, // --secondary-offset-for-fade-in
             primary_reflow_offset: 300,         // --primary-reflow-offset
             primary_in_delay: 700,              // --primary-in-delay
-            primary_block_in_delay: 1100,       // --primary-block-in-delay
+            primary_block_in_delay: 1300,       // --primary-block-in-delay
         }
     }
 }

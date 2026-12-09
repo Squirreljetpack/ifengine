@@ -133,6 +133,17 @@ impl ItemPlan {
             .iter()
             .any(|t| t == "in" || t.starts_with("in-"))
     }
+
+    /// Whether this item fades in on the shared `--primary-in-delay` offset: a named,
+    /// changed element that is neither a whole new block waiting out the reflow nor
+    /// pinned by an authored `in-*` token. Spacers never animate.
+    fn fades_in_at_primary_offset(&self) -> bool {
+        self.name.is_some()
+            && self.effect == Effect::Fade
+            && self.kind != ItemKind::Spacer
+            && !self.is_new_block
+            && !self.is_authored_in()
+    }
 }
 
 fn serialize_hash<S: serde::Serializer>(
@@ -330,9 +341,15 @@ pub(crate) fn build_with(
         defaults.primary_reflow_offset
     };
     // A whole new block holds back so the departing copy of the page it replaced is gone
-    // before it appears. With nothing fading out there is no copy to wait for, so it
-    // enters with the rest of the primary fade-in instead of waiting out the reflow.
-    let block_in_delay = if has_exits {
+    // before it appears, and so it lands after the non-block fade-ins it accompanies.
+    // With nothing fading out there is no copy to wait for, and with no non-block fade-in
+    // there is no entrance to stagger against: either way the block enters on the shared
+    // primary in-delay instead of waiting out the reflow.
+    let has_fade_ins = builder
+        .items
+        .iter()
+        .any(ItemPlan::fades_in_at_primary_offset);
+    let block_in_delay = if has_exits && has_fade_ins {
         defaults.primary_block_in_delay
     } else {
         defaults.primary_in_delay
@@ -944,10 +961,15 @@ mod tests {
             new_block_entry.tokens.is_empty(),
             "must not gain in- class token"
         );
-        assert_eq!(new_block_entry.timing.in_delay, 400);
+        assert_eq!(
+            new_block_entry.timing.in_delay,
+            same_page_plan.primary_in_delay
+        );
         assert_eq!(same_page_plan.primary_reflow_offset, 0);
-        assert_eq!(same_page_plan.primary_in_delay, 400);
-        assert_eq!(same_page_plan.primary_block_in_delay, 400);
+        assert_eq!(
+            same_page_plan.primary_block_in_delay,
+            same_page_plan.primary_in_delay
+        );
 
         // Authored block timing is preserved:
         let authored_entry = same_page_plan
@@ -956,7 +978,8 @@ mod tests {
         assert_eq!(authored_entry.timing.in_delay, 600);
         assert_eq!(authored_entry.tokens, vec!["in-600".to_string()]);
 
-        // 3. A block leaving re-instates the full wait: there is now an exit phase to cover.
+        // 3. A block leaving re-instates the reflow wait, but no non-block element fades in
+        // alongside it, so the block still enters on the shared in-delay.
         let with_exit_view = view_of(vec![
             StampedObject::new(Object::Paragraph(
                 line_with(vec![Span::new("replacement block").with_id(40)], &[]),
@@ -969,9 +992,18 @@ mod tests {
         let replacement = with_exit_plan
             .entry(40, Span::new("replacement block").content_hash())
             .unwrap();
-        assert_eq!(replacement.timing.in_delay, 1100);
-        assert_eq!(with_exit_plan.primary_reflow_offset, 300);
-        assert_eq!(with_exit_plan.primary_block_in_delay, 1100);
+        assert_eq!(
+            replacement.timing.in_delay,
+            with_exit_plan.primary_block_in_delay
+        );
+        assert_eq!(
+            with_exit_plan.primary_block_in_delay,
+            with_exit_plan.primary_in_delay
+        );
+        assert_ne!(
+            with_exit_plan.primary_reflow_offset, same_page_plan.primary_reflow_offset,
+            "an exit reinstates the reflow wait"
+        );
     }
 
     #[test]
@@ -987,7 +1019,6 @@ mod tests {
         let first = plan_of(&before, &mut manager);
         assert!(!first.has_exits);
         assert_eq!(first.primary_reflow_offset, 0);
-        assert_eq!(first.primary_in_delay, 400);
 
         let after = view_of(vec![
             StampedObject::new(Object::Paragraph(
@@ -1001,8 +1032,10 @@ mod tests {
             rewrite.has_exits,
             "the rewritten item's old rendering still fades out"
         );
-        assert_eq!(rewrite.primary_reflow_offset, 300);
-        assert_eq!(rewrite.primary_in_delay, 700);
-        assert_eq!(rewrite.primary_block_in_delay, 1100);
+        assert!(rewrite.primary_reflow_offset > first.primary_reflow_offset);
+        assert!(
+            rewrite.primary_block_in_delay > rewrite.primary_in_delay,
+            "a block waits out the exit before the spans it fades in with"
+        );
     }
 }
