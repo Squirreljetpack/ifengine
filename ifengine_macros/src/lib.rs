@@ -275,12 +275,18 @@ pub fn s(input: TokenStream) -> TokenStream {
     elements::s(input)
 }
 
-/// Create a [`Line`](ifengine::view::Line) from `{var}` interpolation, spans, lines, or string literals,
-/// or an interactive replacement line with clickable `[bracketed]` targets when `=>` is present.
+/// Create a [`Line`](ifengine::view::Line) from `{var}` interpolation, spans, lines, or string literals.
+///
+/// Words enclosed in `[target]` become clickable links that set the target's page key
+/// (use `[[` for a literal `[`). A clicked link renders as plain text on later renders.
+/// With `=>`, the line is an in-place clickable replacement instead.
 ///
 /// # Examples
 /// ```rust,ignore
 /// l!("Player {name} (Level {level})")
+///
+/// // Clicking sets the 'open' page key:
+/// l!("The doorway is [open].")
 ///
 /// // Replaced in-place when a bracketed link is clicked:
 /// l!("The doorway is [open]." => "You step inside.")

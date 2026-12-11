@@ -63,6 +63,13 @@ pub fn l(input: TokenStream) -> TokenStream {
 
     let expanded = quote! {
         ifengine::view::Line::from_iter(vec![#(#lines),*])
+            .interleave_actions::<false>(|_, link_span| {
+                let hk = ifengine::core::key::hash_key(&link_span.content);
+                if __ifengine_page_state.get(hk).unwrap_or(0) != 0 {
+                    return ifengine::core::Actions::new();
+                }
+                ifengine::core::Actions::single(ifengine::core::Action::Inc(hk))
+            })
             .delimit_group(#id_tokens)
     };
 
