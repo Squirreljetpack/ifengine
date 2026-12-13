@@ -1,3 +1,39 @@
+## [0.2.2] - 2026-12-13
+
+### 🚀 Features
+
+- *(leptos)* Render compile-time images as data URLs
+- *(cli)* Chant-grammar sweeps every page through harper-core
+- *(leptos)* Stagger secondary transitions
+- Tagged! + PData.stored()
+- Feature gate registry to enable dead path analysis
+- Param-less ifview pages bind the crate context type
+- Opt-out of in-place choice resolution (off in leptos)
+- *(grammar)* Grammar-baseline.txt
+- *(leptos)* Lengthen block-in wait, collapse it without non-block fade-ins
+- *(leptos)* Cap vertical slide distance before falling back to a fade
+
+### 🐛 Bug Fixes
+
+- *(macros)* Parse [links] in l!
+
+### 💼 Other
+
+- Drop unused page context params
+- Narrow auto-key counter to 12 bits, reserve the top nibble
+
+### 📚 Documentation
+
+- Update
+
+### 🎨 Styling
+
+- *(leptos)* Neutral #141414 bg, cool gray text, Charter/Georgia serif, quiet mono chrome
+
+### ⚙️ Miscellaneous Tasks
+
+- Cargo grammar task
+
 ## [0.2.1] - 2026-12-08
 
 ### 🚀 Features
