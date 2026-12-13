@@ -123,6 +123,7 @@ const SECONDARY_VARS = [
 
 function classifyAndTag(plan, byName, oldMap, isSecondary) {
     const tolerancePx = plan.tolerancePx || 2.5;
+    const maxYSlidePx = plan.maxYSlidePx ?? Infinity;
     const live = new Set();
     const fades = { authoredIn: 0, authoredOut: 0, hasExit: false, hasReflow: false };
 
@@ -135,7 +136,7 @@ function classifyAndTag(plan, byName, oldMap, isSecondary) {
         const hash = el.dataset.vtHash || '';
         const hashChanged = !!(old && old.hash && hash && old.hash !== hash);
 
-        if (!old || hashChanged || geometryChanged(old, el, tolerancePx)) {
+        if (!old || hashChanged || geometryChanged(old, el, tolerancePx, maxYSlidePx)) {
             fades.authoredIn = Math.max(fades.authoredIn, (entry && entry.fadeInMs) || 0);
             if (old) {
                 fades.hasExit = true;
@@ -193,11 +194,13 @@ function fadeTier(defaultMs, authoredMs) {
 }
 
 // Size and horizontal shifts mean the element no longer occupies its old box; pure
-// vertical movement is the normal case when content above it grows or shrinks.
-function geometryChanged(old, el, tolerancePx) {
+// vertical movement is the normal case when content above it grows or shrinks, so it
+// only counts once it exceeds the plan's max y slide distance.
+function geometryChanged(old, el, tolerancePx, maxYSlidePx) {
     const newRect = el.getBoundingClientRect();
     const dw = Math.abs(old.rect.width - newRect.width);
     const dh = Math.abs(old.rect.height - newRect.height);
     const dx = Math.abs(old.rect.left - newRect.left);
-    return dw > tolerancePx || dh > tolerancePx || dx > tolerancePx;
+    const dy = Math.abs(old.rect.top - newRect.top);
+    return dw > tolerancePx || dh > tolerancePx || dx > tolerancePx || dy > maxYSlidePx;
 }

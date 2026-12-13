@@ -10,6 +10,13 @@ pub const AUTO_SPAN_TRANSITIONS: bool = true;
 /// when deciding between `fade` and `reflow` during view transitions.
 pub const REFLOW_TOLERANCE_PX: f64 = 2.5;
 
+/// Longest vertical slide, in pixels, a repositioned element may travel before it is
+/// treated as content-changed: past this distance the element cross-fades out and in
+/// at its new place instead of gliding there. Vertical drift is the normal case when
+/// content above it grows or shrinks, so the limit is generous and absolute: a phone
+/// and a desktop agree on how far is too far. `None` slides any distance.
+pub const MAX_Y_SLIDE_PX: Option<f64> = None;
+
 /// Whether the prose of an option that embeds its own actions still selects that option.
 ///
 /// A line carrying a clickable span cannot be wrapped in a `<button>` (interactive

@@ -20,7 +20,7 @@ use super::{
     parse_transition_classes,
 };
 use crate::consts::{
-    AUTO_SPAN_TRANSITIONS, CROSSFADE_REFLOW, REFLOW_TOLERANCE_PX,
+    AUTO_SPAN_TRANSITIONS, CROSSFADE_REFLOW, MAX_Y_SLIDE_PX, REFLOW_TOLERANCE_PX,
     SECONDARY_FADE_USES_REFLOW_DURATION, SYMMETRIC_CROSSFADE,
 };
 
@@ -159,6 +159,9 @@ fn serialize_hash<S: serde::Serializer>(
 pub struct TransitionPlan {
     pub items: Vec<ItemPlan>,
     pub tolerance_px: f64,
+    /// Vertical distance past which a moved element fades instead of sliding; `null`
+    /// lets it travel any distance.
+    pub max_y_slide_px: Option<f64>,
     pub secondary_reflow_duration: u64,
     /// Fade lengths for a secondary batch: `--default-fade-in`/`out`, or the reflow
     /// duration when [`SECONDARY_FADE_USES_REFLOW_DURATION`] is on. Authored `-{t}`
@@ -205,6 +208,7 @@ impl Default for TransitionPlan {
         Self {
             items: Vec::new(),
             tolerance_px: REFLOW_TOLERANCE_PX,
+            max_y_slide_px: MAX_Y_SLIDE_PX,
             secondary_reflow_duration: defaults.secondary_reflow_duration,
             secondary_fade_in: secondary_fade(
                 defaults.default_fade_in,
@@ -371,6 +375,7 @@ pub(crate) fn build_with(
     TransitionPlan {
         items,
         tolerance_px: REFLOW_TOLERANCE_PX,
+        max_y_slide_px: MAX_Y_SLIDE_PX,
         secondary_reflow_duration: defaults.secondary_reflow_duration,
         secondary_fade_in: secondary_fade(
             defaults.default_fade_in,

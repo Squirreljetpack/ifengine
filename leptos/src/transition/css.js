@@ -128,6 +128,7 @@ export function run_css_transition(planJson, isSecondary, updateFn, onFinished) 
 /// Phase 1: Pure reads and action classification (no DOM mutations).
 function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
     const tolerancePx = plan.tolerancePx || DEFAULT_TOLERANCE_PX;
+    const maxYSlidePx = plan.maxYSlidePx ?? Infinity;
     const crossfadeReflow = !isSecondary && !!plan.crossfadeReflow;
     const symmetric = !isSecondary && !!plan.symmetricCrossfade;
     const slides = new Map(); // targetElement -> { dx, dy, duration }
@@ -152,7 +153,7 @@ function planActions(plan, byName, oldMap, cloneByName, isSecondary) {
         const old = oldMap.get(name);
         const hash = el.dataset.vtHash || '';
         const hashChanged = !!(old && old.hash && hash && old.hash !== hash);
-        const isFade = !old || hashChanged || geometryChanged(old, el, tolerancePx);
+        const isFade = !old || hashChanged || geometryChanged(old, el, tolerancePx, maxYSlidePx);
 
         if (isFade) {
             // Case 1: Brand-new entering or content-changed element (Fade-In)
@@ -463,13 +464,15 @@ function cleanClasses(cls) {
 }
 
 // Size and horizontal shifts mean the element no longer occupies its old box; pure
-// vertical movement is the normal case when content above it grows or shrinks.
-function geometryChanged(old, el, tolerancePx) {
+// vertical movement is the normal case when content above it grows or shrinks, so it
+// only counts once it exceeds the plan's max y slide distance.
+function geometryChanged(old, el, tolerancePx, maxYSlidePx) {
     const newRect = el.getBoundingClientRect();
     const dw = Math.abs(old.rect.width - newRect.width);
     const dh = Math.abs(old.rect.height - newRect.height);
     const dx = Math.abs(old.rect.left - newRect.left);
-    return dw > tolerancePx || dh > tolerancePx || dx > tolerancePx;
+    const dy = Math.abs(old.rect.top - newRect.top);
+    return dw > tolerancePx || dh > tolerancePx || dx > tolerancePx || dy > maxYSlidePx;
 }
 
 function isHidden(el) {
