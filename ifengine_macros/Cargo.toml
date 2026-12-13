@@ -1,12 +1,12 @@
 [package]
 name = "ifengine_macros"
-version = "0.2.2"
+version = "0.2.3"
 authors = ["Squirreljetpack"]
 edition = "2024"
 keywords = ["proc-macro", "ifengine"]
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-repository = "https://github.com/yourusername/ifengine_macros"
+repository = "https://github.com/Squirreljetpack/ifengine"
 description = "Procedural macros for ifengine"
 
 [lib]
