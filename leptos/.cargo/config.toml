@@ -3,14 +3,12 @@ rustflags = ["--cfg", "getrandom_backend=\"wasm_js\""]
 
 [alias]
 "@dev" = "exec trunk serve --no-default-features --features" # saltwrack/forest
+# "@build" = "exec trunk build --release --filehash true"
 
 # Deploys ship Trunk's dist/ as a Workers Static Assets Worker (`cf deploy <dir>`).
 # cf reads the Worker name from package.json and writes build output to .cloudflare/.
 # cf has no --env/--worker flag for directory deploys, so feature builds rename the
 # Worker through CLOUDFLARE_CI_OVERRIDE_WORKER_NAME (warns once, harmless locally).
-# Legacy Pages is gone: `cf pages deploy` is a stub in cf 1.1.x.
-# "@build" = "exec trunk build --release --filehash true"
-
 "@saltwrack" = [
     "exec",
     "-s",

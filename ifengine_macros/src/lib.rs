@@ -75,11 +75,10 @@ pub fn clear(input: TokenStream) -> TokenStream {
 
 /// Append additional content to the last object in the current [`View`](ifengine::View).
 ///
-/// Supports explicit category target variants (`Choice`, `Object`, `Span`)
-/// to target different view object variants. If no variant is supplied, it defaults to extending paragraphs (`Span`).
+/// If no variant is supplied, it defaults to extending paragraphs (`Span`).
 ///
-/// # Variants & Targets
-/// - **`Span` (or omitted default)**: Appends one or more lines, spans, or string literals to a preceding [`Object::Paragraph`](ifengine::view::Object::Paragraph).
+/// # Targets
+/// - **`Span` (default)**: Appends one or more lines, spans, or string literals to a preceding [`Object::Paragraph`](ifengine::view::Object::Paragraph).
 /// - **`Choice`**: Appends choices to a preceding [`Object::Choice`](ifengine::view::Object::Choice).
 ///   Accepts any type implementing [`IntoNumberedLine`](ifengine::view::IntoNumberedLine), such as `(u8, Into<Line>)`
 ///   or directly `Into<Line>` (`&str`, `String`, `Line`, etc.). If the index is omitted (`None`), it automatically
@@ -87,7 +86,7 @@ pub fn clear(input: TokenStream) -> TokenStream {
 /// - **`Object`**: Appends objects (or [`StampedObject`](ifengine::view::StampedObject)s) to a preceding
 ///   embedded subpage view ([`Object::Embed`](ifengine::view::Object::Embed)).
 ///
-/// If the target object variant does not match the specified category, or if the view is empty, `extend!` safely does nothing.
+/// If the target object variant does not match the specified category, `extend!` does nothing.
 ///
 /// # Examples
 /// ```rust,ignore
@@ -118,9 +117,7 @@ pub fn extend(input: TokenStream) -> TokenStream {
 /// Words enclosed in `[target]` become clickable interactive links (use `[[` for a literal `[`).
 /// Returns a [`PData`](ifengine::elements::PData).
 ///
-/// An optional prefix `max_clicks:` limits the total number of clicks across all links before
-/// all links are disabled. `max_clicks: 0` disables every link from the start; omitting the
-/// prefix leaves the links unbounded.
+/// Accepts optional `(key)` and `N:` prefixes.
 ///
 /// # Trailer
 /// An optional trailer attaches CSS classes and [`RenderData`](ifengine::view::RenderData):
@@ -134,7 +131,7 @@ pub fn extend(input: TokenStream) -> TokenStream {
 ///
 /// # Syntax
 /// ```text
-/// paragraph!([(maybe_key),] [max_clicks:] expr1, expr2, ..., exprN [trailer])
+/// paragraph!([(key),] [N:] expr1, expr2, ..., exprN [trailer])
 /// ```
 ///
 /// # Example
@@ -164,7 +161,8 @@ pub fn paragraph(input: TokenStream) -> TokenStream {
 /// Each argument is its own block with standard vertical spacing.
 ///
 /// > [!NOTE]
-/// > Unlike [`paragraph!`], `paragraphs!` does not parse `[target]` link actions.
+/// > Unlike [`paragraph!`], `paragraphs!` does not parse `[target]` link actions and takes no
+/// > `(key)` or `N:` prefix.
 ///
 /// Supports the trailing annotations as [`paragraph!`]:
 /// ```text
@@ -230,11 +228,19 @@ pub fn img(input: TokenStream) -> TokenStream {
 
 /// Immediately yield a [`Response::View`](ifengine::core::Response::View) with the current [`View`](ifengine::View).
 ///
-/// Can optionally accept a sequence of state keys: `YIELD!(key, ...)`. If present, checks if the values stored under
-/// those keys are `.is_some()`, and yields only if none of them are `is_some` (i.e. if all are `None`).
+/// Can optionally accept a condition: `YIELD!(condition)`. A string or integer operand is a
+/// page-state key, equivalent to `get!(key).is_some()`. A path operand names a page and is
+/// true when that page has been visited. Operands may be combined with `|` (or) and `&` (and),
+/// with `()` for grouping. Yields only when the condition is false.
 ///
-/// `YIELD!()` expands to a diverging block, so it also works where an expression of any type is
-/// expected, such as a `match` arm.
+/// # Examples
+/// ```rust,ignore
+/// YIELD!("unlock");         // yield unless "unlock" is set
+///
+/// YIELD!("up" | "down");     // yield only while neither key is set
+///
+/// YIELD!(chap1::p1 & "dialogue_seen");
+/// ```
 #[proc_macro]
 #[allow(non_snake_case)]
 pub fn r#YIELD(input: TokenStream) -> TokenStream {
@@ -249,7 +255,8 @@ pub fn r#YIELD(input: TokenStream) -> TokenStream {
 /// If the target page returns any other `Response` variant (`Switch`, `Back`, `Tunnel`, `Exit`, `End`),
 /// it is returned immediately from the enclosing page function.
 /// The context argument is optional inside `#[ifview]` functions; when omitted,
-/// the generated local `__ifengine_ctx!()` accessor is used.
+/// the generated local `__ifengine_ctx!()` accessor is used. An optional trailing
+/// `:: "renderdata"` sets the embed's render data.
 #[proc_macro]
 #[allow(non_snake_case)]
 pub fn EMBED(input: TokenStream) -> TokenStream {
@@ -261,6 +268,8 @@ pub fn EMBED(input: TokenStream) -> TokenStream {
 // =========================================================================
 
 /// Create a [`Span`](ifengine::view::Span), or an interactive replacement span when `=>` is present.
+///
+/// Accepts an optional `(key)` prefix; the `=>` form also stores its replaced flag there.
 ///
 /// # Examples
 /// ```rust,ignore
@@ -276,6 +285,8 @@ pub fn s(input: TokenStream) -> TokenStream {
 }
 
 /// Create a [`Line`](ifengine::view::Line) from `{var}` interpolation, spans, lines, or string literals.
+///
+/// Accepts an optional `(key)` prefix (grouping id only).
 ///
 /// Words enclosed in `[target]` become clickable links that set the target's page key
 /// (use `[[` for a literal `[`). A clicked link renders as plain text on later renders.
@@ -351,6 +362,8 @@ pub fn back(input: TokenStream) -> TokenStream {
 /// Takes an optional final closure `|idx| { ... }` that receives the current index
 /// into the alternatives list, allowing reactive game state updates on click or render.
 ///
+/// Accepts an optional `(key)` prefix.
+///
 /// # Examples
 /// ```ignore
 /// // Array literal:
@@ -372,10 +385,8 @@ pub fn alts(input: TokenStream) -> TokenStream {
 
 /// Run code on click.
 ///
-/// An optional `(maybe_key)` and `max_clicks:` prefix can be provided. `max_clicks` is the
-/// number of clicks the span accepts; `0` disables it immediately. When `max_clicks` is omitted,
-/// a span with a block or closure stays unbounded, while a body-less span becomes non-interactive
-/// after its first click.
+/// Accepts optional `(key)` and `N:` prefixes. Omitting `N:` leaves a span with a block or closure
+/// unbounded, while a body-less span becomes non-interactive after its first click.
 ///
 /// The displayed expression may be a closure `|clicks| ...` that receives the number of
 /// times the span has been clicked.
@@ -384,8 +395,8 @@ pub fn alts(input: TokenStream) -> TokenStream {
 /// ```rust,ignore
 /// p!(click!(span))
 /// p!(click!(span, block))
-/// p!(click!(max_clicks: span, block))
-/// p!(click!((maybe_key), max_clicks: span, block))
+/// p!(click!(N: span, block))
+/// p!(click!((key), N: span, block))
 /// p!(click!(|clicks| format!("Clicked {clicks} times"), block))
 /// ```
 ///
@@ -436,15 +447,15 @@ pub fn click(input: TokenStream) -> TokenStream {
 /// [`resolved_choice_key`](ifengine::core::key::resolved_choice_key) of the choice key, which is the
 /// choice key itself unless the frontend resolves choices out of place.
 ///
-/// # Optional Key Override
-/// An optional key (surrounded in parentheses) can be specified as the first argument.
-/// When a choice is clicked, it sets the value of its key to (the u8 value of) its id in [`PageState`](ifengine::core::PageState).
-/// By default, a deterministic key is automatically assigned.
-/// Multiple LHS values can be specified for the same RHS using `|`.
+/// Accepts an optional `(key)` prefix. Multiple LHS values can be specified for the same RHS
+/// using `|`.
 ///
 /// # Examples
 /// ```rust,ignore
 /// choice! {
+///     // 0. Explicit key override
+///     (4),
+///
 ///     // 1. Static choice without side effects
 ///     "Take the left path",
 ///
@@ -483,6 +494,8 @@ pub fn choice(input: TokenStream) -> TokenStream {
 /// Any `Option<Into<Line>>` will coerce to `Choice::None` or `Choice::Always`.
 ///
 /// The return type is a `[bool; n]` representing which of the options were hidden (NOT displayed).
+///
+/// Accepts an optional `(key)` prefix.
 ///
 /// # Example
 /// ```rust,ignore
@@ -523,11 +536,11 @@ pub fn mchoice(input: TokenStream) -> TokenStream {
 ///
 /// # Syntax
 /// ```text
-/// dynamic_choice!((maybe_key), expr)
+/// dynamic_choice!([(key),] expr)
 /// ```
 ///
 /// # Arguments
-/// - **MaybeKey**: `(key)` surrounded in parentheses as the first argument. By default, a deterministic key is automatically assigned.
+/// - **key override**: An optional `(key)` first argument.
 /// - **Choices expression**: Any expression implementing `IntoIterator<Item = (T, L)>`, where:
 ///   - `T`: The identifier type, which can be cast `as u8` and transmuted from `u8` (e.g., `u8` or a `#[repr(u8)]` unit enum).
 ///   - `L`: The display label implementing `Into<`[`Line`](ifengine::view::Line)`>`.
@@ -564,6 +577,13 @@ pub fn dynamic_choice(input: TokenStream) -> TokenStream {
 /// A version of [`dynamic_choice!`] with abbreviated syntax.
 /// Any match arm for a choice which does not need handling (i.e. one containing a link) can be omitted.
 ///
+/// Accepts an optional `(key)` prefix.
+///
+/// # Syntax
+/// ```text
+/// dchoice!([(key),] expr [, id => line, ...])
+/// ```
+///
 /// # Example
 /// ```rust,ignore
 /// let choices = [
@@ -592,13 +612,13 @@ pub fn dchoice(input: TokenStream) -> TokenStream {
 /// the cleaned original [`Line`](ifengine::view::Line).
 /// If no replacement is provided, the paragraph disappears.
 ///
-/// The MaybeKey will only override the [`Object`](ifengine::view::Object)'s Id, not the internal state key.
+/// Accepts an optional `(key)` prefix (id only).
 ///
 /// Returns `true` once clicked and replaced, or `false` beforehand.
 ///
 /// # Syntax
 /// ```text
-/// replace!((maybe_key), string_expr [=> replacement])
+/// replace!([(key),] string_expr [=> replacement])
 /// ```
 ///
 /// # Examples
@@ -631,7 +651,7 @@ pub fn replace(input: TokenStream) -> TokenStream {
 // State
 // =========================================================================
 
-/// Executes a block only once (or up to `n` times with an `n:` prefix).
+/// Executes a block at most `N` times (`N:` prefix, default 1).
 ///
 /// The run count is stored under an automatic key and the block runs while the count is
 /// below the limit. If `0:` is prefixed, the block runs once per page entry: every
@@ -657,8 +677,8 @@ pub fn once(input: TokenStream) -> TokenStream {
 /// - `get!(key, when_some <= when_none)`: reversed arrow, the leading side is the present case.
 ///
 /// Each side is a single expression implementing `Into<`[`Line`](ifengine::view::Line)`>`.
-/// In the conditional forms the key may combine several
-/// number/string keys with `|` (or) and `&` (and), with `()` for grouping.
+/// The key is a page-state key or a page path; operands may be combined with `|` (or) and `&`
+/// (and), with `()` for grouping.
 ///
 /// # Examples
 /// ```rust,ignore
@@ -675,7 +695,7 @@ pub fn get(input: TokenStream) -> TokenStream {
 ///
 /// A string or integer operand is a page-state key, equivalent to
 /// `get!(key).is_some()`. A path operand names a page and reports whether that page
-/// has been rendered. Operands may be combined with `|` (or) and `&` (and).
+/// has been rendered. Operands may be combined with `|` (or) and `&` (and), with `()` for grouping.
 ///
 /// # Examples
 /// ```rust,ignore

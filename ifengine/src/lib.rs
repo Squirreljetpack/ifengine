@@ -53,8 +53,7 @@ macro_rules! context {
 
 /// Submits a page to the compile-time page registry.
 ///
-/// The `#[ifview]` macro routes its registration through this macro. With the `registry` feature
-/// off it expands to nothing, so pages nothing links to stay visible to `dead_code` analysis.
+/// The `#[ifview]` macro routes its registration through this macro.
 #[cfg(feature = "registry")]
 #[macro_export]
 macro_rules! register_page {
@@ -128,10 +127,14 @@ pub mod elements {
     //! | [`BACK!`](BACK) | `BACK!()` or `BACK!(2)` | Flow control: navigate back 1 (or `n`) steps in history. |
     //! | [`TUN!`](TUN) | `TUN!(tunnel_page)` | Flow control: enter a tunnel subroutine page. |
     //! | [`END!`](END) | `END!()` | Flow control: terminate story execution. |
-    //! | [`YIELD!`](YIELD) | `YIELD!()` or `YIELD!(keys...)` | Flow control: yield current view immediately, optionally conditionally if none of the keys are Some. |
+    //! | [`YIELD!`](YIELD) | `YIELD!()` or `YIELD!("a" \| "b")` | Flow control: yield current view immediately, or only while the condition (keys/pages combined with `\|`/`&`, as in `v!`) is false. |
     //! | [`get!`](get) | `get!("key")` or `get!("key", "when_none" => "when_some")` | Reads state value, or evaluates a conditional `Line` based on key presence. |
     //! | [`v!`](v) | `v!("key")` or `v!(my_page)` | Reports key presence, or whether a page has been visited. |
-    //! | [`once!`](once) | `once! { ... }` or `once!(3: { ... })` | Executes a block once (or up to `n` times); `0:` runs it once per page entry. |
+    //! | [`once!`](once) | `once! { ... }` or `once!(3: { ... })` | Executes a block once (or up to `N` times); `0:` runs it once per page entry. |
+    //!
+    //! `p!`, `s!`, `l!`, `alts!`, `click!`, `choice!`, `mchoice!`, `dchoice!`, and `replace!` accept
+    //! an optional `(key)` prefix; `p!`, `click!`, and `once!` accept an optional `N:` prefix.
+    //! See `docs/key.md` for what each key overrides.
 
     pub use ifengine_core::elements::*;
     pub use ifengine_core::{BACK, END, NEXT, TUN};

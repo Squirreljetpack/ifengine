@@ -4,8 +4,9 @@ use syn::{
     parse::{Parse, ParseStream},
 };
 
-/// Optional u64 key specified in the first position, surrounded in brackets.
-/// The internal data describing an element is stored under this key in the page state and can be retrieved for full fine-grained control.
+/// Optional key override, given as an expression in parentheses in the first position.
+/// The internal data describing an element is stored under this key in the page state and can
+/// be retrieved for full fine-grained control.
 /// # Syntax
 /// ```rust,ignore
 /// let span_count = get!(6); // Can be called before

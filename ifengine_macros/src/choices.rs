@@ -533,9 +533,10 @@ pub fn replace_span(input: TokenStream) -> TokenStream {
         let __ifengine_internal_key = #key_tokens;
 
         if __ifengine_page_state.get(__ifengine_internal_key).unwrap_or(0) != 0 {
-            #replacement_tokens
+            (#replacement_tokens).with_id(__ifengine_internal_key)
         } else {
             let mut __s = ifengine::view::Span::from(#expr_tokens)
+                .with_id(__ifengine_internal_key)
                 .with_action(ifengine::core::Action::SetBit(__ifengine_internal_key, 0));
             let __hk = ifengine::core::key::hash_key(&__s.content);
             if __hk != __ifengine_internal_key {

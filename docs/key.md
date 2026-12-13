@@ -69,32 +69,41 @@ dchoice!(choices);
 
 ---
 
-## 4. Manual Key Overrides
+## 4. Key Overrides
 
-You can manually specify a key for an element by passing an expression in parentheses as the first argument:
+Pass an expression in parentheses as the first argument to override an element's automatic key:
 
 ```rust
-// Assign manual key 6:
+// Assign key 6:
 let span = click!((6), |n| format!("Clicked {n} times"));
 
 // Read the value elsewhere on the page:
 let clicks = get!(6).unwrap_or(0);
 ```
 
-### Syntax Across Macros
+Elements that store page state use the key for both the state slot and the stamp id; inline
+spans and lines use it for their id only:
 
-Almost all interactive macros accept an optional `(key)` prefix:
+| Macro                 | `(key)` overrides      | Other optional parameters                              |
+| :-------------------- | :--------------------- | :----------------------------------------------------- |
+| `click!`              | span id + click count  | `N:` cap, on-click block, `\|clicks\|` label           |
+| `alts!`               | span id + index        | `Stop:`/`Cycle:`/`Shuffle:` variant, `\|idx\|` closure |
+| `paragraph!`          | stamp id + click state | `N:` cap, `::` classes and render data                 |
+| `paragraphs!`         | — (auto only)          | `::` classes and render data                           |
+| `choice!`, `mchoice!` | choice key             | —                                                      |
+| `dchoice!`            | choice key             | trailing `id => line` arms                             |
+| `replace!`            | stamp id only          | `=> replacement`                                       |
+| `s!`                  | span id only           | —                                                      |
+| `l!`                  | line grouping id only  | —                                                      |
+| `EMBED!`              | — (auto only)          | context, `:: "renderdata"`                             |
 
-- `click!((key), "text", { ... })`
-- `click!((key), |n| ...)`
-- `choice!((key), ...)`
-- `dchoice!((key), choices, ...)`
-- `alts!((key), Variant: [...])`
-- `mchoice!((key), ...)`
-- `paragraph!((key), "text with [link]")`
-- `replace!((key), "text with [link]" => replacement)`
+`N:` is any expression followed by `:` (e.g. `1:`, `state.limit:`) and caps the element's clicks
+(`0:` disables it immediately). On `once!` it caps the number of runs instead (default `1`, `0:`
+runs once per page entry).
 
-When a manual key is passed, the macro converts it through `IntoPageKey`: integer keys are used as-is (their top 16 bits are `0`), while string keys are hashed.
+A key is converted through `IntoPageKey`: integer keys are used as-is (their top 16 bits are
+`0`), while string keys are hashed. Clicking a `choice!`/`mchoice!` arm sets bit `i` of the choice
+key, where `i` is the arm's id.
 
 ---
 
@@ -115,11 +124,32 @@ Every element pushed to a `View` is wrapped in a **`StampedObject { id: Option<P
 Within composite objects, individual inline spans carry their own item-level `PageKey`s:
 
 - **Interactive Spans**: `alts!`, `click!`, `link!`, `tun!`, `back!`, and `s!` stamp returned spans with an ID, allowing in-place crossfade or cycle animations without reflowing the containing paragraph.
-- **Lines (`Line`)**: Purely inline groupings of spans with styling classes; they do not carry keys and inherit their container context.
+- **Lines (`Line`)**: Purely inline groupings of spans with styling classes; they do not carry
+  keys of their own and inherit their container context. `l!((key), …)` only inserts zero-width
+  boundary spans carrying that id.
 
 ---
 
-## 6. Value Layout for Clickable Links
+## 6. What Clicking Stores
+
+`[x]` in a string becomes a link span whose text is `x`, so a click is stored under
+`hash_key("x")` — readable as `v!("x")` or `get!("x")` — together with the state of the
+construct that owns the link. Such a link is clickable once (without resetting its key). Other clickables key themselves:
+
+| Construct | What a click writes |
+| :--- | :--- |
+| `p!`, `paragraph!` | link `i` sets bit `i` of the key, plus a pending click under `hash_key("x")` (dirty marker + owning paragraph's location, laid out below); links are disabled if `distinct_clicks >= max_clicks` |
+| `replace!` | link `i` sets bit `i` of the key, marking the paragraph replaced, plus an increment of `hash_key("x")` |
+| `l!` | an increment of `hash_key("x")` |
+| `l!`, `s!` with `=>` | link `i` sets bit `i` of the key, plus an increment of `hash_key(text)` |
+| `choice!`, `mchoice!` | bit `i` of the choice key, where `i` is the chosen arm's id |
+| `dchoice!` | the same bitmask, but consumed on the next render: `remove_mask_last` takes the lowest set bit and removes the entry |
+| `alts!` | `Stop`/`Cycle` increment the alt key (the alternative index); `Shuffle` stores `index << 1` with bit 0 as a pending flag |
+| `click!` | a click count under the span key; a body-less click also increments `hash_key(text)`; link is disabled if `count >= max_clicks` |
+| `link!("x", page)`, `tun!`, `back!` | navigation only; nothing is stored under the link text |
+| `paragraphs!`, `h!`, `img!`, `EMBED!` | `[x]` is plain text and no action is attached |
+
+### `p!` Link Value Layout
 
 Links created by `paragraph!` (`[target]`) store their click state in the value of the link's own
 key (`hash_key(target)`):
@@ -135,7 +165,7 @@ key (`hash_key(target)`):
 only when the dirty marker is set and the location payload matches the paragraph, incrementing the
 count field; a link whose count is non-zero no longer offers an action; and the location field plays
 no part in counting — an explicit click limit simply sums the counts of the paragraph's distinct links.
-`max_clicks: 0` disables every link immediately, while omitting the prefix leaves the paragraph
+`0:` disables every link immediately, while omitting the prefix leaves the paragraph
 unbounded.
 
 ## 7. Key Management Helpers
