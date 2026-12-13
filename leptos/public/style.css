@@ -4,20 +4,21 @@
    ========================================================================== */
 
 :root {
-  --color-backdrop: #1a1b1d;
-  --color-page-bg: #1a1b1d;
-  --color-text: #f1f3f5;
-  --color-text-dim: #adb5bd;
-  --color-text-muted: #868e96;
-  --color-link: #f1f3f5;
-  --color-link-hover: #ffffff;
-  --color-link-active: #ced4da;
-  --color-border: #2c2e33;
+  --color-backdrop: #141414;
+  --color-page-bg: #141414;
+  --color-text: #c9c5bd;
+  --color-text-dim: #8e8a82;
+  --color-text-muted: #66625b;
+  --color-link: #c9c5bd;
+  --color-link-hover: #e4e0d8;
+  --color-link-active: #a8a39b;
+  --color-border: #262626;
   --font-serif:
-    "Iowan Old Style",
-    "Constantia",
-    "Georgia",
-    "Cambria",
+    "Charter",
+    "Bitstream Charter",
+    "XCharter",
+    Georgia,
+    "Liberation Serif",
     "Times New Roman",
     serif;
   --font-sans:
@@ -30,6 +31,15 @@
     Cantarell,
     "Helvetica Neue",
     sans-serif;
+  --font-mono:
+    ui-monospace,
+    "SFMono-Regular",
+    Menlo,
+    Monaco,
+    Consolas,
+    "Liberation Mono",
+    "Courier New",
+    monospace;
   --page-width: 44rem;
   --passage-gap: 1.35rem;
 
@@ -106,6 +116,19 @@ html, body {
   min-height: 100dvh;
   width: 100%;
   background-color: var(--color-backdrop);
+  background-image:
+    radial-gradient(
+      ellipse at 50% 35%,
+      rgba(255, 255, 255, 0.008) 0%,
+      transparent 70%
+    ),
+    repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.03) 3px,
+    rgba(0, 0, 0, 0.03) 4px
+  );
 }
 
 #page {
@@ -128,20 +151,20 @@ html, body {
 .passage-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  min-height: 1.2rem;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  font-size: 0.61rem;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.34);
+  min-height: 1.4rem;
   margin-bottom: 0;
-  transition: border-color 0.2s ease;
+  position: relative;
   flex-shrink: 0;
 }
 
 .header-has-content {
-  border-bottom: 1px solid var(--color-border);
+  padding-top: 0.15rem;
   padding-bottom: 0.5rem;
 }
 
@@ -173,18 +196,24 @@ html, body {
   gap: 0.75rem;
 }
 
+.header-text,
 .header-action-link {
-  color: var(--color-text-muted);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  opacity: 0.42;
+}
+
+.header-action-link {
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
   text-decoration: none;
-  transition: color 0.15s ease;
+  transition: opacity 0.15s ease, color 0.15s ease;
 }
 
 .header-action-link:hover {
-  color: var(--color-text);
+  opacity: 1;
+  color: var(--color-text-dim);
+  text-decoration: underline;
 }
 
 /* --------------------------------------------------------------------------
@@ -242,10 +271,11 @@ html, body {
    -------------------------------------------------------------------------- */
 
 .passage-heading {
-  color: #ffffff;
-  font-weight: 600;
+  color: var(--color-text);
+  font-family: var(--font-serif);
+  font-weight: 500;
   line-height: 1.3;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   margin-top: 1.6rem;
   margin-bottom: 0.8rem;
   white-space: pre-wrap;
@@ -420,7 +450,28 @@ h6.passage-heading {
   border-left: none;
   background: transparent;
   padding-left: 0;
+}
+
+/* An option that selects itself on any click reads as a single link across the
+   whole line, punctuation included, the way `.choice-button` does. Spans inside
+   it that carry their own actions stay separate targets, so their own underlines
+   are suppressed and the container's line runs under them unbroken. */
+.choice-item-captures {
   cursor: pointer;
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+.choice-item-captures:hover,
+.choice-item-captures:focus {
+  color: var(--color-link-hover);
+}
+.choice-item-captures:active {
+  color: var(--color-link-active);
+}
+.choice-item-captures .span-text {
+  text-decoration: none;
 }
 
 /* --------------------------------------------------------------------------
@@ -448,16 +499,10 @@ h6.passage-heading {
 
 .passage-break {
   border: none;
-  text-align: center;
-  margin: 2.25rem 0;
-}
-
-.passage-break::after {
-  content: "*  *  *";
-  display: block;
-  color: var(--color-text-muted);
-  letter-spacing: 0.4em;
-  font-size: 1.1rem;
+  border-top: 1px solid var(--color-border);
+  width: min(12rem, 45%);
+  margin: 2.25rem auto;
+  background: transparent;
 }
 
 .passage-empty {
@@ -473,9 +518,9 @@ h6.passage-heading {
 
 .dialogue-speaker {
   font-weight: 600;
-  font-family: var(--font-sans);
-  font-size: 0.88em;
-  letter-spacing: 0.05em;
+  font-family: var(--font-serif);
+  font-size: 0.92em;
+  letter-spacing: 0.04em;
   color: var(--color-text-dim);
   user-select: none;
   white-space: nowrap;
@@ -507,12 +552,11 @@ h6.passage-heading {
   margin-top: 1.5rem;
   padding-top: 0.5rem;
   padding-bottom: 0.25rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  font-family: var(--font-sans);
-  font-size: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
   line-height: 1.2;
   letter-spacing: 0.04em;
-  color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.34);
   flex-shrink: 0;
 }
 
@@ -530,7 +574,7 @@ h6.passage-heading {
   letter-spacing: inherit;
   color: inherit;
   cursor: pointer;
-  opacity: 0.6;
+  opacity: 0.75;
   padding: 0;
   transition: opacity 0.15s ease, color 0.15s ease;
 }
@@ -543,8 +587,9 @@ h6.passage-heading {
 
 .footer-attribution-link {
   color: inherit;
+  font-size: 0.92em;
   text-decoration: none;
-  opacity: 0.6;
+  opacity: 0.42;
   transition: opacity 0.15s ease, color 0.15s ease;
 }
 
@@ -586,8 +631,8 @@ h6.passage-heading {
 }
 
 .passage-popup-dialog {
-  background-color: var(--color-backdrop, #1a1b1d);
-  border: 1px solid var(--color-border, #2c2e33);
+  background-color: var(--color-backdrop, #141414);
+  border: 1px solid var(--color-border, #262626);
   border-radius: 4px;
   padding: 2rem;
   max-width: min(90vw, var(--page-width, 44rem));

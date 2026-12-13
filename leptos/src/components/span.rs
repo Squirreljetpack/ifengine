@@ -6,7 +6,7 @@ use crate::context::StoryContext;
 use crate::render::{span_classes, span_to_css_style};
 use crate::transition::{
     ItemKey, ItemKind, TransitionPhase, compute_initial_phase, generate_active_transition_style,
-    parse_transition_classes, setup_transition_timers_keyed,
+    parse_transition_classes, resolve_entrance_wait, setup_transition_timers_keyed,
 };
 
 /// Renders a single [`Span`] element with styling, modifiers, transition animation,
@@ -23,18 +23,14 @@ pub fn SpanView(
 ) -> impl IntoView {
     let ctx = expect_context::<StoryContext>();
     let own_config = parse_transition_classes(&span.classes);
-    let mut config = if own_config.has_transition() {
+    let authored_config = if own_config.has_transition() {
         own_config
     } else if let Some(parent_cfg) = inherited_config {
         parent_cfg
     } else {
         own_config
     };
-    if waited_delay > 0
-        && let Some(d) = config.in_delay
-    {
-        config.in_delay = Some(d.saturating_sub(waited_delay));
-    }
+    let (config, in_milestone) = resolve_entrance_wait(&authored_config, waited_delay);
 
     let attrs = ctx.transitions.item_attrs(ItemKey {
         id: span.id,
@@ -45,7 +41,7 @@ pub fn SpanView(
         inherited_classes: inherited_classes.as_deref(),
     });
     let entering = attrs.entering;
-    let should_animate = config.has_transition() && entering;
+    let should_animate = authored_config.has_transition() && entering;
 
     let (phase, set_phase) = signal(compute_initial_phase(&config, should_animate));
     if should_animate {
@@ -55,7 +51,13 @@ pub fn SpanView(
         if matches!(phase.get_untracked(), TransitionPhase::Active) {
             transitions.mark_seen(id, hash);
         }
-        setup_transition_timers_keyed(&config, &ctx.transitions, id.map(|i| (i, hash)), set_phase);
+        setup_transition_timers_keyed(
+            &config,
+            &ctx.transitions,
+            id.map(|i| (i, hash)),
+            in_milestone,
+            set_phase,
+        );
     }
 
     let vt_style = attrs.style;

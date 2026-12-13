@@ -10,6 +10,18 @@ pub const AUTO_SPAN_TRANSITIONS: bool = true;
 /// when deciding between `fade` and `reflow` during view transitions.
 pub const REFLOW_TOLERANCE_PX: f64 = 2.5;
 
+/// Whether the prose of an option that embeds its own actions still selects that option.
+///
+/// A line carrying a clickable span cannot be wrapped in a `<button>` (interactive
+/// content may not nest), so such an option's wrapper is a plain container and its
+/// spans are the only actionable parts.
+///
+/// On: the container dispatches the choice for clicks on the surrounding prose and the
+/// whole line reads as a single link, so what looks clickable is clickable.
+/// Off: the prose is inert and only the embedded action spans keep their own link
+/// styling from normal span logic.
+pub const CHOICE_PROSE_CAPTURES_CLICK: bool = false;
+
 /// Whether secondary fades take `--secondary-reflow-duration` instead of
 /// `--default-fade-in`/`--default-fade-out`. Off: a batch's fade tiers keep the
 /// stylesheet's fade lengths; on, they collapse onto the length of the slide.

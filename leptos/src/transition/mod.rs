@@ -282,6 +282,32 @@ pub enum TransitionPhase {
     Removed,
 }
 
+/// Splits an authored entrance delay into the wait still ahead and its absolute milestone.
+///
+/// `waited_delay` is time the enclosing gate already served on the wait clock, so the
+/// initial phase depends on the remainder. The scheduler takes milestones as absolute
+/// offsets from primary-transition completion, so an entrance that still has to run is
+/// registered at the authored delay, not the remainder. An entrance whose milestone has
+/// arrived at mount starts `Active` in the commit that introduces it.
+pub fn resolve_entrance_wait(
+    config: &TransitionConfig,
+    waited_delay: u64,
+) -> (TransitionConfig, Option<u64>) {
+    let mut remaining = config.clone();
+    let milestone = match config.in_delay {
+        Some(delay) if delay > waited_delay => {
+            remaining.in_delay = Some(delay - waited_delay);
+            Some(delay)
+        }
+        Some(_) => {
+            remaining.in_delay = Some(0);
+            None
+        }
+        None => None,
+    };
+    (remaining, milestone)
+}
+
 /// Determines the initial transition phase for an element.
 pub fn compute_initial_phase(
     config: &TransitionConfig,
@@ -305,24 +331,25 @@ pub fn compute_initial_phase(
 pub fn setup_transition_timers(
     config: &TransitionConfig,
     transitions: &TransitionHandle,
+    in_milestone: Option<u64>,
     set_phase: leptos::prelude::WriteSignal<TransitionPhase>,
 ) {
-    setup_transition_timers_keyed(config, transitions, None, set_phase);
+    setup_transition_timers_keyed(config, transitions, None, in_milestone, set_phase);
 }
 
 /// Schedules timeouts to transition an element with optional key registration on entrance start:
-/// - from `Pending` -> `Active` (after in_delay, marking the item seen).
+/// - from `Pending` -> `Active` at `in_milestone`, marking the item seen.
 /// - from `Active` -> `Removed` (after out_delay, measured from start/completion).
 pub fn setup_transition_timers_keyed(
     config: &TransitionConfig,
     transitions: &TransitionHandle,
     item: Option<(PageKey, u64)>,
+    in_milestone: Option<u64>,
     set_phase: leptos::prelude::WriteSignal<TransitionPhase>,
 ) {
-    let in_delay = config.in_delay.unwrap_or(0);
-    if in_delay > 0 {
+    if let Some(milestone) = in_milestone {
         let transitions = *transitions;
-        transitions.schedule(in_delay, move || {
+        transitions.schedule(milestone, move || {
             if let Some((id, hash)) = item {
                 transitions.mark_seen(Some(id), hash);
             }
@@ -519,6 +546,30 @@ mod tests {
         assert!(!tm.is_content_changed(Some(item_id), 200));
         // If content on page_1 changed to 300, it animates again
         assert!(tm.is_content_changed(Some(item_id), 300));
+    }
+
+    #[test]
+    fn resolve_entrance_wait_keeps_the_absolute_milestone() {
+        let config = parse_transition_classes(&["in-800".to_string()]);
+
+        let (remaining, milestone) = resolve_entrance_wait(&config, 0);
+        assert_eq!(remaining.in_delay, Some(800));
+        assert_eq!(milestone, Some(800));
+
+        let (remaining, milestone) = resolve_entrance_wait(&config, 500);
+        assert_eq!(remaining.in_delay, Some(300));
+        assert_eq!(
+            milestone,
+            Some(800),
+            "the timer keeps the authored milestone, not the remainder"
+        );
+
+        let (remaining, milestone) = resolve_entrance_wait(&config, 800);
+        assert_eq!(remaining.in_delay, Some(0));
+        assert_eq!(milestone, None, "an arrived milestone does not reschedule");
+
+        let (_, milestone) = resolve_entrance_wait(&config, 1200);
+        assert_eq!(milestone, None);
     }
 
     #[test]

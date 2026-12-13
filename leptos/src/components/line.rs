@@ -7,7 +7,8 @@ use crate::components::span::SpanView;
 use crate::consts::AUTO_SPAN_TRANSITIONS;
 use crate::context::StoryContext;
 use crate::transition::{
-    TransitionPhase, compute_initial_phase, parse_transition_classes, setup_transition_timers,
+    TransitionPhase, compute_initial_phase, parse_transition_classes, resolve_entrance_wait,
+    setup_transition_timers,
 };
 
 /// Renders a [`Line`] consisting of multiple spans, with line-level animation and class support.
@@ -22,19 +23,15 @@ pub fn LineView(
     #[prop(optional_no_strip)] parent_id: Option<PageKey>,
     #[prop(default = 0)] waited_delay: u64,
 ) -> impl IntoView {
-    let mut config = parse_transition_classes(&line.classes);
-    if waited_delay > 0
-        && let Some(d) = config.in_delay
-    {
-        config.in_delay = Some(d.saturating_sub(waited_delay));
-    }
-    let should_animate = config.has_transition() && entering;
+    let authored_config = parse_transition_classes(&line.classes);
+    let (config, in_milestone) = resolve_entrance_wait(&authored_config, waited_delay);
+    let should_animate = authored_config.has_transition() && entering;
 
     let ctx = expect_context::<StoryContext>();
 
     let (phase, set_phase) = signal(compute_initial_phase(&config, should_animate));
     if should_animate {
-        setup_transition_timers(&config, &ctx.transitions, set_phase);
+        setup_transition_timers(&config, &ctx.transitions, in_milestone, set_phase);
     }
 
     let line_classes_base = line.classes.clone();
@@ -70,7 +67,7 @@ pub fn LineView(
 
     // The line's own tokens pace its entrance only; once it is on screen, rewritten
     // content is handled by the change classification and must not hide the line.
-    let line_cfg = (entering && config.has_transition()).then(|| config.clone());
+    let line_cfg = (entering && authored_config.has_transition()).then(|| authored_config.clone());
     let line_classes = line.classes.clone();
     let inherited_classes = entering.then(|| line_classes.clone());
     let rendered_spans = {

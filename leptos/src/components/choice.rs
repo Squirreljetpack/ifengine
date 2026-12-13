@@ -3,6 +3,7 @@ use ifengine::view::Line;
 use leptos::prelude::*;
 
 use crate::components::line::LineView;
+use crate::consts::CHOICE_PROSE_CAPTURES_CLICK;
 use crate::context::StoryContext;
 use crate::transition::{choice_item_parent_id, is_line_delayed, line_in_delay};
 
@@ -20,7 +21,13 @@ fn ChoiceItemView(
     choice_idx: u8,
     line: Line,
     has_internal_actions: bool,
+    /// The embedded action spans are not the only target: the prose selects the option too.
+    #[prop(default = false)]
+    capture_prose: bool,
     #[prop(default = false)] entering: bool,
+    /// Wait already served by the container gate before this arm mounted.
+    #[prop(default = 0)]
+    waited_delay: u64,
 ) -> impl IntoView {
     let ctx = expect_context::<StoryContext>();
     let choice_ctx = Some(ActiveChoiceContext {
@@ -31,20 +38,33 @@ fn ChoiceItemView(
     let item_parent_id = choice_item_parent_id(key, choice_idx);
 
     if has_internal_actions {
-        view! {
-            <div
-                class="choice-item choice-item-inline"
-                role="button"
-                tabindex="0"
-                on:click=move |e: leptos::ev::MouseEvent| {
-                    e.prevent_default();
-                    ctx.dispatch_choice.run((key, choice_idx));
-                }
-            >
-                <LineView line=line choice=choice_ctx entering=entering parent_id=Some(item_parent_id) />
-            </div>
+        let line_view = view! {
+            <LineView
+                line=line
+                choice=choice_ctx
+                entering=entering
+                parent_id=Some(item_parent_id)
+                waited_delay=waited_delay
+            />
+        };
+        if capture_prose {
+            view! {
+                <div
+                    class="choice-item choice-item-inline choice-item-captures"
+                    role="button"
+                    tabindex="0"
+                    on:click=move |e: leptos::ev::MouseEvent| {
+                        e.prevent_default();
+                        ctx.dispatch_choice.run((key, choice_idx));
+                    }
+                >
+                    {line_view}
+                </div>
+            }
+            .into_any()
+        } else {
+            view! { <div class="choice-item choice-item-inline">{line_view}</div> }.into_any()
         }
-        .into_any()
     } else {
         view! {
             <button
@@ -55,7 +75,13 @@ fn ChoiceItemView(
                     ctx.dispatch_choice.run((key, choice_idx));
                 }
             >
-                <LineView line=line choice=choice_ctx entering=entering parent_id=Some(item_parent_id) />
+                <LineView
+                    line=line
+                    choice=choice_ctx
+                    entering=entering
+                    parent_id=Some(item_parent_id)
+                    waited_delay=waited_delay
+                />
             </button>
         }
         .into_any()
@@ -111,7 +137,9 @@ pub fn ChoiceView(
                             choice_idx=idx
                             line=line
                             has_internal_actions=has_internal_actions
+                            capture_prose=has_internal_actions && CHOICE_PROSE_CAPTURES_CLICK
                             entering=entering
+                            waited_delay=min_delay
                         />
                     }
                 }).collect::<Vec<_>>() }

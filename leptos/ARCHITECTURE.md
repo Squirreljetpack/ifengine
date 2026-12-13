@@ -111,7 +111,7 @@ Interactive choices are managed by [`ChoiceView`](file:///home/archr/gh/OWN/ifen
 2. **View Transition Anchoring**:
    - Choice option arms derive span keys from the choice key and arm index (`choice_item_parent_id`); the container itself is tracked for change detection but carries no `view-transition-name`.
 3. **Smart Delay Synchronization**:
-   - When every option carries an entrance delay (e.g. `choice!(s!("Option A").cls("in-500"), s!("Option B").cls("in-800"))`) *and* the container is newly revealed, the wrapper hides (`display: none`) until the minimum delay (`500ms`) elapses, avoiding premature whitespace gaps. Each option then keeps its own authored delay, so the pair above appears with the wrapper and staggers `300ms` later.
+   - When every option carries an entrance delay (e.g. `choice!(s!("Option A").cls("in-500"), s!("Option B").cls("in-800"))`) *and* the container is newly revealed, the wrapper hides (`display: none`) until the minimum delay (`500ms`) elapses, avoiding premature whitespace gaps. The gate delay is handed to every arm as `waited_delay`: an arm whose authored milestone has arrived at mount starts `Active`, so the pair above appears with the wrapper and staggers `300ms` later. Later arms stay `Pending` and keep their authored milestones on the absolute primary clock.
 
 ---
 

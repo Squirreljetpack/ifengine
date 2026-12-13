@@ -2,15 +2,23 @@
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
 
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
 
-/*.wasm
+# wasm-bindgen snippets keep a constant path across builds, so they must revalidate;
+# only Trunk's content-hashed outputs may be cached immutably.
+/snippets/*
+  Cache-Control: public, max-age=0, must-revalidate
+
+/*_bg.wasm
   Content-Type: application/wasm
   Cache-Control: public, max-age=31536000, immutable
 
-/*.js
+/ifengine_leptos-*
   Cache-Control: public, max-age=31536000, immutable
 
-/*.css
+/style-*
   Cache-Control: public, max-age=31536000, immutable
