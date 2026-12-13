@@ -4014,7 +4014,7 @@ dependencies = [
 
 [[package]]
 name = "ifengine"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "ifengine_core",
  "ifengine_macros",
@@ -4104,7 +4104,7 @@ dependencies = [
 
 [[package]]
 name = "ifengine_macros"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "ifengine_core",
  "proc-macro2",

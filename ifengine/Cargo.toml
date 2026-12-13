@@ -1,6 +1,6 @@
 [package]
 name = "ifengine"
-version = "0.2.2"
+version = "0.2.3"
 authors = ["Squirreljetpack"]
 categories = ["development-tools", "game-development"] #  "game‑engines", not accepted
 edition = "2024"
