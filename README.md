@@ -5,11 +5,12 @@ Other projects in this space include [Twine](https://klembot.github.io/chapbook/
 
 The goal is to enjoy an effortless writing experience, together with all the benefits of the Rust ecosystem.
 
-## [Examples](https://ifengine.pages.dev/)
+## [Examples](https://ifengine.squirreljetpacks.workers.dev/)
 
-- [leptos](https://ifengine.pages.dev/)
+- [leptos](https://ifengine.squirreljetpacks.workers.dev/)
 - [egui](https://ifengine.netlify.app/)
-- [leptos test](https://test.ifengine.pages.dev/)
+- [leptos test](https://ifengine-test.squirreljetpacks.workers.dev/)
+- [leptos chant](https://ifengine-chant.squirreljetpacks.workers.dev/)
 
 Note: The firefox cache for the egui frontend may cause the page to load forever after the first visit. Press ctrl-shift-r to fix this. If you know a fix, please let me know!
 story credit: https://antemaion.itch.io/saltwrack (Sorry I haven't asked permission yet as im just using it for testing this project is still just experimental!)

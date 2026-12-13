@@ -1,0 +1,5 @@
+{
+  "name": "ifengine",
+  "private": true,
+  "description": "Trunk build output is deployed as a Workers Static Assets Worker named by this manifest."
+}

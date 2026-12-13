@@ -51,3 +51,5 @@ Thumbs.db
 *.sublime-project
 *.sublime-workspace
 .zed/
+# cf CLI build output (.cloudflare/output/v1)
+.cloudflare/
