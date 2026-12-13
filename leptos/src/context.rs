@@ -23,4 +23,6 @@ pub struct StoryContext {
     pub open_load_modal: Callback<()>,
     /// Opens the options modal.
     pub open_options_modal: Callback<()>,
+    /// Whether the footer is collapsed to a single expandable label.
+    pub footer_collapsed: RwSignal<bool>,
 }

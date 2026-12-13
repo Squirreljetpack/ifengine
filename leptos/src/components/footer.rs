@@ -25,27 +25,53 @@ pub fn Footer() -> impl IntoView {
         }
     };
 
+    let expand = move |_| {
+        if let Some(ctx) = ctx {
+            ctx.footer_collapsed.set(false);
+        }
+    };
+
     view! {
         <footer class="passage-footer">
-            <div class="footer-left">
-                <button type="button" class="footer-btn" on:click=on_save>
-                    "Save"
-                </button>
-                <button type="button" class="footer-btn" on:click=on_load>
-                    "Load"
-                </button>
-                <button type="button" class="footer-btn" on:click=on_options>
-                    "Options"
-                </button>
-            </div>
-            <a
-                href="https://github.com/Squirreljetpack/ifengine"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="footer-attribution-link"
-            >
-                "Made with IfEngine"
-            </a>
+            {move || {
+                let collapsed = ctx.is_some_and(|ctx| ctx.footer_collapsed.get());
+                if collapsed {
+                    view! {
+                        <button
+                            type="button"
+                            class="footer-btn"
+                            aria-label="Expand footer"
+                            on:click=expand
+                        >
+                            "———"
+                        </button>
+                    }
+                        .into_any()
+                } else {
+                    view! {
+                        <div class="footer-left">
+                            <button type="button" class="footer-btn" on:click=on_save>
+                                "Save"
+                            </button>
+                            <button type="button" class="footer-btn" on:click=on_load>
+                                "Load"
+                            </button>
+                            <button type="button" class="footer-btn" on:click=on_options>
+                                "Options"
+                            </button>
+                        </div>
+                        <a
+                            href="https://github.com/Squirreljetpack/ifengine"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="footer-attribution-link"
+                        >
+                            "Made with IfEngine"
+                        </a>
+                    }
+                        .into_any()
+                }
+            }}
         </footer>
     }
 }

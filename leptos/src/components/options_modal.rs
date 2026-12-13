@@ -6,7 +6,7 @@ use crate::transition::TransitionBackend;
 /// Motion choices offered by the options modal, in display order.
 const MOTION_OPTIONS: [(TransitionBackend, &str); 3] = [
     (TransitionBackend::ViewTransition, "View Transitions"),
-    (TransitionBackend::Css, "CSS clone"),
+    (TransitionBackend::Css, "CSS"),
     (TransitionBackend::Instant, "Instant"),
 ];
 
@@ -23,6 +23,8 @@ pub fn OptionsModal(
             ctx.transitions.set_backend(backend);
         }
     };
+
+    let footer_collapsed = move || ctx.is_some_and(|ctx| ctx.footer_collapsed.get());
 
     let motion_rows = MOTION_OPTIONS
         .iter()
@@ -65,9 +67,34 @@ pub fn OptionsModal(
                 <div class="options-section">
                     <h4 class="options-section-title">"Motion"</h4>
                     <p class="options-section-hint">
-                        "How content updates animate within a page."
+                        "How content updates and page changes animate."
                     </p>
                     <div class="options-list">{motion_rows}</div>
+                </div>
+
+                <div class="options-section">
+                    <h4 class="options-section-title">"Footer"</h4>
+                    <div class="options-list">
+                        <label class=move || {
+                            if footer_collapsed() {
+                                "options-row options-row-selected"
+                            } else {
+                                "options-row"
+                            }
+                        }>
+                            <input
+                                type="checkbox"
+                                class="options-radio"
+                                prop:checked=footer_collapsed
+                                on:change=move |ev| {
+                                    if let Some(ctx) = ctx {
+                                        ctx.footer_collapsed.set(event_target_checked(&ev));
+                                    }
+                                }
+                            />
+                            <span class="options-row-title">"Collapse footer"</span>
+                        </label>
+                    </div>
                 </div>
             </div>
         </div>

@@ -189,9 +189,7 @@ impl TransitionHandle {
         backend::reset(previous);
         self.0.write().set_backend(backend);
         backend::announce(backend);
-        crate::storage::save_preferences(&crate::storage::Preferences {
-            motion: Some(backend),
-        });
+        crate::storage::update_preferences(|preferences| preferences.motion = Some(backend));
     }
 
     /// Tells the change tracker which page subsequent renders belong to.

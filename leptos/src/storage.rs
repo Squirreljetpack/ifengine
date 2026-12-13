@@ -163,6 +163,16 @@ pub struct Preferences {
     /// Motion backend chosen in the options modal; `None` keeps the engine default.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub motion: Option<TransitionBackend>,
+    /// Whether the footer renders as a single expandable label.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub collapse_footer: bool,
+}
+
+/// Applies `update` to the stored preferences and writes the result back.
+pub fn update_preferences(update: impl FnOnce(&mut Preferences)) {
+    let mut preferences = load_preferences();
+    update(&mut preferences);
+    save_preferences(&preferences);
 }
 
 /// Loads stored UI preferences, falling back to defaults when absent or unreadable.

@@ -8,8 +8,8 @@ use crate::components::{
 };
 use crate::context::StoryContext;
 use crate::transition::{
-    PageTransitionPhase, TransitionHandle, TransitionRuntime, ensure_duration_styles,
-    read_css_time_ms,
+    PageTransitionPhase, TransitionBackend, TransitionHandle, TransitionRuntime,
+    ensure_duration_styles, read_css_time_ms,
 };
 
 /// A raw header item as returned by the extractor: either plain text or an action with a game handler.
@@ -96,11 +96,30 @@ where
     let (transition_phase, set_transition_phase) = signal(PageTransitionPhase::None);
     let (active_modal, set_active_modal) = signal(Option::<ModalMode>::None);
     let (options_modal_open, set_options_modal_open) = signal(false);
+    let footer_collapsed = RwSignal::new(crate::storage::load_preferences().collapse_footer);
+    Effect::new(move |_| {
+        let collapsed = footer_collapsed.get();
+        crate::storage::update_preferences(|preferences| preferences.collapse_footer = collapsed);
+    });
     transitions.finish_page_transition();
 
     // execute the fade-out -> swap -> fade-in transition
     let trigger_page_transition = move |new_view: ifengine::View, slots: [Vec<HeaderItem>; 3]| {
         transitions.reset();
+
+        // Instant skips the page fade entirely: swap on this tick, no phase classes.
+        if transitions.backend() == TransitionBackend::Instant {
+            set_header_slots.set(slots);
+            set_current_view.set(new_view);
+
+            if let Some(window) = web_sys::window() {
+                window.scroll_to_with_x_and_y(0.0, 0.0);
+            }
+
+            transitions.finish_page_transition();
+            return;
+        }
+
         set_transition_phase.set(PageTransitionPhase::Leaving);
 
         set_timeout(
@@ -256,6 +275,7 @@ where
         open_save_modal,
         open_load_modal,
         open_options_modal,
+        footer_collapsed,
     });
 
     let article_class = move || match transition_phase.get() {

@@ -3,6 +3,38 @@
    Inspired by Saltwrack / Chapbook typography and minimal dark layout.
    ========================================================================== */
 
+@font-face {
+  font-family: "XCharter";
+  src: url("fonts/XCharter-Roman.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "XCharter";
+  src: url("fonts/XCharter-Italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "XCharter";
+  src: url("fonts/XCharter-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "XCharter";
+  src: url("fonts/XCharter-BoldItalic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
 :root {
   --color-backdrop: #141414;
   --color-page-bg: #141414;
@@ -15,7 +47,6 @@
   --color-border: #262626;
   --font-serif:
     "Charter",
-    "Bitstream Charter",
     "XCharter",
     Georgia,
     "Liberation Serif",
@@ -95,7 +126,7 @@ html, body {
   background-color: var(--color-backdrop);
   color: var(--color-text);
   font-family: var(--font-serif);
-  font-size: 19px;
+  font-size: clamp(19px, calc(14px + 0.33vw), 24px);
   line-height: 1.75;
   min-height: 100vh;
   min-height: 100dvh;
@@ -153,7 +184,7 @@ html, body {
   justify-content: space-between;
   align-items: baseline;
   font-family: var(--font-mono);
-  font-size: 0.61rem;
+  font-size: 0.66rem;
   line-height: 1.2;
   letter-spacing: 0.04em;
   color: rgba(255, 255, 255, 0.34);

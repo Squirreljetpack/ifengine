@@ -242,7 +242,7 @@ delayed-hidden          transition-active       fade-out-removed           trans
 | :----------------------------------------------------------------------------- | :--------------- | :-------------------------------------------------------------------------------------------------- |
 | Blink (Chrome, Chromium, Edge) with full capability support                    | `ViewTransition` | Native snapshot morphing reproduces the authored timeline exactly.                                  |
 | Gecko (Firefox, Zen)                                                           | `Css`            | View Transitions capture mishandles inline elements broken across line boxes (Mozilla bug 2080048). |
-| Everything else (including WebKit) and any Blink without required capabilities | `Instant`        | No same-page animation; updates apply directly.                                                     |
+| Everything else (including WebKit) and any Blink without required capabilities | `Instant`        | No animation at all; same-page updates and page navigation apply directly.                          |
 
 Selection precedence is the `?vt=vt|css|instant` query parameter (QA and development), then the reader's stored preference, then the engine default above. `prefers-reduced-motion` deliberately does not participate: the reader decides, via the options modal.
 
@@ -254,7 +254,7 @@ Components never emit `view-transition-*` CSS. During render, `ctx.transitions.i
 - **`css.js`**: two-phase layout-projection and clone backend. Decouples measurement from mutation:
   1. *Phase 1 (Measure & Plan / Reads only)*: Pre-update snapshot (`snapshotNamed`) records baseline rects, tags, and semantic classes. Post-DOM-update, `planActions` compares current layout geometry and classifies elements into `enters` (brand-new/changed), `slides` (block containers whose position moved), `crossfades` (stationary elements whose tag or semantic styling morphed, e.g. active link $\rightarrow$ plain text), and `leaves` (departing counterparts). No styles or transforms are mutated during this phase, eliminating layout thrashing and measurement contamination.
   2. *Phase 2 (Apply & Animate / Writes only)*: Batch-applies animations. Moved block containers (`p`, `blockquote`, etc.) FLIP-slide via CSS `transform: translateY(dy)` (`.vt-slide`). Stationary morphed spans fade their snapshot out over the live copy (`.vt-crossfade-out` on the clone; the live copy stays opaque unless [`SYMMETRIC_CROSSFADE`](file:///home/archr/gh/OWN/ifengine/leptos/src/consts.rs) is on, which also fades the live copy in and blends the overlay additively), and a moved block whose tag or styling changed takes the two-layer reflow (`.vt-layer-out` on the clone). Position-only moves slide without dissolving. Brand-new tokens fade in (`.vt-enter`), respecting authored `--vt-in-delay` or `--primary-block-in-delay`. Departing clone copies fade out (`.vt-leave`). Spacers never animate.
-- **`Instant`**: callbacks run immediately; no effects.
+- **`Instant`**: callbacks run immediately; no effects. Page navigation skips the `.page-fade-out`/`.page-fade-in` phases and swaps on the same tick.
 
 Root/viewport transitions are disabled (`html, :root { view-transition-name: none; }`), so transitions affect only story elements. Modal opens bypass transitions entirely.
 
